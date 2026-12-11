@@ -236,7 +236,7 @@ export const education = "B.E. Computer Engineering, Dr. D. Y. Patil Institute o
 export const leadership = [
   "President of the Coders Club: 50+ members, 20+ juniors mentored, 8+ technical events.",
   "Smart India Hackathon: top 15 of 100+ participants with a working prototype.",
-  "Talks with GDG Cloud Pune and GDG On Campus on cloud, AI and software.",
+  "Organising team at GDG Cloud Pune and GDG On Campus, running developer events on cloud, AI and software.",
 ];
 
 // Passages for the "Ask my resume" search live in src/data/resume-passages.json, so the
