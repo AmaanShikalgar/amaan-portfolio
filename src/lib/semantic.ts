@@ -13,7 +13,11 @@ let embedder: Promise<Embedder> | null = null;
 
 export function loadEmbedder(onProgress: (loaded: number, total: number) => void): Promise<Embedder> {
   embedder ??= (async () => {
-    const { pipeline, env } = await import(/* webpackIgnore: true */ LIB);
+    // one retry: a single dropped request to the CDN shouldn't break meaning search
+    const lib = await import(/* webpackIgnore: true */ LIB).catch(
+      () => new Promise((ok) => setTimeout(ok, 1500)).then(() => import(/* webpackIgnore: true */ LIB + "?retry")),
+    );
+    const { pipeline, env } = lib;
     env.allowLocalModels = false;
     const files = new Map<string, { loaded: number; total: number }>();
     const extractor = await pipeline("feature-extraction", resumeVectors.model, {
@@ -57,3 +61,43 @@ export function denseScores(q: Float32Array): number[] {
     return s;
   });
 }
+
+// A 3D layout of the passages for the resume-space figure: the top three principal components of the
+// passage embeddings (computed here from the 20 vectors, via their small Gram matrix), scaled into a unit ball.
+export const passagePoints: [number, number, number][] = (() => {
+  const { dim, count } = resumeVectors;
+  const mean = new Float64Array(dim);
+  for (let i = 0; i < count; i++) for (let d = 0; d < dim; d++) mean[d] += passageVectors[i * dim + d] / count;
+  const X = Array.from({ length: count }, (_, i) =>
+    Float64Array.from({ length: dim }, (_, d) => passageVectors[i * dim + d] - mean[d]),
+  );
+  const G = X.map((a) => X.map((b) => a.reduce((s, v, d) => s + v * b[d], 0)));
+  const comps: Float64Array[] = [];
+  for (let k = 0; k < 3; k++) {
+    let u = Float64Array.from({ length: count }, (_, i) => Math.sin(i * 12.9898 + k * 78.233));
+    let lambda = 0;
+    for (let it = 0; it < 200; it++) {
+      const next = G.map((row) => row.reduce((s, v, j) => s + v * u[j], 0));
+      // remove components already found
+      for (const c of comps) {
+        const dot = next.reduce((s, v, j) => s + v * c[j], 0);
+        for (let j = 0; j < count; j++) next[j] -= dot * c[j];
+      }
+      lambda = Math.hypot(...next);
+      u = Float64Array.from(next, (v) => v / (lambda || 1));
+    }
+    comps.push(u);
+  }
+  // coordinates of passage i on component k are u_k[i] * sqrt(lambda_k); the unit-ball scaling below absorbs it
+  const pts = Array.from({ length: count }, (_, i) => comps.map((u) => u[i]) as [number, number, number]);
+  const sd = [0, 1, 2].map((k) => Math.sqrt(pts.reduce((s, p) => s + p[k] ** 2, 0) / count) || 1);
+  const scaled = pts.map((p) => p.map((v, k) => (v / sd[k]) * (k === 2 ? 0.6 : 1)) as [number, number, number]);
+  // Scale by the 85th-percentile radius and pull far outliers in, so one odd passage can't squash the rest.
+  const radii = scaled.map((p) => Math.hypot(...p));
+  const r = [...radii].sort((a, b) => a - b)[Math.floor(count * 0.85)] || 1;
+  return scaled.map((p, i) => {
+    const x = radii[i] / r;
+    const k = x > 1 ? (1 + Math.log(x) * 0.35) / x : 1;
+    return p.map((v) => (v / r) * k) as [number, number, number];
+  });
+})();

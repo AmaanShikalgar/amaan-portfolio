@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { buildIndex, tokenize } from "@/lib/bm25";
 import { resumePassages } from "@/lib/content";
 import { denseScores, loadEmbedder, type LoadState } from "@/lib/semantic";
+import { ResumeSpace } from "@/components/resume-space";
 
 type Passage = (typeof resumePassages)[number];
 type Row = { i: number; score: number; terms?: string[]; kw?: number | null; mean?: number | null };
@@ -79,7 +80,7 @@ export function AskResume() {
   const bm25 = useMemo(() => buildIndex(resumePassages, (p) => `${p.section} ${p.text}`), []);
   const [q, setQ] = useState("");
   const [load, setLoad] = useState<LoadState>({ status: "idle", loaded: 0, total: 0 });
-  const [dense, setDense] = useState<{ q: string; rows: Row[] } | null>(null);
+  const [dense, setDense] = useState<{ q: string; rows: Row[]; scores: number[] } | null>(null);
 
   const query = q.trim();
 
@@ -104,7 +105,7 @@ export function AskResume() {
           .map((score, i) => ({ i, score }))
           .sort((a, b) => b.score - a.score)
           .slice(0, POOL);
-        setDense({ q: query, rows });
+        setDense({ q: query, rows, scores });
       } catch {
         if (live) setLoad((l) => ({ ...l, status: "error" }));
       }
@@ -191,8 +192,14 @@ export function AskResume() {
         ))}
       </div>
 
+      <ResumeSpace
+        query={query}
+        scores={dense && dense.q === query ? dense.scores : null}
+        top={meaning ? meaning.slice(0, SHOW).map((r) => r.i) : []}
+      />
+
       {!query ? (
-        <p className="mt-10 max-w-xl text-sm leading-relaxed text-muted">
+        <p className="mt-8 max-w-xl text-sm leading-relaxed text-muted">
           Three searches run on every query, side by side. Keyword search matches exact words. Meaning search compares
           embeddings, so “keeping data secure” finds my JWT and row-level security work without sharing a single word with it. Hybrid merges the two rankings with Reciprocal Rank Fusion, which
           is how DocuMind decides what to show its model.
