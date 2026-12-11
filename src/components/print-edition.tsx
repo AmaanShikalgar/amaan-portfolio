@@ -36,7 +36,7 @@ export function PrintCover() {
             Shikalgar<span className="text-signal">.</span>
           </h1>
           <p className="mt-8 max-w-[24ch] font-serif text-[22pt] italic leading-tight text-ink-2">
-            Web apps built end to end, and the search that makes them useful.
+            Web apps built end to end, and the tools that make them useful.
           </p>
         </div>
 
