@@ -246,6 +246,7 @@ export function ContactPane() {
           {copied ? "Copied ✓" : "Copy email"}
         </button>
         <LinkButton href={`mailto:${profile.email}?subject=Hello%20Amaan`}>Write an email</LinkButton>
+        <LinkButton href={profile.resume}>Resume (PDF) ↗</LinkButton>
       </div>
     </div>
   );

@@ -14,6 +14,7 @@ export const profile = {
     "Full-stack engineer and 2025 B.E. Computer Engineering graduate. I work across React/Next.js, TypeScript, Node.js, Python and PostgreSQL, and I care most about the boring parts that make software hold up: API design, access control, debugging and root-cause analysis.",
   email: "amaanshikalgar2003@gmail.com",
   github: "https://github.com/AmaanShikalgar",
+  resume: "/resume.pdf",
   // TODO: replace with your exact LinkedIn profile URL.
   linkedin: "https://www.linkedin.com/in/amaanshikalgar",
 };

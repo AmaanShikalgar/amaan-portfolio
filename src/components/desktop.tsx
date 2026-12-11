@@ -241,6 +241,14 @@ export function Desktop() {
           ))}
         </nav>
         <div className="flex items-center gap-3">
+          <a
+            href={profile.resume}
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-md border border-line px-2.5 py-1 text-muted transition hover:border-line-2 hover:text-fg"
+          >
+            Resume ↓
+          </a>
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
@@ -288,6 +296,14 @@ export function Desktop() {
               >
                 Get in touch →
               </button>
+              <a
+                href={profile.resume}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-full border border-line-2 px-4 py-1.5 text-fg transition hover:border-fg"
+              >
+                Resume (PDF)
+              </a>
             </div>
           </div>
 
