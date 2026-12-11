@@ -7,7 +7,9 @@ import { SERIF, easeInOut, fontsReady, span } from "../intro/shared";
 //   touch  →  the paint bursts into particles  →  they gather into the name  →  the name holds, then
 //   shrinks into the nav bar  →  the page shows through.
 
-const IMG = "/hero/creation-machines.jpg";
+// Big screens get the 3200px upscale; phones the lighter 1483px original.
+const IMG_SMALL = "/hero/creation-machines.jpg";
+const IMG_LARGE = "/hero/creation-machines-hd.jpg";
 const IMG_ASPECT = 1483 / 672;
 const TOUCH = { u: 0.378, v: 0.446 }; // the gap between the two fingertips, as a fraction of the image
 
@@ -212,7 +214,7 @@ export async function runStage(
   progress: () => number,
   onProgress: (p: number) => void,
 ): Promise<StageHandle> {
-  const [img] = await Promise.all([loadImage(IMG), fontsReady()]);
+  const [img] = await Promise.all([loadImage(Math.max(window.innerWidth, window.innerHeight) * Math.min(window.devicePixelRatio || 1, 2) > 1600 ? IMG_LARGE : IMG_SMALL), fontsReady()]);
 
   const renderer = new THREE.WebGLRenderer({
     canvas,
