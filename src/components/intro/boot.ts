@@ -1,25 +1,14 @@
-// Runs inline in <head>, before the first paint, and decides whether an opening plays.
+// Runs inline in <head>, before the first paint, and decides which opening plays.
 //
-// The painting plays once per browser session. ?intro=cover or ?intro=painting forces one; ?intro=off skips it.
-// DEFAULT_INTRO picks which one plays by default (null for none).
-// ?hero=on shows the scroll opening instead (../hero/scroll-hero.tsx).
-// It never plays over a link to a section (#work, #contact...), or for anyone who prefers reduced motion.
-
-export const DEFAULT_INTRO: "cover" | "painting" | null = "painting";
+// Default: the scroll opening (../hero/scroll-hero.tsx). ?hero=off skips it.
+// ?intro=cover or ?intro=painting plays one of the older timed openings instead; ?intro=off skips everything.
+// Nothing plays over a link to a section (#work, #contact...), or for anyone who prefers reduced motion.
 
 export const introBootScript = `(function(){try{
-var q=new URLSearchParams(location.search);
-var hero=q.get("hero");
-if(hero==="on"&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
-  document.documentElement.setAttribute("data-hero",hero);
-  return;
-}
-var v=q.get("intro");
-var d=${JSON.stringify(DEFAULT_INTRO)};
-if(v!=="cover"&&v!=="painting"){
-  if(v==="off"||!d||location.hash||sessionStorage.getItem("intro-seen"))return;
-  v=d;
-}
 if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-document.documentElement.setAttribute("data-intro",v);
+var q=new URLSearchParams(location.search);
+var v=q.get("intro");
+if(v==="cover"||v==="painting"){document.documentElement.setAttribute("data-intro",v);return;}
+if(v==="off"||q.get("hero")==="off"||location.hash)return;
+document.documentElement.setAttribute("data-hero","on");
 }catch(e){}})();`;
