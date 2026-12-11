@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0a0b0d;
+  --bg-2: #111317;
+  --panel: #14161b;
+  --line: #24272e;
+  --line-2: #33373f;
+  --fg: #e9e7e2;
+  --muted: #8b8f98;
+  --dim: #5a5e67;
+  --accent: #c6f432;
+  --accent-ink: #0a0b0d;
+  --grid: rgba(255, 255, 255, 0.035);
+  --shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.75), 0 0 0 1px var(--line);
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #efede8;
+  --bg-2: #e6e3dc;
+  --panel: #f8f7f4;
+  --line: #d6d2c9;
+  --line-2: #c2bdb2;
+  --fg: #16171a;
+  --muted: #5f6168;
+  --dim: #8f9097;
+  --accent: #3a5cff;
+  --accent-ink: #ffffff;
+  --grid: rgba(0, 0, 0, 0.05);
+  --shadow: 0 30px 80px -24px rgba(40, 30, 10, 0.35), 0 0 0 1px var(--line);
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-dim: var(--dim);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --font-sans: var(--font-display);
+  --font-mono: var(--font-code);
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+body {
+  font-family: var(--font-code), ui-monospace, monospace;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Faint dotted grid that sits under the desktop. */
+.desk-grid {
+  background-image: radial-gradient(var(--grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.blink {
+  animation: blink 1.05s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.win-in {
+  animation: win-in 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+@keyframes win-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+.rise {
+  animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
