@@ -1,117 +1,244 @@
 @import "tailwindcss";
 
+/* Fonts are bundled from @fontsource (imported in layout.tsx), so builds never fetch from Google. */
 :root {
-  /* Fonts are bundled from @fontsource (imported in layout.tsx), so builds don't fetch from Google. */
-  --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-code: "JetBrains Mono Variable", ui-monospace, monospace;
-  --bg: #0a0b0d;
-  --bg-2: #111317;
-  --panel: #14161b;
-  --line: #24272e;
-  --line-2: #33373f;
-  --fg: #e9e7e2;
-  --muted: #8b8f98;
-  --dim: #5a5e67;
-  --accent: #c6f432;
-  --accent-ink: #0a0b0d;
-  --grid: rgba(255, 255, 255, 0.035);
-  --shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.75), 0 0 0 1px var(--line);
-  color-scheme: dark;
-}
-
-[data-theme="light"] {
-  --bg: #efede8;
-  --bg-2: #e6e3dc;
-  --panel: #f8f7f4;
-  --line: #d6d2c9;
-  --line-2: #c2bdb2;
-  --fg: #16171a;
-  --muted: #5f6168;
-  --dim: #8f9097;
-  --accent: #3a5cff;
-  --accent-ink: #ffffff;
-  --grid: rgba(0, 0, 0, 0.05);
-  --shadow: 0 30px 80px -24px rgba(40, 30, 10, 0.35), 0 0 0 1px var(--line);
-  color-scheme: light;
+  --paper: #f2efe8;
+  --paper-2: #e9e5db;
+  --ink: #161513;
+  --ink-2: #3d3a35;
+  --muted: #77726a;
+  --rule: #d6d0c3;
+  --signal: #d9441f;
 }
 
 @theme inline {
-  --color-bg: var(--bg);
-  --color-bg-2: var(--bg-2);
-  --color-panel: var(--panel);
-  --color-line: var(--line);
-  --color-line-2: var(--line-2);
-  --color-fg: var(--fg);
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
   --color-muted: var(--muted);
-  --color-dim: var(--dim);
-  --color-accent: var(--accent);
-  --color-accent-ink: var(--accent-ink);
-  --font-sans: var(--font-display);
-  --font-mono: var(--font-code);
+  --color-rule: var(--rule);
+  --color-signal: var(--signal);
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-sans: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 }
 
-html,
-body {
-  background: var(--bg);
-  color: var(--fg);
+html {
+  background: var(--paper);
+  color: var(--ink);
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
 }
 
 body {
-  font-family: var(--font-code), ui-monospace, monospace;
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--signal);
+  color: var(--paper);
 }
 
-/* Faint dotted grid that sits under the desktop. */
-.desk-grid {
-  background-image: radial-gradient(var(--grid) 1px, transparent 1px);
-  background-size: 22px 22px;
+/* Small uppercase labels, used for meta information only. */
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
-.blink {
-  animation: blink 1.05s steps(1) infinite;
+/* Links that draw their underline in from the left on hover. */
+.link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
+.link:hover,
+.link:focus-visible {
+  background-size: 100% 1px;
 }
 
-.win-in {
-  animation: win-in 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+.link-under {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--rule);
+  transition: text-decoration-color 0.2s;
 }
-@keyframes win-in {
+.link-under:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Paper grain: a very faint noise so the background isn't flat. */
+.grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+mark {
+  background: color-mix(in srgb, var(--signal) 18%, transparent);
+  color: inherit;
+  padding: 0 0.1em;
+  border-radius: 2px;
+}
+
+.reveal {
+  animation: reveal 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes reveal {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.97);
+    transform: translateY(18px);
   }
-}
-
-.rise {
-  animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-}
-
-.scroll-thin {
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-2) transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+/* ---------- Print edition: Ctrl+P (or "Print this issue") gives a typeset magazine issue ---------- */
+.print-only {
+  display: none;
+}
+
+@page {
+  size: A4;
+  margin: 18mm 16mm 20mm;
+  @top-left {
+    content: "Amaan Shikalgar";
+    font: italic 10pt "Instrument Serif", serif;
+    color: #77726a;
+  }
+  @top-right {
+    content: "The Portfolio · Issue 01";
+    font: 7pt "JetBrains Mono Variable", monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #77726a;
+  }
+  @bottom-center {
+    content: counter(page);
+    font: 10pt "Instrument Serif", serif;
+    color: #161513;
+  }
+}
+@page :first {
+  margin: 0;
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-center { content: none; }
+}
+
+@media print {
+  html {
+    background: #fff;
+    font-size: 9.5pt;
+  }
+  body::before,
+  .no-print,
+  header.fixed {
+    display: none !important;
+  }
+  .print-only {
+    display: block;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    animation: none !important;
+    box-shadow: none !important;
+  }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  /* The screen intro is replaced by the cover. */
+  #top > section:first-child {
+    min-height: 0 !important;
+    padding: 0 0 2rem !important;
+    break-after: page;
+  }
+  section,
+  footer {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+  #work article {
+    break-before: page;
+    border-top: 0;
+  }
+  /* The first project shares its page with the section heading. */
+  #work article:first-of-type {
+    break-before: avoid;
+  }
+  #work {
+    break-before: page;
+  }
+  #work article img {
+    max-height: 95mm;
+    width: auto !important;
+    object-fit: contain;
+  }
+  article .lg\:col-span-7,
+  article .lg\:col-span-4 {
+    grid-column: 1 / -1 !important;
+  }
+  figure,
+  li,
+  dl > div {
+    break-inside: avoid;
+  }
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  #about {
+    break-before: page;
+  }
+  /* Show where links go, since paper can't be clicked. */
+  a[data-print-url]::after {
+    content: " (" attr(data-print-url) ")";
+    font-family: "JetBrains Mono Variable", monospace;
+    font-size: 7pt;
+    color: #77726a;
+  }
+  footer#contact {
+    background: #fff !important;
+    color: #161513 !important;
+    break-before: page;
+  }
+  footer#contact * {
+    color: #161513 !important;
+  }
+}
+
+.cover {
+  height: 297mm;
+  width: 210mm;
+  padding: 16mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--paper);
+  break-after: page;
 }

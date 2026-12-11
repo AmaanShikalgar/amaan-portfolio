@@ -1,0 +1,13 @@
+{
+  "name": "amaan-portfolio-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Offline data generators for the site. Not installed by Vercel.",
+  "scripts": {
+    "resume-vectors": "node embed-resume.mjs",
+    "documind": "node documind-walkthrough.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2"
+  }
+}

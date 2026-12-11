@@ -1,0 +1,74 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { profile } from "@/lib/content";
+
+function usePuneTime() {
+  const [t, setT] = useState("");
+  useEffect(() => {
+    const fmt = new Intl.DateTimeFormat("en-GB", {
+      timeZone: profile.timezone,
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
+    const tick = () => setT(fmt.format(new Date()));
+    tick();
+    const id = setInterval(tick, 15_000);
+    return () => clearInterval(id);
+  }, []);
+  return t;
+}
+
+const nav = [
+  ["Work", "#work"],
+  ["Ask", "#ask"],
+  ["About", "#about"],
+  ["Contact", "#contact"],
+];
+
+export function Header() {
+  const time = usePuneTime();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 24);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+
+  return (
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
+        scrolled ? "border-b border-rule bg-paper/85 backdrop-blur-md" : "border-b border-transparent"
+      }`}
+    >
+      <div className="mx-auto flex h-14 max-w-[1320px] items-center justify-between px-5 md:px-10">
+        <a href="#top" className="font-serif text-xl leading-none">
+          Amaan Shikalgar
+        </a>
+        <div className="flex items-center gap-6 text-sm md:gap-8">
+          <nav className="hidden gap-6 sm:flex" aria-label="Sections">
+            {nav.map(([label, href]) => (
+              <a key={href} href={href} className="link text-ink-2 hover:text-ink">
+                {label}
+              </a>
+            ))}
+          </nav>
+          <span className="label hidden md:inline" suppressHydrationWarning>
+            Pune {time && `· ${time}`}
+          </span>
+          <a
+            href={profile.resume}
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-full bg-ink px-3.5 py-1.5 text-paper transition hover:bg-signal"
+          >
+            Resume
+          </a>
+        </div>
+      </div>
+    </header>
+  );
+}

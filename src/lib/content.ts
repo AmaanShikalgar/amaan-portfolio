@@ -2,39 +2,31 @@
 
 export const profile = {
   name: "Amaan Shikalgar",
-  handle: "amaan",
   role: "Full-stack & AI engineer",
   location: "Pune, India",
-  coords: "18.52°N 73.86°E",
   timezone: "Asia/Kolkata",
-  tzLabel: "IST · UTC+5:30",
-  status: "Open to full-stack / AI engineering roles",
-  headline: "I build full-stack products and the AI that runs inside them.",
-  intro:
-    "Full-stack engineer and 2025 B.E. Computer Engineering graduate. I work across React/Next.js, TypeScript, Node.js, Python and PostgreSQL, and I care most about the boring parts that make software hold up: API design, access control, debugging and root-cause analysis.",
   email: "amaanshikalgar2003@gmail.com",
   github: "https://github.com/AmaanShikalgar",
-  resume: "/resume.pdf",
   linkedin: "https://www.linkedin.com/in/amaan-shikalgar",
+  resume: "/resume.pdf",
 };
 
-export const metrics = [
-  { value: "95%", label: "RAG hit-rate", note: "DocuMind AI v2, up from 74%" },
-  { value: "1.09s", label: "LCP", note: "Deus storefront, all Web Vitals good" },
-  { value: "−28%", label: "API latency", note: "StockFlow, 320 → 230 ms" },
-  { value: "40+", label: "defects triaged", note: "CloudHub, across 10+ modules" },
-];
+export const now = {
+  currently: "Associate Software Engineer Intern at CloudHub B.V., integrating the Wound AI and Skin AI modules into a multi-tenant app.",
+  before: "Freelance storefront for Deus Clothing. Intern at Sayu Softtech, Ahmednagar.",
+  looking: "A full-stack or AI engineering role, starting as a fresher.",
+};
 
 export type Project = {
   id: string;
-  file: string;
   title: string;
-  kind: "featured" | "extra";
   year: string;
-  summary: string;
+  kind: string;
+  line: string;
+  image: { src: string; w: number; h: number; alt: string };
+  url?: string;
+  notes: { label: string; text: string }[];
   stack: string[];
-  points: string[];
-  stat?: { value: string; label: string };
   live?: string;
   repo?: string;
 };
@@ -42,200 +34,212 @@ export type Project = {
 export const projects: Project[] = [
   {
     id: "documind",
-    file: "documind-v2.py",
-    title: "DocuMind AI v2",
-    kind: "featured",
+    title: "DocuMind",
     year: "2026",
-    summary:
-      "Chat with any PDF. Answers come only from your document, with two retrieval engines: one on a server and one fully in the browser.",
-    stack: ["Python", "FastAPI", "React", "FAISS", "BM25", "TinyBERT", "transformers.js", "Docker"],
-    points: [
-      "Rebuilt the RAG pipeline from a 74% to a 95% hit-rate: structure-aware PDF chunking, hybrid BM25 + FAISS search merged with Reciprocal Rank Fusion, and TinyBERT cross-encoder reranking.",
-      "Benchmarked on 48 questions across 3 PDFs, so every change was measured rather than guessed.",
-      "Server engine: FastAPI + Docker with SQLite observability (p50/p95 latency, query log).",
-      "Browser engine: transformers.js + ONNX for fully client-side retrieval at 95% parity, deployed free on Vercel.",
+    kind: "RAG · Personal project",
+    line: "Ask questions about your PDFs and get answers that cite the exact passage, highlighted on the page.",
+    image: { src: "/work/documind.jpg", w: 1440, h: 900, alt: "DocuMind's chat screen with sample PDFs and retrieval settings" },
+    url: "frontend-five-eta-rszde1se60.vercel.app",
+    notes: [
+      {
+        label: "Problem",
+        text: "Version one found the right passage for 74% of questions. It cut PDFs into fixed 500-character windows and searched them with embeddings alone, which missed exact terms like “Form 2106” or “DE.CM-06”.",
+      },
+      {
+        label: "What I changed",
+        text: "Chunks now follow the document's headings, read from font sizes in the PDF. BM25 and FAISS search run side by side and are merged with Reciprocal Rank Fusion, then a small cross-encoder reranks the top 20.",
+      },
+      {
+        label: "How I knew",
+        text: "Every change was scored on the same 48 hand-written questions over three PDFs before it went in. The default setup reaches 95%. The chart below has all twelve runs.",
+      },
+      {
+        label: "Two engines",
+        text: "A FastAPI server with a SQLite query log and p50/p95 latency dashboard, and a browser version (transformers.js + ONNX) where your PDFs never leave the device.",
+      },
     ],
-    stat: { value: "74 → 95%", label: "hit-rate" },
+    stack: ["Python", "FastAPI", "React", "FAISS", "BM25", "TinyBERT", "transformers.js", "Docker"],
     live: "https://frontend-five-eta-rszde1se60.vercel.app/",
     repo: "https://github.com/AmaanShikalgar/DocuMindAI",
   },
   {
-    id: "syncchat",
-    file: "syncchat.ts",
-    title: "SyncChat",
-    kind: "featured",
+    id: "deus",
+    title: "Deus Clothing",
     year: "2026",
-    summary:
-      "Real-time chat with real accounts, named rooms you create or join with a code, and history that survives a server restart.",
-    stack: ["React", "TypeScript", "Node.js", "WebSockets", "PostgreSQL", "JWT"],
-    points: [
-      "Real-time platform sustaining 10+ concurrent users across multiple rooms.",
-      "Presence indicators, typing status and threaded replies over WebSockets.",
-      "PostgreSQL persistence with schema migrations; the browser reconnects on its own.",
-      "Deployed on Vercel (client) and Render (server).",
+    kind: "E-commerce · Freelance, paid",
+    line: "A headless storefront for a clothing brand, on Next.js and Shopify's Storefront API.",
+    image: { src: "/work/deus.jpg", w: 2160, h: 1350, alt: "Deus Clothing storefront home page" },
+    url: "deus-nu.vercel.app",
+    notes: [
+      {
+        label: "Scope",
+        text: "Home, collection and product pages with size variants, plus a cart drawer. The whole cart runs through one server action that handles four Shopify mutations.",
+      },
+      {
+        label: "Speed",
+        text: "Product photos go through a sharp script before upload. Measured on Vercel: 1.09 s LCP, 0.00 CLS and 8 ms INP, all rated good.",
+      },
     ],
-    stat: { value: "10+", label: "concurrent users" },
+    stack: ["Next.js 15", "React 19", "TypeScript", "Shopify GraphQL", "Vercel"],
+    live: "https://deus-nu.vercel.app",
+    repo: "https://github.com/AmaanShikalgar/DEUS-DEMO",
+  },
+  {
+    id: "syncchat",
+    title: "SyncChat",
+    year: "2026",
+    kind: "Real-time · Personal project",
+    line: "Chat rooms with real accounts, join codes, threaded replies, and history that survives a server restart.",
+    image: { src: "/work/syncchat.jpg", w: 2160, h: 1350, alt: "SyncChat sign-in screen" },
+    url: "sync-chat-eight.vercel.app",
+    notes: [
+      {
+        label: "Identity",
+        text: "The WebSocket is authenticated once, with a JWT, when it connects. After that the server decides who sent a message, never the client.",
+      },
+      {
+        label: "Resilience",
+        text: "Messages live in Postgres, so a restart or redeploy loses nothing. The client reconnects with backoff and disables the input while offline, so nothing fails silently.",
+      },
+      {
+        label: "Details",
+        text: "Presence and typing per room, replies that jump to the original, and edit or delete enforced server-side rather than just hidden in the UI.",
+      },
+    ],
+    stack: ["React", "TypeScript", "Node.js", "ws", "PostgreSQL", "JWT"],
     live: "https://sync-chat-eight.vercel.app",
     repo: "https://github.com/AmaanShikalgar/SyncChat",
   },
   {
     id: "brainly",
-    file: "brainly.tsx",
-    title: "Brainly: Second Brain",
-    kind: "featured",
+    title: "Brainly",
     year: "2026",
-    summary:
-      "Save, organise and share content from YouTube, Twitter, Instagram, Reddit, documents and links, with public brain-sharing by link.",
-    stack: ["React", "TypeScript", "Node.js", "Express", "MongoDB", "JWT", "Zod"],
-    points: [
-      "React/TypeScript interface with 20+ reusable components, dark/light theming and embeds from 4 content platforms.",
-      "10+ Express REST endpoints with JWT, bcrypt and Zod validation.",
-      "Open Graph scraping for link previews and role-based authorization on MongoDB.",
+    kind: "Full-stack · Personal project",
+    line: "A second brain: save YouTube videos, tweets, Instagram and Reddit posts and links in one place, and share it by link.",
+    image: { src: "/work/brainly.jpg", w: 2160, h: 1350, alt: "Brainly sign-in screen" },
+    url: "brainly-secondbrain.vercel.app",
+    notes: [
+      {
+        label: "Content",
+        text: "Paste a link and the type is detected automatically. Platforms with embeds get embeds, everything else gets an Open Graph preview scraped on the server.",
+      },
+      {
+        label: "Backend",
+        text: "Ten-plus Express endpoints with JWT, bcrypt and Zod validation; deleting checks ownership. A brain can be made public through a unique hash link.",
+      },
     ],
-    stat: { value: "20+", label: "components" },
+    stack: ["React", "TypeScript", "Express", "MongoDB", "JWT", "Zod"],
     live: "https://brainly-secondbrain.vercel.app/",
     repo: "https://github.com/AmaanShikalgar/BRAINLY",
   },
   {
     id: "stockflow",
-    file: "stockflow.sql",
     title: "StockFlow",
-    kind: "featured",
     year: "2026",
-    summary:
-      "Inventory management with protected CRUD, search, filtering and sorting, on a FastAPI + PostgreSQL backend.",
-    stack: ["FastAPI", "PostgreSQL", "React", "JWT", "Neon", "Render"],
-    points: [
-      "Full-stack inventory system with JWT auth and 10+ REST endpoints.",
-      "Optimised queries to cut API latency 28%, from 320 ms to 230 ms.",
-      "Deployed on Render, Neon PostgreSQL and Vercel.",
+    kind: "Full-stack · Personal project",
+    line: "Inventory management with protected CRUD, search, filtering and sorting.",
+    image: { src: "/work/stockflow.jpg", w: 1895, h: 899, alt: "StockFlow dashboard with a product table" },
+    url: "stock-flow-api.vercel.app",
+    notes: [
+      {
+        label: "Build",
+        text: "FastAPI and SQLAlchemy on PostgreSQL, with JWT auth on every product route and Pydantic validation. React on the front.",
+      },
+      {
+        label: "Result",
+        text: "Reworking the queries took typical API latency from 320 ms to 230 ms, 28% less. Deployed across Render, Neon and Vercel.",
+      },
     ],
-    stat: { value: "−28%", label: "latency" },
+    stack: ["FastAPI", "PostgreSQL", "SQLAlchemy", "React", "JWT"],
     live: "https://stock-flow-api.vercel.app",
     repo: "https://github.com/AmaanShikalgar/StockFlow",
   },
+];
+
+export const moreWork = [
   {
-    id: "deus",
-    file: "deus-storefront.tsx",
-    title: "Deus Clothing Storefront",
-    kind: "featured",
-    year: "2026",
-    summary:
-      "Paid freelance work: a headless clothing storefront on Next.js and the Shopify Storefront API.",
-    stack: ["Next.js 15", "React 19", "TypeScript", "Shopify GraphQL", "Vercel"],
-    points: [
-      "3 page types with size variants and a cart drawer, all driven by 1 server action handling 4 cart mutations.",
-      "Images optimised with a sharp script.",
-      "Measured 1.09 s LCP, 0.00 CLS and 8 ms INP on Vercel; every Core Web Vital rated good.",
-    ],
-    stat: { value: "1.09s", label: "LCP" },
-    live: "https://deus-nu.vercel.app",
-    repo: "https://github.com/AmaanShikalgar/DEUS-DEMO",
-  },
-  {
-    id: "analyzer",
-    file: "gh-analyzer.js",
-    title: "GitHub Profile Analyzer API",
-    kind: "extra",
-    year: "2025",
-    summary:
-      "REST API that fetches a GitHub profile, works out insights such as top language across all repos, and stores them in MySQL.",
-    stack: ["Node.js", "Express", "MySQL", "Axios", "GitHub API"],
-    points: [
-      "UPSERT logic, so re-analysing a profile updates the stored row instead of duplicating it.",
-      "Endpoints to list all stored profiles or fetch one by username.",
-      "Token support for the GitHub API's higher rate limit (5,000 req/hr instead of 60).",
-    ],
+    title: "GitHub Profile Analyzer",
+    what: "API that profiles a GitHub user, works out their top language across all repos and stores it in MySQL.",
+    stack: "Node · Express · MySQL",
+    image: "/work/analyzer.jpg",
     live: "https://github-profile-analyzer-api-fronten.vercel.app/",
     repo: "https://github.com/AmaanShikalgar/github-profile-analyzer-api",
   },
   {
-    id: "ratings",
-    file: "store-ratings.jsx",
-    title: "Store Ratings App",
-    kind: "extra",
-    year: "2025",
-    summary:
-      "Role-based app where users rate stores from 1 to 5, built for the Roxiler Systems full-stack intern challenge.",
-    stack: ["React", "Vite", "Node.js", "Express", "PostgreSQL"],
-    points: [
-      "One login, three roles: admin dashboard with totals and filters, users who search and rate, and store owners who see their average.",
-      "Validation enforced on both client and server.",
-      "Every table sorts by any column, ascending or descending.",
-    ],
+    title: "Store Ratings",
+    what: "Three roles behind one login: admins, users who rate stores 1–5, and owners who see their average.",
+    stack: "React · Express · PostgreSQL",
+    image: "/work/ratings.jpg",
     live: "https://client-six-cyan.vercel.app/",
     repo: "https://github.com/AmaanShikalgar/store-rating-app",
   },
   {
-    id: "coursehub",
-    file: "coursehub.js",
-    title: "CourseHub LMS API",
-    kind: "extra",
-    year: "2025",
-    summary: "Backend for a course-selling platform with separate user and admin flows.",
-    stack: ["Node.js", "Express", "MongoDB", "Mongoose", "JWT", "Zod"],
-    points: [
-      "User and admin auth with bcrypt hashing and JWT.",
-      "Role-based middleware guards admin course create, update and delete.",
-      "Purchase flow and purchased-course listing, with Zod request validation.",
-    ],
+    title: "CourseHub API",
+    what: "Course-selling backend with separate user and admin auth, role middleware and purchases.",
+    stack: "Node · Express · MongoDB",
     repo: "https://github.com/AmaanShikalgar/Course-Selling-App",
   },
 ];
 
+// DocuMind's retrieval eval, copied from the project's README (run 2026-11-26, 42 answerable questions).
+export const evalRuns: { config: string; hit: number; note?: "v1" | "v2" }[] = [
+  { config: "Fixed + dense", hit: 74, note: "v1" },
+  { config: "Fixed + BM25", hit: 79 },
+  { config: "Structure + dense", hit: 81 },
+  { config: "Fixed + dense + rerank", hit: 83 },
+  { config: "Structure + BM25", hit: 86 },
+  { config: "Fixed + BM25 + rerank", hit: 88 },
+  { config: "Fixed + hybrid + rerank", hit: 88 },
+  { config: "Structure + dense + rerank", hit: 90 },
+  { config: "Structure + hybrid", hit: 90 },
+  { config: "Fixed + hybrid", hit: 93 },
+  { config: "Structure + hybrid + rerank", hit: 95, note: "v2" },
+  { config: "Structure + BM25 + rerank", hit: 98 },
+];
+
 export const experience = [
   {
+    when: "Jul 2026 – now",
     role: "Associate Software Engineer Intern",
     org: "CloudHub B.V.",
-    where: "Remote · Netherlands",
-    when: "Jul 2026 – now",
-    points: [
-      "Integrating the Wound AI and Skin AI modules into the main multi-tenant app; demoed both to clients and shipped feedback-driven fixes across 2 release cycles.",
-      "Engineered farm and dairy features (Python, Flask, PostgreSQL, JS), including Milk Schedule and eligibility-gated Milking Yes/No, validated on 5+ operator accounts.",
-      "Secured 3 access-control layers (JWT, RBAC, PostgreSQL Row-Level Security) and triaged 40+ defects across 10+ modules, documenting each root cause.",
-    ],
+    where: "Remote, Netherlands",
+    text: "Integrating the Wound AI and Skin AI modules into the main multi-tenant app and demoing them to clients across two release cycles. Built farm and dairy features in Flask and PostgreSQL, worked on three access-control layers (JWT, RBAC, Postgres row-level security), and triaged 40+ defects across 10+ modules, writing up each root cause.",
   },
   {
+    when: "Jan 2026",
     role: "Freelance Full-Stack Developer",
     org: "Deus Clothing",
     where: "Remote",
-    when: "Jan 2026",
-    points: [
-      "Built and shipped the brand's headless Shopify storefront on Next.js 15 (see deus-storefront.tsx).",
-    ],
+    text: "Built and shipped the brand's headless Shopify storefront.",
   },
   {
-    role: "Software Engineer Intern",
-    org: "Sayu Softtech (OPC) Pvt. Ltd.",
-    where: "Ahmednagar · India",
     when: "Feb – May 2024",
-    points: [
-      "Delivered UI and server-side updates for 2 client projects in JavaScript, HTML, CSS and SQL.",
-      "Closed 20+ bugs in a 4-person team through code reviews and sprint releases.",
-    ],
+    role: "Software Engineer Intern",
+    org: "Sayu Softtech",
+    where: "Ahmednagar",
+    text: "UI and server-side work for two client projects in a four-person team; closed 20+ bugs through code review and sprint releases.",
   },
 ];
 
-export const skills: { group: string; items: string[] }[] = [
-  { group: "Languages", items: ["TypeScript", "JavaScript", "Python", "SQL", "C/C++"] },
-  { group: "Frontend", items: ["React", "Next.js", "Tailwind CSS", "HTML5", "CSS3", "Shopify Storefront API"] },
-  { group: "Backend", items: ["Node.js", "Express", "Flask", "FastAPI", "REST", "GraphQL", "WebSockets"] },
-  { group: "Data", items: ["PostgreSQL", "MongoDB", "MySQL", "SQLAlchemy", "Mongoose", "FAISS"] },
-  { group: "Security", items: ["JWT", "RBAC", "Postgres RLS", "bcrypt", "Zod"] },
-  { group: "AI / LLM", items: ["RAG", "BM25 + FAISS hybrid", "RRF", "Cross-encoder reranking", "Groq / LLaMA 3", "Sentence Transformers", "transformers.js"] },
-  { group: "Tools", items: ["Git", "Docker", "Linux", "Postman", "Vercel", "Render"] },
+export const skills: [string, string][] = [
+  ["Languages", "TypeScript, JavaScript, Python, SQL, C/C++"],
+  ["Frontend", "React, Next.js, Tailwind CSS, Shopify Storefront API"],
+  ["Backend", "Node.js, Express, FastAPI, Flask, REST, GraphQL, WebSockets"],
+  ["Data", "PostgreSQL, MongoDB, MySQL, SQLAlchemy, Mongoose, FAISS"],
+  ["Security", "JWT, RBAC, Postgres row-level security, bcrypt, Zod"],
+  ["Retrieval & LLMs", "BM25, hybrid search, RRF, cross-encoder reranking, Groq / LLaMA 3, transformers.js"],
+  ["Shipping", "Git, Docker, Linux, Vercel, Render"],
 ];
 
-export const education = {
-  school: "Dr. D. Y. Patil Institute of Engineering, Management and Research",
-  place: "Pune",
-  degree: "B.E. Computer Engineering",
-  when: "2021 – 2025",
-  grade: "CGPA 7.10",
-};
+export const education = "B.E. Computer Engineering, Dr. D. Y. Patil Institute of Engineering, Management and Research, Pune. 2021–2025, CGPA 7.10.";
 
 export const leadership = [
-  { title: "President, Coders Club", text: "Led 50+ members, mentored 20+ juniors and hosted 8+ technical events." },
-  { title: "Smart India Hackathon", text: "Top 15 of 100+ participants with a working prototype built under a hard deadline." },
-  { title: "GDG Cloud Pune & GDG On Campus", text: "Represented 2 developer communities through cloud, AI and software talks." },
+  "President of the Coders Club: 50+ members, 20+ juniors mentored, 8+ technical events.",
+  "Smart India Hackathon: top 15 of 100+ participants with a working prototype.",
+  "Organising team at GDG Cloud Pune and GDG On Campus, running developer events on cloud, AI and software.",
 ];
+
+// Passages for the "Ask my resume" search live in src/data/resume-passages.json, so the
+// embedding script (scripts/embed-resume.mjs) reads the same text. Re-run it after editing them.
+import passages from "@/data/resume-passages.json";
+export const resumePassages: { section: string; text: string }[] = passages;

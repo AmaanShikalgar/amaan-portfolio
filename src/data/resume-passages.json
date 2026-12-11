@@ -1,0 +1,82 @@
+[
+ {
+  "section": "Summary",
+  "text": "Full-stack engineer and 2025 B.E. Computer Engineering graduate working with React, Next.js, TypeScript, Node.js, Python and PostgreSQL. Strong in API design, debugging and root-cause analysis."
+ },
+ {
+  "section": "Looking for",
+  "text": "Looking for a full-stack or AI engineering role as a fresher."
+ },
+ {
+  "section": "CloudHub B.V.",
+  "text": "Associate Software Engineer Intern at CloudHub B.V. (remote, Netherlands) since July 2026. Integrating Wound AI and Skin AI modules into the main multi-tenant app; demoed both to clients and shipped feedback-driven fixes across 2 release cycles."
+ },
+ {
+  "section": "CloudHub B.V.",
+  "text": "Engineered farm and dairy features in Python, Flask, PostgreSQL and JavaScript, including Milk Schedule and eligibility-gated Milking Yes/No, validated on 5+ operator accounts."
+ },
+ {
+  "section": "CloudHub B.V.",
+  "text": "Secured 3 access-control layers: JWT authentication, RBAC role-based access control and PostgreSQL row-level security (RLS). Triaged 40+ defects across 10+ modules, reproducing each bug and documenting root causes."
+ },
+ {
+  "section": "Deus Clothing",
+  "text": "Freelance full-stack developer: built a headless e-commerce storefront for Deus Clothing with Next.js 15, React 19, TypeScript and the Shopify GraphQL Storefront API, with size variants and a cart drawer on one server action driving 4 mutations."
+ },
+ {
+  "section": "Deus Clothing",
+  "text": "Optimized images with a sharp script; measured 1.09 s LCP, 0.00 CLS and 8 ms INP on Vercel, with all Core Web Vitals performance metrics rated good."
+ },
+ {
+  "section": "Sayu Softtech",
+  "text": "Software Engineer Intern at Sayu Softtech, Ahmednagar, Feb to May 2024. Delivered UI and server-side updates for 2 client projects in JavaScript, HTML, CSS and SQL, closing 20+ bugs in a 4-member team with code reviews and sprint releases."
+ },
+ {
+  "section": "DocuMind",
+  "text": "DocuMind RAG PDF assistant: rebuilt the retrieval pipeline from a 74% to a 95% hit-rate with structure-aware PDF chunking, hybrid BM25 + FAISS search with Reciprocal Rank Fusion, and TinyBERT cross-encoder reranking, benchmarked on 48 questions across 3 PDFs."
+ },
+ {
+  "section": "DocuMind",
+  "text": "DocuMind ships two engines: a FastAPI + Docker server with SQLite observability (p50/p95 latency, query log), and a browser engine using transformers.js and ONNX for fully client-side retrieval at 95% parity, deployed on Vercel."
+ },
+ {
+  "section": "SyncChat",
+  "text": "SyncChat real-time chat platform with React, TypeScript, Node.js, WebSockets, PostgreSQL and JWT: 10+ concurrent users across multiple rooms, presence indicators, typing status and threaded replies, deployed on Vercel and Render with schema migrations and auto-reconnect."
+ },
+ {
+  "section": "Brainly",
+  "text": "Brainly second brain app: React and TypeScript interface with 20+ reusable components, dark/light theming and embeds from 4 content platforms; 10+ Express REST endpoints with JWT, bcrypt and Zod validation, Open Graph scraping and role-based authorization on MongoDB."
+ },
+ {
+  "section": "StockFlow",
+  "text": "StockFlow inventory management system with FastAPI, PostgreSQL and React: JWT auth and 10+ REST endpoints; optimized queries to cut API latency 28% from 320 ms to 230 ms. Deployed on Render, Neon PostgreSQL and Vercel."
+ },
+ {
+  "section": "Skills",
+  "text": "Languages: TypeScript, JavaScript, Python, SQL, C and C++. Frontend: React, Next.js, Tailwind CSS, HTML5, CSS3. Backend: Node.js, Express.js, Flask, FastAPI, REST APIs, GraphQL, WebSockets."
+ },
+ {
+  "section": "Skills",
+  "text": "Databases: PostgreSQL, MongoDB, MySQL, SQLAlchemy, Mongoose, FAISS. Tools and deployment: Git, GitHub, Docker, Linux, Postman, Vercel, Render."
+ },
+ {
+  "section": "Skills",
+  "text": "AI and LLM: RAG, BM25 + FAISS hybrid search, RRF, cross-encoder reranking, Groq and LLaMA 3 APIs, Sentence Transformers, transformers.js."
+ },
+ {
+  "section": "Education",
+  "text": "B.E. Computer Engineering at Dr. D. Y. Patil Institute of Engineering, Management and Research, Pune, 2021 to 2025, CGPA 7.10."
+ },
+ {
+  "section": "Leadership",
+  "text": "President of the Coders Club: led 50+ members, mentored 20+ juniors and hosted 8+ technical events."
+ },
+ {
+  "section": "Leadership",
+  "text": "Smart India Hackathon: ranked top 15 among 100+ participants with a functional prototype built under strict deadlines."
+ },
+ {
+  "section": "Leadership",
+  "text": "GDG Cloud Pune and GDG On Campus: part of the organising team, running developer community events on cloud, AI and software."
+ }
+]
