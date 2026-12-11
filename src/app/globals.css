@@ -266,7 +266,7 @@ html[data-intro] body {
 /* Scroll opening (components/hero). The page sits under its last screen and shows through. */
 .scroll-hero {
   display: none;
-  height: 360vh;
+  height: 620vh;
 }
 html[data-hero] .scroll-hero {
   display: block;

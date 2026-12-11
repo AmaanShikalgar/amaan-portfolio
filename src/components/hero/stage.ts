@@ -2,26 +2,36 @@ import * as THREE from "three";
 import { SERIF, easeInOut, fontsReady, span } from "../intro/shared";
 
 // The scroll-driven opening. Everything is a function of scroll progress p (0 → 1), so scrolling back
-// up plays it in reverse: the painting  →  the paint breaks into particles  →  the particles form the
-// name  →  the name shrinks into the nav bar  →  the page shows through.
+// up plays it in reverse:
+//   Adam and the machines start far apart  →  scrolling brings their hands together  →  a spark at the
+//   touch  →  the paint bursts into particles  →  they gather into the name  →  the name holds, then
+//   shrinks into the nav bar  →  the page shows through.
 
 const IMG = "/hero/creation-machines.jpg";
 const IMG_ASPECT = 1483 / 672;
-const ADAM_TIP = { u: 0.374, v: 0.446 }; // Adam's fingertip, as a fraction of the image (v from the top)
+const TOUCH = { u: 0.378, v: 0.446 }; // the gap between the two fingertips, as a fraction of the image
+
+// The painting is cut in two along this line: straight down to the hands, then slanting right so the
+// hill under Adam stays on his side.
+const SPLIT = { top: 0.3765, bottom: 0.58 };
 
 // Scroll timeline.
 export const T = {
-  swapA: 0.29, // particles fade in over the painting
-  swapB: 0.34,
-  formA: 0.31, // particles fly to the name
-  formB: 0.66,
-  navA: 0.7, // the nav bar fades in
-  navB: 0.84,
-  logoA: 0.7, // the name flies into the nav bar
-  logoB: 0.86,
-  landA: 0.84, // the real logo takes over from the particles
-  landB: 0.88,
-  fadeA: 0.86, // the stage fades and the page shows through
+  touch: 0.26, // the two hands meet
+  swapA: 0.265, // particles take over from the painting, at the spark
+  swapB: 0.285,
+  burstA: 0.27, // the paint bursts outward
+  burstB: 0.42,
+  formA: 0.38, // the particles gather into the name
+  formB: 0.6,
+  // 0.6 → 0.72: the name holds
+  navA: 0.72, // the nav bar fades in
+  navB: 0.85,
+  logoA: 0.72, // the name flies into the nav bar
+  logoB: 0.87,
+  landA: 0.85, // the real logo takes over from the particles
+  landB: 0.89,
+  fadeA: 0.87, // the stage fades and the page shows through
   fadeB: 1,
 };
 
@@ -40,11 +50,40 @@ const planeVert = /* glsl */ `
 varying vec2 vUv;
 void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 
-const planeFrag = /* glsl */ `
+// One half of the painting: uSide -1 keeps Adam's side of the cut, +1 the machines' side.
+// The cut is sharp between the fingertips and softer above and below.
+const halfFrag = /* glsl */ `
 uniform sampler2D map;
+uniform float uSide;
 varying vec2 vUv;
 void main() {
-  gl_FragColor = vec4(texture2D(map, vUv).rgb, 1.0);
+  float v = 1.0 - vUv.y;
+  float cut = ${SPLIT.top.toFixed(4)} + (${SPLIT.bottom.toFixed(4)} - ${SPLIT.top.toFixed(4)}) * max(0.0, (v - ${TOUCH.v.toFixed(4)}) / (1.0 - ${TOUCH.v.toFixed(4)}));
+  float soft = 0.0018 + 0.03 * smoothstep(0.02, 0.15, abs(v - ${TOUCH.v.toFixed(4)}));
+  float a = smoothstep(-soft, soft, (vUv.x - cut) * uSide);
+  if (a <= 0.0) discard;
+  gl_FragColor = vec4(texture2D(map, vUv).rgb, a);
+  #include <colorspace_fragment>
+}`;
+
+// The bare plaster that shows between the two halves while they are apart: a patch of the painting's
+// own empty sky (above the hands, below the machines' heads), mirror-tiled at the painting's scale.
+const plasterVert = /* glsl */ `
+varying vec2 vWorld;
+void main() {
+  vec4 w = modelMatrix * vec4(position, 1.0);
+  vWorld = w.xy;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+const plasterFrag = /* glsl */ `
+uniform sampler2D map;
+uniform vec2 uScale;
+varying vec2 vWorld;
+float mirror(float x) { float f = mod(x, 2.0); return f < 1.0 ? f : 2.0 - f; }
+void main() {
+  vec2 q = vWorld * uScale;
+  vec2 uv = vec2(0.40 + 0.11 * mirror(q.x / 0.11 + 0.3), 0.78 + 0.2 * mirror(q.y / 0.2 + 0.6));
+  gl_FragColor = vec4(texture2D(map, uv).rgb, 1.0);
   #include <colorspace_fragment>
 }`;
 
@@ -54,6 +93,8 @@ attribute vec2 aName;
 attribute vec2 aLogo;
 attribute vec4 aRand;
 attribute float aRed;
+uniform float uBurst;
+uniform vec2 uCenter;
 uniform float uForm;
 uniform float uLogo;
 uniform float uTime;
@@ -66,22 +107,35 @@ varying float vRound;
 varying float vAlpha;
 float eio(float x) { return x < 0.5 ? 4.0 * x * x * x : 1.0 - pow(-2.0 * x + 2.0, 3.0) / 2.0; }
 void main() {
-  float e = clamp((uForm - aRand.x * 0.45) / 0.55, 0.0, 1.0);
-  float ee = eio(e);
+  // The burst: every speck is thrown away from the touch point, the nearest ones hardest.
   vec2 p0 = position.xy;
-  vec2 dir = aName - p0;
+  vec2 away = p0 - uCenter;
+  float dist = length(away);
+  vec2 dirOut = dist > 0.001 ? away / dist : vec2(1.0, 0.0);
+  float ang = (aRand.z - 0.5) * 1.2;
+  dirOut = vec2(dirOut.x * cos(ang) - dirOut.y * sin(ang), dirOut.x * sin(ang) + dirOut.y * cos(ang));
+  float b = 1.0 - pow(1.0 - clamp((uBurst - aRand.w * 0.15) / 0.85, 0.0, 1.0), 3.0);
+  float throwLen = (90.0 + 0.45 * dist + 140.0 * exp(-dist / 160.0)) * (0.5 + aRand.y);
+  vec2 drift = vec2(sin(uTime * 0.5 + aRand.x * 6.283), cos(uTime * 0.4 + aRand.z * 6.283)) * 10.0;
+  vec2 p1 = p0 + dirOut * throwLen * b + drift * b;
+
+  // Then they gather into the name.
+  float e = clamp((uForm - aRand.x * 0.4) / 0.6, 0.0, 1.0);
+  float ee = eio(e);
+  vec2 dir = aName - p1;
   float arc = sin(3.14159 * e);
-  vec2 p = mix(p0, aName, ee);
+  vec2 p = mix(p1, aName, ee);
   p += vec2(-dir.y, dir.x) * (aRand.y - 0.5) * 0.45 * arc;
   p += vec2(sin(uTime * 0.7 + aRand.z * 6.283), cos(uTime * 0.6 + aRand.w * 6.283)) * 22.0 * arc;
   float l = eio(clamp((uLogo - aRand.y * 0.3) / 0.7, 0.0, 1.0));
   p = mix(p, aLogo, l);
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 0.0, 1.0);
-  float size = mix(uCell * 1.06, uDot, smoothstep(0.0, 0.5, e));
+  float size = mix(uCell * 1.06, max(uDot, uCell * 0.5), b);
+  size = mix(size, uDot, smoothstep(0.0, 0.5, e));
   gl_PointSize = mix(size, 1.25, l) * uDpr;
   vec3 ink = aRed > 0.5 ? vec3(0.851, 0.267, 0.122) : vec3(0.086, 0.082, 0.075);
   vColor = mix(aColor, ink, smoothstep(0.45, 1.0, e));
-  vRound = smoothstep(0.0, 0.25, e);
+  vRound = max(smoothstep(0.0, 0.3, b), smoothstep(0.0, 0.25, e));
   vAlpha = (1.0 - uLand) * (1.0 - aRed * smoothstep(0.0, 0.5, l));
 }`;
 
@@ -96,6 +150,22 @@ void main() {
   if (d > 0.5) discard;
   gl_FragColor = vec4(vColor, vAlpha * uSwap);
 }`;
+
+function sparkTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const g = c.getContext("2d")!;
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, "rgba(255,250,235,1)");
+  gr.addColorStop(0.15, "rgba(255,215,160,0.8)");
+  gr.addColorStop(0.45, "rgba(217,68,31,0.22)");
+  gr.addColorStop(1, "rgba(217,68,31,0)");
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
 
 // Sample text drawn in the site's serif into points (screen pixels).
 function textPoints(lines: string[], fontPx: number, cx: number, cy: number, lineGap: number, step: number) {
@@ -160,15 +230,41 @@ export async function runStage(
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   tex.needsUpdate = true;
-  const planeMat = new THREE.ShaderMaterial({
-    vertexShader: planeVert,
-    fragmentShader: planeFrag,
-    uniforms: {
-      map: { value: tex },
-    },
-  });
-  const plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), planeMat);
-  scene.add(plane);
+  const half = (side: number) => {
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(1, 1),
+      new THREE.ShaderMaterial({
+        vertexShader: planeVert,
+        fragmentShader: halfFrag,
+        transparent: true,
+        depthWrite: false,
+        uniforms: { map: { value: tex }, uSide: { value: side } },
+      }),
+    );
+    m.renderOrder = 1;
+    scene.add(m);
+    return m;
+  };
+  const plaster = new THREE.Mesh(
+    new THREE.PlaneGeometry(1, 1),
+    new THREE.ShaderMaterial({
+      vertexShader: plasterVert,
+      fragmentShader: plasterFrag,
+      depthWrite: false,
+      uniforms: { map: { value: tex }, uScale: { value: new THREE.Vector2(1, 1) } },
+    }),
+  );
+  plaster.position.z = -0.01;
+  scene.add(plaster);
+  const adam = half(-1);
+  const machines = half(1);
+
+  // The spark where the fingertips meet.
+  const spark = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: sparkTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
+  );
+  spark.renderOrder = 2;
+  scene.add(spark);
 
 
   // --- The particles, drawn in screen pixels by an orthographic camera.
@@ -181,6 +277,8 @@ export async function runStage(
     depthTest: false,
     depthWrite: false,
     uniforms: {
+      uBurst: { value: 0 },
+      uCenter: { value: new THREE.Vector2() },
       uForm: { value: 0 },
       uLogo: { value: 0 },
       uTime: { value: 0 },
@@ -208,18 +306,33 @@ export async function runStage(
     const x = Math.min(lim, Math.max(-lim, -(focus - 0.5) * w));
     const h = w / IMG_ASPECT;
     const ylim = Math.max(0, h / 2 - 1);
-    const y = Math.min(ylim, Math.max(-ylim, -(0.5 - ADAM_TIP.v) * h + 0.04));
+    const y = Math.min(ylim, Math.max(-ylim, -(0.5 - TOUCH.v) * h + 0.04));
     base = { x, y, w, h };
   }
 
   // Pose everything for progress p. Returns nothing; the scene is ready to render.
+  const touchWorld = new THREE.Vector2();
   function pose(p: number) {
-    // A slow push in towards the hands.
-    const z = 1 + 0.1 * easeInOut(span(p, 0, T.swapA));
-    const fx = base.x + (ADAM_TIP.u - 0.5) * base.w;
-    const fy = base.y + (0.5 - ADAM_TIP.v) * base.h;
-    plane.scale.set(base.w * z, base.h * z, 1);
-    plane.position.set(fx + (base.x - fx) * z, fy + (base.y - fy) * z, 0);
+    const meet = easeInOut(span(p, 0, T.touch));
+    // A slow push in towards the hands while they close the gap.
+    const z = 1 + 0.08 * meet;
+    const fx = base.x + (TOUCH.u - 0.5) * base.w;
+    const fy = base.y + (0.5 - TOUCH.v) * base.h;
+    const cx = fx + (base.x - fx) * z;
+    const cy = fy + (base.y - fy) * z;
+    // How far apart they start: a clear gap, with both hands still on screen.
+    const apart = (1 - meet) * viewW() * (vw < vh ? 0.16 : 0.13);
+    for (const [m, side] of [[adam, -1], [machines, 1]] as const) {
+      m.scale.set(base.w * z, base.h * z, 1);
+      m.position.set(cx + side * apart, cy, 0);
+    }
+    plaster.scale.set(viewW() * 1.2, 2.4, 1);
+    (plaster.material as THREE.ShaderMaterial).uniforms.uScale.value.set(1 / (base.w * z), 1 / (base.h * z));
+    touchWorld.set(fx, fy);
+    const flash = Math.exp(-Math.pow((p - T.touch - 0.004) / 0.012, 2));
+    spark.position.set(fx, fy, 0.02);
+    spark.scale.setScalar(0.06 + 0.5 * flash);
+    spark.material.opacity = p < T.touch - 0.03 ? 0 : 0.15 + 0.85 * flash;
   }
 
   // Build the particles: one per cell of a grid over the screen, coloured by rendering the scene at the
@@ -232,7 +345,8 @@ export async function runStage(
     const rh = rows * 2;
     const rt = new THREE.WebGLRenderTarget(rw, rh);
     rt.texture.colorSpace = THREE.SRGBColorSpace;
-    pose(T.swapA);
+    pose(T.touch);
+    spark.material.opacity = 0; // sample the paint, not the spark
     renderer.setRenderTarget(rt);
     renderer.clear();
     renderer.render(scene, camera);
@@ -308,6 +422,8 @@ export async function runStage(
     points.frustumCulled = false;
     pScene.add(points);
     pMat.uniforms.uCell.value = vw / cols;
+    pose(T.touch);
+    pMat.uniforms.uCenter.value.set((touchWorld.x / viewW() + 0.5) * vw, -((0.5 - touchWorld.y / 2) * vh));
     pMat.uniforms.uDot.value = step * 1.15;
   }
 
@@ -350,19 +466,22 @@ export async function runStage(
   const start = performance.now();
   const frame = () => {
     const target = progress();
-    shown += (target - shown) * 0.14;
+    shown += (target - shown) * 0.08;
     if (Math.abs(target - shown) < 0.0005) shown = target;
     const p = shown;
     const t = (performance.now() - start) / 1000;
     onProgress(p);
 
     renderer.clear();
-    if (p < T.swapB) {
+    if (p < T.swapB + 0.03) {
       pose(p);
+      // Once the particles have taken over, keep only the fading spark.
+      adam.visible = machines.visible = plaster.visible = p <= T.swapB;
       renderer.render(scene, camera);
     }
     const u = pMat.uniforms;
     u.uSwap.value = span(p, T.swapA, T.swapB);
+    u.uBurst.value = span(p, T.burstA, T.burstB);
     u.uForm.value = span(p, T.formA, T.formB);
     u.uLogo.value = span(p, T.logoA, T.logoB);
     u.uLand.value = span(p, T.landA, T.landB);
