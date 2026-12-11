@@ -1,33 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/space-grotesk";
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource-variable/inter-tight";
 import "@fontsource-variable/jetbrains-mono";
-import { profile } from "@/lib/content";
 import "./globals.css";
 
+const description =
+  "Full-stack engineer in Pune. I build web apps end to end, and retrieval systems that find the right passage.";
+
 export const metadata: Metadata = {
-  title: `${profile.name} · ${profile.role}`,
-  description: profile.headline,
-  openGraph: {
-    title: `${profile.name} · ${profile.role}`,
-    description: profile.headline,
-    type: "website",
-  },
+  title: "Amaan Shikalgar — Full-stack & AI engineer",
+  description,
+  openGraph: { title: "Amaan Shikalgar — Full-stack & AI engineer", description, type: "website" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a0b0d",
+  themeColor: "#f2efe8",
 };
-
-// Runs before paint so a saved light theme doesn't flash dark first.
-const themeScript = `try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
-      <body>{children}</body>
+    <html lang="en">
+      <body className="grain">{children}</body>
     </html>
   );
 }
