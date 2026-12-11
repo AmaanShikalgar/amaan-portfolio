@@ -67,7 +67,7 @@ export function ProjectBlock({
           <p className="mt-8 text-sm text-muted">{project.stack.join(" · ")}</p>
           <div className="mt-5 flex gap-5 text-sm">
             {project.live && (
-              <a href={project.live} target="_blank" rel="noreferrer" className="link-under">
+              <a href={project.live} target="_blank" rel="noreferrer" className="link-under" data-print-url={project.url}>
                 Visit site ↗
               </a>
             )}

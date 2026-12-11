@@ -1,8 +1,12 @@
 import Image from "next/image";
 import { AskResume } from "@/components/ask-resume";
+import { DocuMindWalkthrough } from "@/components/documind-walkthrough";
 import { EvalChart } from "@/components/eval-chart";
+import { Guestbook } from "@/components/guestbook";
 import { Header } from "@/components/header";
+import { PrintButton, PrintCover } from "@/components/print-edition";
 import { ProjectBlock } from "@/components/project";
+import { StatusBoard } from "@/components/status-board";
 import { education, experience, leadership, moreWork, now, profile, projects, skills } from "@/lib/content";
 
 function SectionHead({ n, title, aside }: { n: string; title: string; aside?: React.ReactNode }) {
@@ -20,6 +24,7 @@ function SectionHead({ n, title, aside }: { n: string; title: string; aside?: Re
 export default function Home() {
   return (
     <>
+      <PrintCover />
       <Header />
       <main id="top" className="mx-auto max-w-[1320px] px-5 md:px-10">
         {/* Intro */}
@@ -50,23 +55,20 @@ export default function Home() {
         </section>
 
         {/* Ask my resume */}
-        <section id="ask" className="border-t border-ink py-24 md:py-32">
-          <div className="grid gap-12 md:grid-cols-12 md:gap-x-8">
-            <div className="md:col-span-4">
+        <section id="ask" className="no-print border-t border-ink py-24 md:py-32">
+          <div className="mb-12 grid gap-6 md:grid-cols-12 md:gap-x-8">
+            <div className="md:col-span-6">
               <p className="label mb-4">Try it</p>
-              <h2 className="font-serif text-5xl leading-[0.95] md:text-6xl">
+              <h2 className="font-serif text-5xl leading-[0.95] md:text-7xl">
                 Ask my resume <em>anything.</em>
               </h2>
-              <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-ink-2">
-                Type a skill, a tool or a number. A small BM25 index of my resume ranks the passages that match, right
-                here in your browser. It&apos;s the exact-term half of the search I built for DocuMind, written from
-                scratch for this page.
-              </p>
             </div>
-            <div className="md:col-span-7 md:col-start-6">
-              <AskResume />
-            </div>
+            <p className="max-w-md self-end text-[15px] leading-relaxed text-ink-2 md:col-span-5 md:col-start-8">
+              Type a skill, a tool or what you&apos;re hiring for. The same kind of search I built for DocuMind ranks my
+              resume three ways, live in your browser: by exact words, by meaning, and by both combined.
+            </p>
           </div>
+          <AskResume />
         </section>
 
         {/* Work */}
@@ -74,19 +76,29 @@ export default function Home() {
           <SectionHead
             n="01"
             title="Selected work"
-            aside={<p className="label max-w-[22ch] text-right">Five projects, all live. Click a screenshot to open it.</p>}
+            aside={<p className="no-print label max-w-[22ch] text-right">Five projects, all live. Click a screenshot to open it.</p>}
           />
           <div className="space-y-28 md:space-y-40">
             {projects.map((p, i) => (
               <ProjectBlock key={p.id} project={p} index={i}>
-                {p.id === "documind" ? <EvalChart /> : null}
+                {p.id === "documind" ? (
+                  <div className="space-y-16">
+                    <DocuMindWalkthrough />
+                    <EvalChart />
+                  </div>
+                ) : null}
               </ProjectBlock>
             ))}
           </div>
         </section>
 
+        {/* Live status of every backend */}
+        <section className="no-print pt-32 md:pt-44" aria-label="Project status">
+          <StatusBoard />
+        </section>
+
         {/* More */}
-        <section className="pt-32 md:pt-44">
+        <section className="pt-24 md:pt-32">
           <div className="mb-8 flex items-baseline justify-between border-b border-ink pb-4">
             <h2 className="font-serif text-4xl md:text-5xl">Also built</h2>
             <a href={profile.github} target="_blank" rel="noreferrer" className="link-under text-sm">
@@ -184,6 +196,8 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <Guestbook />
       </main>
 
       {/* Contact */}
@@ -201,15 +215,16 @@ export default function Home() {
           </a>
           <div className="mt-24 flex flex-col justify-between gap-6 border-t border-paper/15 pt-6 text-sm md:flex-row">
             <div className="flex gap-6">
-              <a href={profile.github} target="_blank" rel="noreferrer" className="link">
+              <a href={profile.github} target="_blank" rel="noreferrer" className="link" data-print-url="github.com/AmaanShikalgar">
                 GitHub
               </a>
-              <a href={profile.linkedin} target="_blank" rel="noreferrer" className="link">
+              <a href={profile.linkedin} target="_blank" rel="noreferrer" className="link" data-print-url="linkedin.com/in/amaan-shikalgar">
                 LinkedIn
               </a>
-              <a href={profile.resume} target="_blank" rel="noreferrer" className="link">
+              <a href={profile.resume} target="_blank" rel="noreferrer" className="link no-print">
                 Resume (PDF)
               </a>
+              <PrintButton className="link no-print" />
             </div>
             <p className="text-paper/50">Built with Next.js. Set in Instrument Serif and Inter Tight.</p>
           </div>

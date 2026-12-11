@@ -2,7 +2,21 @@
 
 Personal portfolio of Amaan Shikalgar, full-stack & AI engineer based in Pune.
 
-An editorial one-page portfolio: five live projects with real screenshots and notes, DocuMind's retrieval eval charted, and an "Ask my resume" box that ranks resume passages with a small BM25 index running in the browser (`src/lib/bm25.ts`).
+An editorial one-page portfolio with five live projects, real screenshots and notes. It also has:
+
+- **Ask my resume**: three searches side by side in the browser. Keyword search uses BM25 (`src/lib/bm25.ts`). Meaning search uses MiniLM embeddings, loaded from a CDN on first use (`src/lib/semantic.ts`). Hybrid search merges the two with Reciprocal Rank Fusion.
+- **Watch DocuMind think**: a step-by-step replay of DocuMind's real retrieval pipeline for four questions (`src/data/documind-walkthrough.json`).
+- **Live status**: the visitor's browser pings each project's backend, which also wakes the ones sleeping on Render.
+- **Print edition**: press Ctrl+P for an A4 issue with a cover, running headers and page numbers.
+- **Guestbook**: anonymous notes, live over the SyncChat WebSocket server. Set `NEXT_PUBLIC_GUESTBOOK_URL` to point at another server. The section hides itself if the server has no guestbook.
+
+## Regenerate the data
+
+```bash
+cd scripts && npm install
+node embed-resume.mjs          # after editing src/data/resume-passages.json
+node documind-walkthrough.mjs  # re-runs DocuMind's pipeline on its demo index
+```
 
 ## Stack
 
