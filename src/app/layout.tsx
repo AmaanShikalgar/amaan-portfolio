@@ -4,6 +4,8 @@ import "@fontsource/instrument-serif/400-italic.css";
 import "@fontsource-variable/inter-tight";
 import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
+import { introBootScript } from "@/components/intro/boot";
+import { Intro } from "@/components/intro/intro";
 
 const description =
   "Full-stack engineer in Pune. I build web apps end to end, and retrieval systems that find the right passage.";
@@ -20,8 +22,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="grain">{children}</body>
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Decides before first paint whether the opening plays, so the page never flashes underneath it. */}
+        <script dangerouslySetInnerHTML={{ __html: introBootScript }} />
+      </head>
+      <body className="grain">
+        <Intro />
+        {children}
+      </body>
     </html>
   );
 }

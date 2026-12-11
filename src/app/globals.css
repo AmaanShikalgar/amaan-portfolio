@@ -242,3 +242,23 @@ mark {
   background: var(--paper);
   break-after: page;
 }
+
+/* ---------- Opening animation ---------- */
+.intro-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--paper);
+  display: none;
+}
+html[data-intro] .intro-veil {
+  display: block;
+}
+html[data-intro] body {
+  overflow: hidden;
+}
+@media print {
+  .intro-veil {
+    display: none !important;
+  }
+}

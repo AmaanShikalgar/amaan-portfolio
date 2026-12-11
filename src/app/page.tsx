@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { AskResume } from "@/components/ask-resume";
 import { ContributionGraph } from "@/components/contributions";
+import { DocuMindGalaxy } from "@/components/documind-galaxy";
 import { DocuMindWalkthrough } from "@/components/documind-walkthrough";
 import { EvalChart } from "@/components/eval-chart";
 import { Guestbook } from "@/components/guestbook";
@@ -85,6 +86,7 @@ export default function Home() {
                 {p.id === "documind" ? (
                   <div className="space-y-16">
                     <DocuMindWalkthrough />
+                    <DocuMindGalaxy />
                     <EvalChart />
                   </div>
                 ) : null}

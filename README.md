@@ -9,6 +9,7 @@ An editorial one-page portfolio with five live projects, real screenshots and no
 - **Live status**: the visitor's browser pings each project's backend, which also wakes the ones sleeping on Render.
 - **Print edition**: press Ctrl+P for an A4 issue with a cover, running headers and page numbers.
 - **A year on GitHub**: the contribution calendar, read from GitHub on the server and redrawn in the site's colours, refreshed daily (`src/components/contributions.tsx`).
+- **3D (Three.js, loaded only when needed)**: two openings to compare, `?intro=cover` (the magazine cover opens) and `?intro=painting` (Bronzino's *Portrait of a Young Man*, public domain via The Met, dissolves into the name). Set `DEFAULT_INTRO` in `src/components/intro/boot.ts` to make one play once per visit. Also *The library in meaning-space* (DocuMind's 695 chunks as a 3D t-SNE, `scripts/documind-galaxy.mjs`) and a 3D view of the resume passages behind Ask my resume. Add `&t=1.5` to freeze an opening at that second.
 - **Guestbook**: anonymous notes, live over the SyncChat WebSocket server. Set `NEXT_PUBLIC_GUESTBOOK_URL` to point at another server. The section hides itself if the server has no guestbook.
 
 ## Regenerate the data
