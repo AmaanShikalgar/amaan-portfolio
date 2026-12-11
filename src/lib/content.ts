@@ -15,8 +15,7 @@ export const profile = {
   email: "amaanshikalgar2003@gmail.com",
   github: "https://github.com/AmaanShikalgar",
   resume: "/resume.pdf",
-  // TODO: replace with your exact LinkedIn profile URL.
-  linkedin: "https://www.linkedin.com/in/amaanshikalgar",
+  linkedin: "https://www.linkedin.com/in/amaan-shikalgar",
 };
 
 export const metrics = [
