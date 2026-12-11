@@ -72,15 +72,15 @@ export function ScrollHero() {
             <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-paper/60 md:text-[11px]">Plate I</p>
             <p ref={credit} className="mt-1 font-serif text-lg italic leading-snug md:text-2xl" />
           </div>
-          {/* The scroll cue: impossible to miss. */}
-          <div className="absolute inset-x-0 bottom-8 flex justify-center md:bottom-10">
-            <span className="relative inline-flex">
-              <span className="absolute inset-0 animate-ping rounded-full bg-signal/50" />
-              <span className="relative inline-flex items-center gap-3 rounded-full bg-signal px-7 py-3.5 font-mono text-sm font-semibold uppercase tracking-[0.2em] text-paper shadow-2xl md:px-9 md:py-4 md:text-base">
-                Scroll to begin
-                <span className="inline-block animate-bounce text-lg leading-none md:text-xl">↓</span>
-              </span>
+          {/* The scroll cue: big italic serif in ink, with a line drawing downward under it. */}
+          <div className="absolute inset-x-0 bottom-6 flex flex-col items-center text-ink md:bottom-8">
+            <span className="font-serif text-6xl italic leading-none tracking-[-0.02em] drop-shadow-[0_1px_12px_rgba(242,239,232,0.9)] md:text-8xl">
+              Scroll
             </span>
+            <span className="mt-2 font-mono text-[11px] uppercase tracking-[0.25em] text-ink drop-shadow-[0_1px_6px_rgba(242,239,232,1)] md:text-xs">
+              to bring them together
+            </span>
+            <span className="scroll-line mt-3 block h-14 w-px bg-ink md:h-20" />
           </div>
         </div>
       </div>

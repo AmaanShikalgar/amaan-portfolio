@@ -295,3 +295,18 @@ html[data-hero]:not([data-hero-done]) #top .reveal {
     margin-top: 0;
   }
 }
+
+/* The opening's scroll cue: a line that keeps drawing downward. */
+.scroll-line {
+  transform-origin: top;
+  animation: scroll-line 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes scroll-line {
+  0% { transform: scaleY(0); transform-origin: top; }
+  50% { transform: scaleY(1); transform-origin: top; }
+  50.1% { transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-line { animation: none; }
+}
