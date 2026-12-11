@@ -80,7 +80,7 @@ export function ProjectBlock({
         </div>
       </div>
 
-      {children && <div className="mt-14 lg:w-[calc((100%_-_22rem)*7/12_+_12rem)]">{children}</div>}
+      {children && <div className="mt-14">{children}</div>}
     </article>
   );
 }

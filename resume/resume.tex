@@ -1,0 +1,124 @@
+% Amaan Shikalgar: one-page, ATS-friendly resume.
+% Single column, no tables, icons or graphics; every glyph maps to Unicode so parsers read plain text.
+% Build: tectonic resume.tex  (or pdflatex resume.tex), then copy resume.pdf to ../public/resume.pdf
+% The public copy deliberately has no phone number.
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+  \input{glyphtounicode}
+  \pdfgentounicode=1
+\else
+  \usepackage{fontspec} % XeTeX/LuaTeX (Tectonic): Latin Modern with real Unicode text
+\fi
+\usepackage[margin=0.45in,top=0.4in,bottom=0.4in]{geometry}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\hypersetup{
+  pdftitle={Amaan Shikalgar - Resume},
+  pdfauthor={Amaan Shikalgar},
+  pdfsubject={Full-Stack Developer},
+  pdfkeywords={Full-Stack, TypeScript, React, Next.js, Node.js, PostgreSQL, Python, FastAPI, RAG}
+}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\linespread{1.0}
+
+\titleformat{\section}{\large\bfseries\scshape}{}{0pt}{}[\vspace{1pt}\titlerule]
+\titlespacing*{\section}{0pt}{6pt}{3pt}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+
+\setlist[itemize]{leftmargin=1.1em,itemsep=0pt,parsep=0pt,topsep=1pt,partopsep=0pt,label=\textbullet}
+
+% \role{Title}{Dates}{Organisation, place}
+\newcommand{\role}[3]{%
+  \textbf{#1}\hfill #2\\
+  \textit{#3}\par}
+% \project{Name}{Stack}{Link}{Dates}
+\newcommand{\project}[4]{%
+  \textbf{#1} \textbar{} \textit{#2} \textbar{} \href{https://#3}{#3}\hfill\hspace{1.5em}#4\par}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries Amaan Shikalgar}\\[1pt]
+  Pune, Maharashtra, India \textbar{}
+  \href{mailto:amaanshikalgar2003@gmail.com}{amaanshikalgar2003@gmail.com} \textbar{}
+  \href{https://amaan-shikalgar.vercel.app}{amaan-shikalgar.vercel.app}\\
+  \href{https://www.linkedin.com/in/amaan-shikalgar}{linkedin.com/in/amaan-shikalgar} \textbar{}
+  \href{https://github.com/AmaanShikalgar}{github.com/AmaanShikalgar}
+\end{center}
+\vspace{-8pt}
+
+\section{Summary}
+Full-stack engineer and 2025 B.E. Computer Engineering graduate (TypeScript, React/Next.js, Node.js, PostgreSQL, Python) interning at CloudHub B.V., building backend features and integrating AI modules into a multi-tenant app secured with JWT, RBAC and PostgreSQL row-level security. Built a RAG assistant (hybrid BM25 + FAISS, cross-encoder reranking) and a live Next.js 15 storefront with all Core Web Vitals rated good. Seeking an entry-level full-stack role.
+
+\section{Technical Skills}
+\textbf{Languages:} TypeScript, JavaScript, Python, SQL, C/C++\\
+\textbf{Frontend:} React, Next.js, Tailwind CSS, HTML5, CSS3\\
+\textbf{Backend:} Node.js, Express.js, FastAPI, Flask, REST APIs, GraphQL, WebSockets\\
+\textbf{Databases:} PostgreSQL, MySQL, MongoDB, SQLAlchemy, Mongoose\\
+\textbf{AI / LLM:} RAG, hybrid BM25 + FAISS search, cross-encoder reranking, Groq / LLaMA 3, transformers.js\\
+\textbf{Auth \& Security:} JWT, RBAC, PostgreSQL Row-Level Security, bcrypt, Zod validation\\
+\textbf{Tools \& Deployment:} Git, GitHub, Docker, Linux, Postman, Vercel, Render\\
+\textbf{Core Concepts:} API Design, Debugging, Root Cause Analysis, Data Structures \& Algorithms, OOP
+
+\section{Experience}
+\role{Associate Software Engineer Intern}{Jul 2026 -- Present}{CloudHub B.V., Remote, Netherlands}
+\begin{itemize}
+  \item Triaged 40+ defects across 10+ modules, reproducing each and documenting root causes across app, API and DB layers.
+  \item Engineered farm and dairy features in Python, Flask, PostgreSQL and JS, including Milk Schedule and eligibility-gated Milking Yes/No, validated on 5+ operator accounts.
+  \item Secured 3 access-control layers (JWT, RBAC, PostgreSQL RLS) and integrated the Wound AI and Skin AI modules into the multi-tenant app, demoed to clients over 2 releases.
+\end{itemize}
+
+\role{Freelance Full-Stack Developer}{Jan 2026}{Deus Clothing, E-commerce Storefront (live)}
+\begin{itemize}
+  \item Built a headless storefront (Next.js 15, React 19, TypeScript, Shopify GraphQL API) with 3 page types, size variants and a cart drawer driven by 1 server action handling 4 mutations.
+  \item Optimized images with a sharp pipeline; measured 1.09\,s LCP, 0.00 CLS and 8\,ms INP on Vercel, all Core Web Vitals good.
+\end{itemize}
+
+\role{Software Engineer Intern}{Feb 2024 -- May 2024}{Sayu Softtech (OPC) Pvt.\ Ltd., Ahmednagar, India}
+\begin{itemize}
+  \item Delivered UI and server-side updates for 2 client projects (JS, HTML, CSS, SQL), closing 20+ bugs in a 4-member team.
+\end{itemize}
+
+\section{Projects}
+\project{DocuMind AI v2}{Python, FastAPI, React, FAISS}{github.com/AmaanShikalgar/DocuMindAI}{Apr 2026 -- Present}
+\begin{itemize}
+  \item Raised RAG retrieval hit-rate from 74\% to 95\% with structure-aware PDF chunking, hybrid BM25 + FAISS search with Reciprocal Rank Fusion and TinyBERT cross-encoder reranking, benchmarked on 48 questions across 3 PDFs.
+  \item Shipped two engines: a FastAPI + Docker server with SQLite observability (p50/p95 latency, query log) and a browser engine (transformers.js + ONNX) for client-side retrieval at 95\% parity.
+\end{itemize}
+
+\project{SyncChat}{React, TypeScript, Node.js, WebSockets, PostgreSQL}{github.com/AmaanShikalgar/SyncChat}{Jul 2026}
+\begin{itemize}
+  \item Built a real-time chat platform with JWT-authenticated WebSockets, rooms, presence, typing status and threaded replies.
+  \item Deployed on Vercel and Render with PostgreSQL persistence, schema migrations and auto-reconnect with backoff.
+\end{itemize}
+
+\project{Brainly}{React, TypeScript, Node.js, Express, MongoDB, JWT}{github.com/AmaanShikalgar/BRAINLY}{Jul 2026}
+\begin{itemize}
+  \item Designed a React/TypeScript UI with 20+ reusable components, dark/light theming and embeds from 4 platforms.
+  \item Built 10+ Express REST endpoints with JWT, bcrypt, Zod validation, Open Graph scraping and ownership checks.
+\end{itemize}
+
+\section{Education}
+\textbf{Dr.\ D.\ Y.\ Patil Institute of Engineering, Management and Research}, Pune, India\hfill 2021 -- 2025\\
+B.E.\ Computer Engineering, CGPA: 7.10
+
+\section{Leadership \& Activities}
+\begin{itemize}
+  \item \textbf{President, Coders Club:} led 50+ members, mentored 20+ juniors and hosted 8+ technical events.
+  \item \textbf{Smart India Hackathon:} ranked Top 15 among 100+ participants with a working prototype built under strict deadlines.
+  \item \textbf{GDG Cloud Pune \& GDG On Campus:} organising team member, running developer events on cloud, AI and software.
+\end{itemize}
+
+\end{document}
