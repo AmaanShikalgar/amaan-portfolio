@@ -94,6 +94,7 @@ attribute vec2 aLogo;
 attribute vec4 aRand;
 attribute float aRed;
 uniform float uBurst;
+uniform float uVmin;
 uniform vec2 uCenter;
 uniform float uForm;
 uniform float uLogo;
@@ -115,7 +116,7 @@ void main() {
   float ang = (aRand.z - 0.5) * 1.2;
   dirOut = vec2(dirOut.x * cos(ang) - dirOut.y * sin(ang), dirOut.x * sin(ang) + dirOut.y * cos(ang));
   float b = 1.0 - pow(1.0 - clamp((uBurst - aRand.w * 0.15) / 0.85, 0.0, 1.0), 3.0);
-  float throwLen = (90.0 + 0.45 * dist + 140.0 * exp(-dist / 160.0)) * (0.5 + aRand.y);
+  float throwLen = (uVmin * 0.12 + 0.45 * dist + uVmin * 0.18 * exp(-dist / (uVmin * 0.2))) * (0.5 + aRand.y);
   vec2 drift = vec2(sin(uTime * 0.5 + aRand.x * 6.283), cos(uTime * 0.4 + aRand.z * 6.283)) * 10.0;
   vec2 p1 = p0 + dirOut * throwLen * b + drift * b;
 
@@ -278,6 +279,7 @@ export async function runStage(
     depthWrite: false,
     uniforms: {
       uBurst: { value: 0 },
+      uVmin: { value: 800 },
       uCenter: { value: new THREE.Vector2() },
       uForm: { value: 0 },
       uLogo: { value: 0 },
@@ -297,13 +299,19 @@ export async function runStage(
   let base = { x: 0, y: 0, w: 1, h: 1 };
   const viewW = () => 2 * (vw / vh);
 
+  const tall = () => vw / vh < 0.9;
   function layoutPlane() {
+    if (tall()) {
+      // Tall screens: filling the height would zoom in on the hands alone, so the painting sits as a
+      // wide plate across the middle instead, still showing Adam's head and the machines' faces.
+      const w = viewW() * 1.65;
+      base = { x: -(0.35 - 0.5) * w, y: 0.06, w, h: w / IMG_ASPECT };
+      return;
+    }
     const halfW = viewW() / 2;
     const w = Math.max(2 * IMG_ASPECT, viewW() * 1.02);
-    // Centre on the two hands; on narrow screens that is all that fits.
-    const focus = vw < vh ? 0.385 : 0.44;
     const lim = Math.max(0, w / 2 - halfW);
-    const x = Math.min(lim, Math.max(-lim, -(focus - 0.5) * w));
+    const x = Math.min(lim, Math.max(-lim, -(0.44 - 0.5) * w));
     const h = w / IMG_ASPECT;
     const ylim = Math.max(0, h / 2 - 1);
     const y = Math.min(ylim, Math.max(-ylim, -(0.5 - TOUCH.v) * h + 0.04));
@@ -321,12 +329,13 @@ export async function runStage(
     const cx = fx + (base.x - fx) * z;
     const cy = fy + (base.y - fy) * z;
     // How far apart they start: a clear gap, with both hands still on screen.
-    const apart = (1 - meet) * viewW() * (vw < vh ? 0.16 : 0.13);
+    const apart = (1 - meet) * viewW() * (tall() ? 0.1 : 0.13);
     for (const [m, side] of [[adam, -1], [machines, 1]] as const) {
       m.scale.set(base.w * z, base.h * z, 1);
       m.position.set(cx + side * apart, cy, 0);
     }
-    plaster.scale.set(viewW() * 1.2, 2.4, 1);
+    plaster.scale.set(viewW() * 1.2, Math.min(2.4, base.h * z), 1);
+    plaster.position.y = cy;
     (plaster.material as THREE.ShaderMaterial).uniforms.uScale.value.set(1 / (base.w * z), 1 / (base.h * z));
     touchWorld.set(fx, fy);
     const flash = Math.exp(-Math.pow((p - T.touch - 0.004) / 0.012, 2));
@@ -338,9 +347,8 @@ export async function runStage(
   // Build the particles: one per cell of a grid over the screen, coloured by rendering the scene at the
   // moment of the swap and reading the pixels back.
   function buildParticles() {
-    const cols = vw < 700 ? 100 : 220;
+    const cols = vw < 700 ? 140 : 220;
     const rows = Math.round((cols * vh) / vw);
-    const n = cols * rows;
     const rw = cols * 2;
     const rh = rows * 2;
     const rt = new THREE.WebGLRenderTarget(rw, rh);
@@ -378,15 +386,28 @@ export async function runStage(
       1,
     );
 
+    // Only cells with paint in them (on tall screens the plate leaves paper above and below).
+    const painted: number[] = [];
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const sx = x * 2;
+        const sy = (rows - 1 - y) * 2;
+        let a = 0;
+        for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) a += buf[((sy + dy) * rw + sx + dx) * 4 + 3];
+        if (a / 4 > 160) painted.push(y * cols + x);
+      }
+    }
+    const n = painted.length;
     const pos = new Float32Array(n * 3);
     const col = new Float32Array(n * 3);
     const name = new Float32Array(n * 2);
     const logoT = new Float32Array(n * 2);
     const rand = new Float32Array(n * 4);
     const red = new Float32Array(n);
-    let k = 0;
-    for (let y = 0; y < rows; y++) {
-      for (let x = 0; x < cols; x++, k++) {
+    for (let k = 0; k < n; k++) {
+      {
+        const y = Math.floor(painted[k] / cols);
+        const x = painted[k] % cols;
         pos[k * 3] = ((x + 0.5) / cols) * vw;
         pos[k * 3 + 1] = -((y + 0.5) / rows) * vh;
         // Average the 2×2 block (render target rows start at the bottom).
@@ -422,6 +443,7 @@ export async function runStage(
     points.frustumCulled = false;
     pScene.add(points);
     pMat.uniforms.uCell.value = vw / cols;
+    pMat.uniforms.uVmin.value = Math.min(vw, vh);
     pose(T.touch);
     pMat.uniforms.uCenter.value.set((touchWorld.x / viewW() + 0.5) * vw, -((0.5 - touchWorld.y / 2) * vh));
     pMat.uniforms.uDot.value = step * 1.15;
