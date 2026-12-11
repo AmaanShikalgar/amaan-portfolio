@@ -1,28 +1,16 @@
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { SERIF, easeInOut, easeOut, fontsReady, span } from "../intro/shared";
-import { buildRobotArm } from "./robot";
+import { SERIF, easeInOut, fontsReady, span } from "../intro/shared";
 
 // The scroll-driven opening. Everything is a function of scroll progress p (0 → 1), so scrolling back
-// up plays it in reverse:
-//   painting  →  (robot: the machine's hand reaches Adam's)  →  the paint breaks into particles
-//   →  the particles form the name  →  the name shrinks into the nav bar  →  the page shows through.
-//
-// "painting": Michelangelo's Creation of Adam (c. 1512, public domain), standing in for a painting
-//             generated later.
-// "robot":    Adam from the same fresco, met by a robot arm modelled here in 3D.
+// up plays it in reverse: the painting  →  the paint breaks into particles  →  the particles form the
+// name  →  the name shrinks into the nav bar  →  the page shows through.
 
-export type Variant = "painting" | "robot";
-
-const IMG = "/hero/creation-of-adam.jpg";
-const IMG_ASPECT = 1920 / 871;
-const ADAM_TIP = { u: 0.376, v: 0.465 }; // Adam's fingertip, as a fraction of the image (v from the top)
-const FINGER_SLOPE = -0.3; // the reaching finger in the fresco runs right and slightly down
-const ROBOT_SCALE = 1.9; // the arm next to Adam's
+const IMG = "/hero/creation-machines.jpg";
+const IMG_ASPECT = 1483 / 672;
+const ADAM_TIP = { u: 0.374, v: 0.446 }; // Adam's fingertip, as a fraction of the image (v from the top)
 
 // Scroll timeline.
 export const T = {
-  touch: 0.26, // the robot's fingertip reaches Adam's
   swapA: 0.29, // particles fade in over the painting
   swapB: 0.34,
   formA: 0.31, // particles fly to the name
@@ -48,64 +36,15 @@ function loadImage(src: string) {
   });
 }
 
-// The plaster colour of the fresco's sky, so the area where God was can be repainted to match.
-function skyColor(img: HTMLImageElement) {
-  const c = document.createElement("canvas");
-  c.width = 64;
-  c.height = 30;
-  const g = c.getContext("2d")!;
-  g.drawImage(img, 0, 0, 64, 30);
-  const d = g.getImageData(Math.round(0.28 * 64), 2, Math.round(0.08 * 64), 8).data;
-  const s = [0, 0, 0];
-  for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) s[k] += d[i + k];
-  const n = d.length / 4;
-  return new THREE.Color().setRGB(s[0] / n / 255, s[1] / n / 255, s[2] / n / 255, THREE.SRGBColorSpace);
-}
-
 const planeVert = /* glsl */ `
 varying vec2 vUv;
 void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 
-// The fresco. In the robot version everything right of Adam's hand is repainted as plain plaster sky,
-// with faint construction lines, like a drawing, around where the machine comes in.
 const planeFrag = /* glsl */ `
 uniform sampler2D map;
-uniform float uMask;
-uniform vec3 uSky;
-uniform vec2 uArc;
-uniform float uAspect;
 varying vec2 vUv;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
-}
-float fbm(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * noise(p); p *= 2.03; a *= 0.5; } return s; }
 void main() {
-  vec4 c = texture2D(map, vUv);
-  if (uMask > 0.0) {
-    vec2 q = vec2(vUv.x * uAspect, vUv.y);
-    // Tight against Adam's fingers at hand height; looser and wandering above and below.
-    float away = smoothstep(0.03, 0.2, abs(vUv.y - 0.465));
-    float edge = 0.38 + away * (0.02 + 0.04 * (fbm(vec2(vUv.y * 7.0, 3.0)) - 0.5));
-    float m = smoothstep(edge - 0.002, edge + 0.01 + 0.06 * away, vUv.x);
-    float n = fbm(q * 5.0);
-    vec3 sky = uSky * (0.94 + 0.12 * n);
-    sky = mix(sky, sky * vec3(0.93, 0.96, 1.03), smoothstep(0.4, 0.8, fbm(q * 1.6 + 7.0)));
-    // A few hairline cracks, like the real plaster.
-    float crack = smoothstep(0.012, 0.0, abs(fbm(q * vec2(2.0, 9.0) + 2.0) - 0.5)) * 0.08;
-    sky *= 1.0 - crack;
-    // Construction lines: arcs and rays around the shoulder of the arm, off to the right.
-    vec2 d = q - uArc;
-    float r = length(d);
-    float arcs = smoothstep(0.003, 0.0, abs(fract(r * 6.0) - 0.5) / 6.0 - 0.0) ;
-    float rays = smoothstep(0.004, 0.0, abs(fract(atan(d.y, d.x) * 1.9099) - 0.5) * r * 0.5);
-    float lines = max(arcs, rays) * smoothstep(1.4, 0.3, r) * 0.055;
-    sky = mix(sky, vec3(0.15, 0.09, 0.04), lines);
-    c.rgb = mix(c.rgb, sky, m * uMask);
-  }
-  gl_FragColor = vec4(c.rgb, 1.0);
+  gl_FragColor = vec4(texture2D(map, vUv).rgb, 1.0);
   #include <colorspace_fragment>
 }`;
 
@@ -193,12 +132,10 @@ function textPoints(lines: string[], fontPx: number, cx: number, cy: number, lin
 
 export async function runStage(
   canvas: HTMLCanvasElement,
-  variant: Variant,
   progress: () => number,
   onProgress: (p: number) => void,
 ): Promise<StageHandle> {
   const [img] = await Promise.all([loadImage(IMG), fontsReady()]);
-  const isRobot = variant === "robot";
 
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -212,8 +149,6 @@ export async function runStage(
   // Transparent: the paper behind the canvas (CSS) shows through, in exactly the page's colour.
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = isRobot ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
-  renderer.toneMappingExposure = 1.05;
   renderer.autoClear = false;
 
   // --- The painting, seen by a perspective camera framed so the picture plane is 2 units tall.
@@ -230,47 +165,11 @@ export async function runStage(
     fragmentShader: planeFrag,
     uniforms: {
       map: { value: tex },
-      uMask: { value: isRobot ? 1 : 0 },
-      uSky: { value: skyColor(img) },
-      uArc: { value: new THREE.Vector2(0.62 * IMG_ASPECT, 0.12) },
-      uAspect: { value: IMG_ASPECT },
     },
   });
   const plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), planeMat);
   scene.add(plane);
 
-  // --- The robot, lit warm from the upper left like the fresco.
-  const robot = isRobot ? buildRobotArm() : null;
-  let spark: THREE.Sprite | null = null;
-  if (robot) {
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.55;
-    pmrem.dispose();
-    const key = new THREE.DirectionalLight("#fff0d8", 2.4);
-    key.position.set(-3, 3, 4);
-    const rim = new THREE.DirectionalLight("#c9d6ff", 0.7);
-    rim.position.set(3, -1, -2);
-    scene.add(key, rim, new THREE.HemisphereLight("#efe6d4", "#5d4e3d", 0.5));
-    scene.add(robot.group);
-
-    const sc = document.createElement("canvas");
-    sc.width = sc.height = 128;
-    const g = sc.getContext("2d")!;
-    const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    gr.addColorStop(0, "rgba(255,248,230,1)");
-    gr.addColorStop(0.18, "rgba(255,214,160,0.75)");
-    gr.addColorStop(0.5, "rgba(217,68,31,0.18)");
-    gr.addColorStop(1, "rgba(217,68,31,0)");
-    g.fillStyle = gr;
-    g.fillRect(0, 0, 128, 128);
-    const st = new THREE.CanvasTexture(sc);
-    st.colorSpace = THREE.SRGBColorSpace;
-    spark = new THREE.Sprite(
-      new THREE.SpriteMaterial({ map: st, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }),
-    );
-    scene.add(spark);
-  }
 
   // --- The particles, drawn in screen pixels by an orthographic camera.
   const pScene = new THREE.Scene();
@@ -298,24 +197,15 @@ export async function runStage(
   let vw = 1;
   let vh = 1;
   let base = { x: 0, y: 0, w: 1, h: 1 };
-  const tipWorld = new THREE.Vector2();
   const viewW = () => 2 * (vw / vh);
 
   function layoutPlane() {
     const halfW = viewW() / 2;
-    let w = Math.max(2 * IMG_ASPECT, viewW());
-    let x: number;
-    if (isRobot) {
-      // Adam's fingertip a little left of centre, leaving room for the machine.
-      const targetX = -viewW() * (vw < vh ? 0.16 : 0.1);
-      w = Math.max(w, (halfW + targetX) / ADAM_TIP.u);
-      x = targetX - (ADAM_TIP.u - 0.5) * w;
-    } else {
-      w = Math.max(w, viewW() * 1.02);
-      x = -(0.42 - 0.5) * w;
-      const lim = Math.max(0, w / 2 - halfW);
-      x = Math.min(lim, Math.max(-lim, x));
-    }
+    const w = Math.max(2 * IMG_ASPECT, viewW() * 1.02);
+    // Centre on the two hands; on narrow screens that is all that fits.
+    const focus = vw < vh ? 0.385 : 0.44;
+    const lim = Math.max(0, w / 2 - halfW);
+    const x = Math.min(lim, Math.max(-lim, -(focus - 0.5) * w));
     const h = w / IMG_ASPECT;
     const ylim = Math.max(0, h / 2 - 1);
     const y = Math.min(ylim, Math.max(-ylim, -(0.5 - ADAM_TIP.v) * h + 0.04));
@@ -323,35 +213,13 @@ export async function runStage(
   }
 
   // Pose everything for progress p. Returns nothing; the scene is ready to render.
-  function pose(p: number, t: number) {
+  function pose(p: number) {
     // A slow push in towards the hands.
-    const z = 1 + (isRobot ? 0.05 : 0.1) * easeInOut(span(p, 0, T.swapA));
+    const z = 1 + 0.1 * easeInOut(span(p, 0, T.swapA));
     const fx = base.x + (ADAM_TIP.u - 0.5) * base.w;
     const fy = base.y + (0.5 - ADAM_TIP.v) * base.h;
     plane.scale.set(base.w * z, base.h * z, 1);
     plane.position.set(fx + (base.x - fx) * z, fy + (base.y - fy) * z, 0);
-    tipWorld.set(fx, fy);
-
-    if (robot && spark) {
-      const s = (base.h / 2) * z * ROBOT_SCALE;
-      const reach = easeOut(span(p, 0, T.touch));
-      const back = (1 - reach) * 0.3;
-      const idle = (1 - reach) * 0.012;
-      const gap = 0.006;
-      const dir = new THREE.Vector2(Math.cos(FINGER_SLOPE), Math.sin(FINGER_SLOPE));
-      robot.setReach(reach);
-      robot.group.scale.setScalar(s);
-      robot.group.rotation.z = FINGER_SLOPE;
-      robot.group.position.set(
-        fx + (dir.x * (gap + back) + Math.sin(t * 0.9) * idle * 0.4) * s,
-        fy + (dir.y * (gap + back) + back * 0.18 + Math.sin(t * 1.3) * idle) * s,
-        0.06,
-      );
-      const flash = Math.exp(-Math.pow((p - (T.touch + 0.02)) / 0.035, 2));
-      spark.position.set(fx + dir.x * gap * 0.5 * s, fy + dir.y * gap * 0.5 * s, 0.08);
-      spark.scale.setScalar(s * (0.03 + 0.12 * flash));
-      (spark.material as THREE.SpriteMaterial).opacity = p < T.touch - 0.03 ? 0 : 0.25 + 0.75 * flash;
-    }
   }
 
   // Build the particles: one per cell of a grid over the screen, coloured by rendering the scene at the
@@ -364,7 +232,7 @@ export async function runStage(
     const rh = rows * 2;
     const rt = new THREE.WebGLRenderTarget(rw, rh);
     rt.texture.colorSpace = THREE.SRGBColorSpace;
-    pose(T.swapA, 0);
+    pose(T.swapA);
     renderer.setRenderTarget(rt);
     renderer.clear();
     renderer.render(scene, camera);
@@ -488,12 +356,9 @@ export async function runStage(
     const t = (performance.now() - start) / 1000;
     onProgress(p);
 
-    // Tone mapping suits the robot, but would tint the plain paper once the painting has gone.
-    const tm = p < T.swapB && isRobot ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
-    if (renderer.toneMapping !== tm) renderer.toneMapping = tm;
     renderer.clear();
     if (p < T.swapB) {
-      pose(p, t);
+      pose(p);
       renderer.render(scene, camera);
     }
     const u = pMat.uniforms;
@@ -504,9 +369,8 @@ export async function runStage(
     u.uTime.value = t;
     if (u.uSwap.value > 0 && u.uLand.value < 1) renderer.render(pScene, pCam);
 
-    // Keep animating while the robot idles before the touch, or until the eased value settles.
-    const idle = isRobot && p < T.touch;
-    if (shown === target && !idle && (p >= 1 || p <= 0 || p > T.swapB)) {
+    // Keep animating until the eased value settles.
+    if (shown === target) {
       running = false;
       return;
     }

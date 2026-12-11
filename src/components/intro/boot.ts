@@ -2,7 +2,7 @@
 //
 // The painting plays once per browser session. ?intro=cover or ?intro=painting forces one; ?intro=off skips it.
 // DEFAULT_INTRO picks which one plays by default (null for none).
-// ?hero=painting or ?hero=robot shows the scroll opening instead (../hero/scroll-hero.tsx).
+// ?hero=on shows the scroll opening instead (../hero/scroll-hero.tsx).
 // It never plays over a link to a section (#work, #contact...), or for anyone who prefers reduced motion.
 
 export const DEFAULT_INTRO: "cover" | "painting" | null = "painting";
@@ -10,7 +10,7 @@ export const DEFAULT_INTRO: "cover" | "painting" | null = "painting";
 export const introBootScript = `(function(){try{
 var q=new URLSearchParams(location.search);
 var hero=q.get("hero");
-if((hero==="painting"||hero==="robot")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+if(hero==="on"&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
   document.documentElement.setAttribute("data-hero",hero);
   return;
 }

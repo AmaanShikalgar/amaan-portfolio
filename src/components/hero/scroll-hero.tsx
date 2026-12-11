@@ -6,10 +6,7 @@ import { useEffect, useRef } from "react";
 // itself sits under the last screen of it and shows through as the stage fades. Shown only when the boot
 // script sets data-hero on <html> (see ../intro/boot.ts). Three.js loads only then.
 
-const CREDIT: Record<string, string> = {
-  painting: "Michelangelo, The Creation of Adam, c. 1512 · Sistine Chapel · public domain",
-  robot: "After Michelangelo, The Creation of Adam, c. 1512 · the machine is new",
-};
+const CREDIT = "After Michelangelo, The Creation of Adam, c. 1512 · reimagined with machines";
 
 export function ScrollHero() {
   const section = useRef<HTMLDivElement>(null);
@@ -20,8 +17,8 @@ export function ScrollHero() {
   useEffect(() => {
     const root = document.documentElement;
     const variant = root.getAttribute("data-hero");
-    if ((variant !== "painting" && variant !== "robot") || !section.current || !canvas.current) return;
-    if (credit.current) credit.current.textContent = CREDIT[variant];
+    if (!variant || !section.current || !canvas.current) return;
+    if (credit.current) credit.current.textContent = CREDIT;
 
     // ?p=0.5 freezes the opening at that point of the scroll (for screenshots and tuning).
     const frozen = Number(new URLSearchParams(location.search).get("p"));
@@ -50,7 +47,7 @@ export function ScrollHero() {
             root.setAttribute("data-hero-done", ""); // lets the headline's reveal play
           }
         };
-        const h = await runStage(canvas.current!, variant, progress, onProgress);
+        const h = await runStage(canvas.current!, progress, onProgress);
         if (disposed) h.dispose();
         else handle = h;
       })
