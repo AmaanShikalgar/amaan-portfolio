@@ -86,7 +86,7 @@ export default function Home() {
                 {p.id === "documind" ? (
                   <div className="space-y-16">
                     <DocuMindWalkthrough />
-                    <div className="grid gap-16 lg:grid-cols-12 lg:gap-x-8">
+                    <div className="grid gap-16 lg:grid-cols-12 lg:items-stretch lg:gap-x-10">
                       <div className="lg:col-span-7">
                         <DocuMindGalaxy />
                       </div>
