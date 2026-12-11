@@ -88,14 +88,8 @@ export default function Home() {
                 {p.id === "documind" ? (
                   <div className="space-y-16">
                     <DocuMindWalkthrough />
-                    <div className="grid gap-16 lg:grid-cols-12 lg:items-stretch lg:gap-x-10">
-                      <div className="lg:col-span-7">
-                        <DocuMindGalaxy />
-                      </div>
-                      <div className="lg:col-span-5">
-                        <EvalChart />
-                      </div>
-                    </div>
+                    <DocuMindGalaxy />
+                    <EvalChart />
                   </div>
                 ) : null}
               </ProjectBlock>
@@ -153,7 +147,8 @@ export default function Home() {
         <section id="about" className="pt-32 md:pt-44">
           <SectionHead n="02" title="About" />
           <div className="grid gap-16 md:grid-cols-12 md:gap-x-8">
-            <div className="space-y-6 font-serif text-2xl leading-snug md:col-span-6 md:text-[1.75rem]">
+            <div className="space-y-14 md:col-span-6 md:self-center">
+              <div className="space-y-6 font-serif text-2xl leading-snug md:text-[1.75rem]">
               <p>
                 I graduated in Computer Engineering in 2025 and have spent most of the time since shipping things people
                 can actually open: a storefront for a paying client, a chat app that survives restarts, and a PDF search
@@ -163,6 +158,16 @@ export default function Home() {
                 At CloudHub I work on a multi-tenant product where access control matters, so a lot of my days are JWT,
                 RBAC and Postgres row-level security, and tracking bugs back to their cause.
               </p>
+              </div>
+              <div>
+                <p className="label mb-4 border-b border-rule pb-2">Education & community</p>
+                <p className="text-[15px] leading-relaxed text-ink-2">{education}</p>
+                <ul className="mt-3 space-y-1.5 text-[15px] leading-relaxed text-ink-2">
+                  {leadership.map((l) => (
+                    <li key={l}>— {l}</li>
+                  ))}
+                </ul>
+              </div>
             </div>
 
             <div className="space-y-12 md:col-span-5 md:col-start-8">
@@ -195,15 +200,6 @@ export default function Home() {
                 </dl>
               </div>
 
-              <div>
-                <p className="label mb-4 border-b border-rule pb-2">Education & community</p>
-                <p className="text-[15px] leading-relaxed text-ink-2">{education}</p>
-                <ul className="mt-3 space-y-1.5 text-[15px] leading-relaxed text-ink-2">
-                  {leadership.map((l) => (
-                    <li key={l}>— {l}</li>
-                  ))}
-                </ul>
-              </div>
             </div>
           </div>
 
