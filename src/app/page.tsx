@@ -8,6 +8,7 @@ import { Guestbook } from "@/components/guestbook";
 import { Header } from "@/components/header";
 import { PrintButton, PrintCover } from "@/components/print-edition";
 import { ProjectBlock } from "@/components/project";
+import { ScrollHero } from "@/components/hero/scroll-hero";
 import { StatusBoard } from "@/components/status-board";
 import { education, experience, leadership, moreWork, now, profile, projects, skills } from "@/lib/content";
 
@@ -28,6 +29,7 @@ export default function Home() {
     <>
       <PrintCover />
       <Header />
+      <ScrollHero />
       <main id="top" className="mx-auto max-w-[1320px] px-5 md:px-10">
         {/* Intro */}
         <section className="flex min-h-[92svh] flex-col justify-end pb-14 pt-28 md:pb-20">

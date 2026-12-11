@@ -262,3 +262,36 @@ html[data-intro] body {
     display: none !important;
   }
 }
+
+/* Scroll opening (components/hero). The page sits under its last screen and shows through. */
+.scroll-hero {
+  display: none;
+  height: 360vh;
+}
+html[data-hero] .scroll-hero {
+  display: block;
+}
+html[data-hero] #top {
+  margin-top: -100vh;
+}
+html[data-hero] header {
+  opacity: var(--hero-nav, 0);
+}
+html[data-hero]:not([data-hero-nav]) header {
+  pointer-events: none;
+}
+html[data-hero] header a[href="#top"] {
+  opacity: var(--hero-logo, 0);
+}
+html[data-hero]:not([data-hero-done]) #top .reveal {
+  animation: none;
+  opacity: 0;
+}
+@media print {
+  .scroll-hero {
+    display: none !important;
+  }
+  html[data-hero] #top {
+    margin-top: 0;
+  }
+}
