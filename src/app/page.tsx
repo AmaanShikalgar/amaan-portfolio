@@ -86,8 +86,14 @@ export default function Home() {
                 {p.id === "documind" ? (
                   <div className="space-y-16">
                     <DocuMindWalkthrough />
-                    <DocuMindGalaxy />
-                    <EvalChart />
+                    <div className="grid gap-16 lg:grid-cols-12 lg:items-stretch lg:gap-x-10">
+                      <div className="lg:col-span-7">
+                        <DocuMindGalaxy />
+                      </div>
+                      <div className="lg:col-span-5">
+                        <EvalChart />
+                      </div>
+                    </div>
                   </div>
                 ) : null}
               </ProjectBlock>
