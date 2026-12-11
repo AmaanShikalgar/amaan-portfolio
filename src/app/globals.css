@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
 :root {
+  /* Fonts are bundled from @fontsource (imported in layout.tsx), so builds don't fetch from Google. */
+  --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-code: "JetBrains Mono Variable", ui-monospace, monospace;
   --bg: #0a0b0d;
   --bg-2: #111317;
   --panel: #14161b;
