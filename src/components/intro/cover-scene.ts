@@ -62,7 +62,7 @@ function coverTexture() {
   g.fillStyle = INK_2;
   g.font = `italic 64px ${SERIF}`;
   g.fillText("Web apps built end to end, and", m, 1500);
-  g.fillText("the search that makes them useful.", m, 1580);
+  g.fillText("the tools that make them useful.", m, 1580);
 
   // Contents strip
   g.fillStyle = INK;
@@ -104,7 +104,7 @@ function pageTexture() {
   g.fillText("FULL-STACK & AI ENGINEER · PUNE, INDIA", m, 300);
   g.fillStyle = INK;
   g.font = `150px ${SERIF}`;
-  ["I build web apps end", "to end, and the search", "that makes them"].forEach((l, i) => g.fillText(l, m, 480 + i * 150));
+  ["I build web apps end", "to end, and the tools", "that make them"].forEach((l, i) => g.fillText(l, m, 480 + i * 150));
   g.fillStyle = SIGNAL;
   g.font = `italic 150px ${SERIF}`;
   g.fillText("useful.", m, 480 + 3 * 150);

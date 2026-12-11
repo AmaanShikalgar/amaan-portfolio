@@ -35,7 +35,7 @@ export default function Home() {
         <section className="flex min-h-[92svh] flex-col justify-end pb-14 pt-28 md:pb-20">
           <p className="reveal label mb-8">Full-stack & AI engineer · Pune, India</p>
           <h1 className="reveal max-w-[16ch] font-serif text-[clamp(3rem,9vw,8.75rem)] leading-[0.92] tracking-[-0.02em]">
-            I build web apps end to end, and the search that makes them <em className="text-signal">useful.</em>
+            I build web apps end to end, and the tools that make them <em className="text-signal">useful.</em>
           </h1>
           <div className="reveal mt-14 grid gap-8 border-t border-rule pt-6 text-[15px] leading-relaxed [animation-delay:120ms] md:grid-cols-12 md:gap-x-8">
             <div className="md:col-span-4">
