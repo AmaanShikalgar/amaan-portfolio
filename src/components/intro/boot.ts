@@ -1,16 +1,16 @@
 // Runs inline in <head>, before the first paint, and decides whether an opening plays.
 //
-// While comparing the two openings, they only play when asked for: ?intro=cover or ?intro=painting.
-// To make one the default, set DEFAULT_INTRO; it then plays once per browser session.
-// Nobody who prefers reduced motion ever sees one.
+// The painting plays once per browser session. ?intro=cover or ?intro=painting forces one; ?intro=off skips it.
+// DEFAULT_INTRO picks which one plays by default (null for none).
+// It never plays over a link to a section (#work, #contact...), or for anyone who prefers reduced motion.
 
-export const DEFAULT_INTRO: "cover" | "painting" | null = null;
+export const DEFAULT_INTRO: "cover" | "painting" | null = "painting";
 
 export const introBootScript = `(function(){try{
 var v=new URLSearchParams(location.search).get("intro");
 var d=${JSON.stringify(DEFAULT_INTRO)};
 if(v!=="cover"&&v!=="painting"){
-  if(v==="off"||!d||sessionStorage.getItem("intro-seen"))return;
+  if(v==="off"||!d||location.hash||sessionStorage.getItem("intro-seen"))return;
   v=d;
 }
 if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
