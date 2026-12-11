@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { AskResume } from "@/components/ask-resume";
+import { ContributionGraph } from "@/components/contributions";
 import { DocuMindWalkthrough } from "@/components/documind-walkthrough";
 import { EvalChart } from "@/components/eval-chart";
 import { Guestbook } from "@/components/guestbook";
@@ -195,6 +196,8 @@ export default function Home() {
               </div>
             </div>
           </div>
+
+          <ContributionGraph />
         </section>
 
         <Guestbook />

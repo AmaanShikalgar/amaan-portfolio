@@ -8,6 +8,7 @@ An editorial one-page portfolio with five live projects, real screenshots and no
 - **Watch DocuMind think**: a step-by-step replay of DocuMind's real retrieval pipeline for four questions (`src/data/documind-walkthrough.json`).
 - **Live status**: the visitor's browser pings each project's backend, which also wakes the ones sleeping on Render.
 - **Print edition**: press Ctrl+P for an A4 issue with a cover, running headers and page numbers.
+- **A year on GitHub**: the contribution calendar, read from GitHub on the server and redrawn in the site's colours, refreshed daily (`src/components/contributions.tsx`).
 - **Guestbook**: anonymous notes, live over the SyncChat WebSocket server. Set `NEXT_PUBLIC_GUESTBOOK_URL` to point at another server. The section hides itself if the server has no guestbook.
 
 ## Regenerate the data
