@@ -55,12 +55,15 @@ void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(
 const halfFrag = /* glsl */ `
 uniform sampler2D map;
 uniform float uSide;
+uniform float uFade;
 varying vec2 vUv;
 void main() {
   float v = 1.0 - vUv.y;
   float cut = ${SPLIT.top.toFixed(4)} + (${SPLIT.bottom.toFixed(4)} - ${SPLIT.top.toFixed(4)}) * max(0.0, (v - ${TOUCH.v.toFixed(4)}) / (1.0 - ${TOUCH.v.toFixed(4)}));
   float soft = 0.0018 + 0.03 * smoothstep(0.02, 0.15, abs(v - ${TOUCH.v.toFixed(4)}));
   float a = smoothstep(-soft, soft, (vUv.x - cut) * uSide);
+  // On tall screens the top and bottom edges melt into the plaster that fills the rest of the screen.
+  a *= mix(1.0, smoothstep(0.0, 0.07, vUv.y) * smoothstep(1.0, 0.94, vUv.y), uFade);
   if (a <= 0.0) discard;
   gl_FragColor = vec4(texture2D(map, vUv).rgb, a);
   #include <colorspace_fragment>
@@ -82,8 +85,11 @@ varying vec2 vWorld;
 float mirror(float x) { float f = mod(x, 2.0); return f < 1.0 ? f : 2.0 - f; }
 void main() {
   vec2 q = vWorld * uScale;
-  vec2 uv = vec2(0.40 + 0.11 * mirror(q.x / 0.11 + 0.3), 0.78 + 0.2 * mirror(q.y / 0.2 + 0.6));
-  gl_FragColor = vec4(texture2D(map, uv).rgb, 1.0);
+  // Large tiles, pulled towards the average plaster colour so the mirrored repeats don't show.
+  vec2 uv = vec2(0.24 + 0.28 * mirror(q.x / 0.28 + 0.3), 0.76 + 0.22 * mirror(q.y / 0.22 + 0.6));
+  vec3 c = texture2D(map, uv).rgb;
+  vec3 avg = texture2D(map, vec2(0.38, 0.87), 6.0).rgb;
+  gl_FragColor = vec4(mix(avg, c, 0.45), 1.0);
   #include <colorspace_fragment>
 }`;
 
@@ -230,6 +236,8 @@ export async function runStage(
   const tex = new THREE.Texture(img);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.needsUpdate = true;
   const half = (side: number) => {
     const m = new THREE.Mesh(
@@ -239,7 +247,7 @@ export async function runStage(
         fragmentShader: halfFrag,
         transparent: true,
         depthWrite: false,
-        uniforms: { map: { value: tex }, uSide: { value: side } },
+        uniforms: { map: { value: tex }, uSide: { value: side }, uFade: { value: 0 } },
       }),
     );
     m.renderOrder = 1;
@@ -302,9 +310,10 @@ export async function runStage(
   const tall = () => vw / vh < 0.9;
   function layoutPlane() {
     if (tall()) {
-      // Tall screens: filling the height would zoom in on the hands alone, so the painting sits as a
-      // wide plate across the middle instead, still showing Adam's head and the machines' faces.
-      const w = viewW() * 1.65;
+      // Tall screens: filling the height would zoom in on the hands alone, so the painting runs across
+      // the middle, wide enough to show Adam's head and the machines' faces, and fades into plaster
+      // above and below.
+      const w = viewW() * 1.8;
       base = { x: -(0.35 - 0.5) * w, y: 0.06, w, h: w / IMG_ASPECT };
       return;
     }
@@ -334,8 +343,9 @@ export async function runStage(
       m.scale.set(base.w * z, base.h * z, 1);
       m.position.set(cx + side * apart, cy, 0);
     }
-    plaster.scale.set(viewW() * 1.2, Math.min(2.4, base.h * z), 1);
-    plaster.position.y = cy;
+    // The plaster fills the whole screen, so on tall screens the painting continues into it.
+    plaster.scale.set(viewW() * 1.2, 2.4, 1);
+    for (const m of [adam, machines]) (m.material as THREE.ShaderMaterial).uniforms.uFade.value = tall() ? 1 : 0;
     (plaster.material as THREE.ShaderMaterial).uniforms.uScale.value.set(1 / (base.w * z), 1 / (base.h * z));
     touchWorld.set(fx, fy);
     const flash = Math.exp(-Math.pow((p - T.touch - 0.004) / 0.012, 2));

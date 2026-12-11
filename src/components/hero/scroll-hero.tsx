@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 // itself sits under the last screen of it and shows through as the stage fades. Shown only when the boot
 // script sets data-hero on <html> (see ../intro/boot.ts). Three.js loads only then.
 
-const CREDIT = "After Michelangelo, The Creation of Adam, c. 1512 · reimagined with machines";
+const CREDIT = "After Michelangelo, The Creation of Adam (c. 1512), reimagined with machines.";
 
 export function ScrollHero() {
   const section = useRef<HTMLDivElement>(null);
@@ -66,12 +66,22 @@ export function ScrollHero() {
     <div ref={section} className="scroll-hero no-print" aria-hidden="true">
       <div className="sticky top-0 z-40 h-[100lvh] w-full overflow-hidden">
         <canvas ref={canvas} className="pointer-events-none absolute inset-0 block h-full w-full bg-paper" />
-        <div ref={ui} className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 px-5 pb-6 md:px-10 md:pb-8">
-          <p ref={credit} className="label max-w-[34ch] !text-[10px] leading-relaxed text-ink-2/80" />
-          <p className="label flex flex-col items-center gap-2 text-ink-2">
-            Scroll
-            <span className="block h-8 w-px animate-pulse bg-ink-2/60" />
-          </p>
+        <div ref={ui} className="pointer-events-none absolute inset-0">
+          {/* The credit: a dark museum label, top left. */}
+          <div className="absolute left-4 top-4 max-w-[min(30ch,calc(100vw-2rem))] bg-ink px-4 py-3 text-paper shadow-xl md:left-8 md:top-8 md:px-5 md:py-4">
+            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-paper/60 md:text-[11px]">Plate I</p>
+            <p ref={credit} className="mt-1 font-serif text-lg italic leading-snug md:text-2xl" />
+          </div>
+          {/* The scroll cue: impossible to miss. */}
+          <div className="absolute inset-x-0 bottom-8 flex justify-center md:bottom-10">
+            <span className="relative inline-flex">
+              <span className="absolute inset-0 animate-ping rounded-full bg-signal/50" />
+              <span className="relative inline-flex items-center gap-3 rounded-full bg-signal px-7 py-3.5 font-mono text-sm font-semibold uppercase tracking-[0.2em] text-paper shadow-2xl md:px-9 md:py-4 md:text-base">
+                Scroll to begin
+                <span className="inline-block animate-bounce text-lg leading-none md:text-xl">↓</span>
+              </span>
+            </span>
+          </div>
         </div>
       </div>
     </div>
