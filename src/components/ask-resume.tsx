@@ -10,13 +10,14 @@ type Passage = (typeof resumePassages)[number] & { tags?: string };
 type Row = { i: number; score: number; terms?: string[]; kw?: number | null; mean?: number | null };
 
 const suggestions = [
-  "What sports do you play?",
   "Do you know React?",
   "Any AI experience?",
-  "Can you relocate?",
-  "When can you join?",
-  "Have you led a team?",
+  "chat app",
   "keeping data secure",
+  "Have you led a team?",
+  "When can you join?",
+  "Can you relocate?",
+  "What sports do you play?",
 ];
 // Below this cosine, with no keyword hit either, the resume has nothing on the question.
 const WEAK = 0.35;
