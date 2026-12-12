@@ -45,7 +45,7 @@ export function Header() {
       }`}
     >
       <div className="mx-auto flex h-14 max-w-[1320px] items-center justify-between px-5 md:px-10">
-        <a href="#top" className="font-serif text-xl leading-none">
+        <a href="#top" className="py-2 font-serif text-xl leading-none">
           Amaan Shikalgar
         </a>
         <div className="flex items-center gap-6 text-sm md:gap-8">
