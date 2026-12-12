@@ -8,8 +8,15 @@ import { SERIF, easeInOut, fontsReady, span } from "../intro/shared";
 //   shrinks into the nav bar  →  the page shows through.
 
 // Big screens get the 3200px upscale; phones the lighter 1483px original.
-const IMG_SMALL = "/hero/creation-machines.jpg";
-const IMG_LARGE = "/hero/creation-machines-hd.jpg";
+// The painting comes in three WebP widths. Pick the smallest that covers how wide it is drawn:
+// on tall screens the band is 1.8 screens wide; elsewhere it covers the screen (image aspect ~2.21).
+// The boot script (../intro/boot.ts) makes the same choice early and preloads it as window.__heroImg.
+export function heroImageUrl() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const need = (w / h < 0.9 ? 1.8 * w : Math.max(w, 2.21 * h)) * Math.min(window.devicePixelRatio || 1, 2);
+  return `/hero/creation-machines-${need <= 1800 ? 1600 : need <= 2600 ? 2400 : 3200}.webp`;
+}
 const IMG_ASPECT = 1483 / 672;
 const TOUCH = { u: 0.378, v: 0.446 }; // the gap between the two fingertips, as a fraction of the image
 
@@ -214,7 +221,7 @@ export async function runStage(
   progress: () => number,
   onProgress: (p: number) => void,
 ): Promise<StageHandle> {
-  const [img] = await Promise.all([loadImage(Math.max(window.innerWidth, window.innerHeight) * Math.min(window.devicePixelRatio || 1, 2) > 1600 ? IMG_LARGE : IMG_SMALL), fontsReady()]);
+  const [img] = await Promise.all([loadImage((window as Window & { __heroImg?: string }).__heroImg ?? heroImageUrl()), fontsReady()]);
 
   const renderer = new THREE.WebGLRenderer({
     canvas,
