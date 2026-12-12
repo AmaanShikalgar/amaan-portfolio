@@ -500,7 +500,10 @@ export async function runStage(
   const start = performance.now();
   const frame = () => {
     const target = progress();
-    shown += (target - shown) * 0.08;
+    // Trail the scroll, and cap how far one frame can move so a hard trackpad fling still plays
+    // through the touch and the scatter instead of skipping past them.
+    const step = (target - shown) * 0.06;
+    shown += Math.sign(step) * Math.min(Math.abs(step), 0.008);
     if (Math.abs(target - shown) < 0.0005) shown = target;
     const p = shown;
     const t = (performance.now() - start) / 1000;
