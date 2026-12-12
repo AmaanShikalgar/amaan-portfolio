@@ -49,6 +49,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   alternates: { canonical: "/" },
   authors: [{ name: profile.name, url: SITE }],
+  // Google Search Console ownership check. Keep it, or the site drops out of Search Console.
+  verification: { google: "A0Jia8o5K0mg08RN8QDmGp7y1ZWnt76SbcgMf-uaHKc" },
   // A static JPEG (~145 KB): WhatsApp drops preview images over ~300 KB, and the generated PNG was 1.5 MB.
   openGraph: {
     title: "Amaan Shikalgar — Full-stack & AI engineer",
