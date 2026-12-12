@@ -90,7 +90,7 @@ export const projects: Project[] = [
     year: "2026",
     kind: "Real-time · Personal project",
     line: "Chat rooms with real accounts, join codes, threaded replies, and history that survives a server restart.",
-    image: { src: "/work/syncchat.jpg", w: 2160, h: 1350, alt: "A SyncChat room with presence, a typing indicator and a threaded reply" },
+    image: { src: "/work/syncchat.jpg", w: 2400, h: 1254, alt: "SyncChat: real-time rooms, no clutter. A live room with presence, a typing indicator and a threaded reply" },
     url: "sync-chat-eight.vercel.app",
     notes: [
       {
@@ -116,7 +116,7 @@ export const projects: Project[] = [
     year: "2026",
     kind: "Full-stack · Personal project",
     line: "A second brain: save YouTube videos, tweets, Instagram and Reddit posts and links in one place, and share it by link.",
-    image: { src: "/work/brainly.jpg", w: 2160, h: 1350, alt: "Brainly dashboard with saved videos, tweets, docs and links" },
+    image: { src: "/work/brainly.jpg", w: 2400, h: 1254, alt: "Brainly: your second brain for the internet. The dashboard with saved videos, tweets, docs and links" },
     url: "brainly-secondbrain.vercel.app",
     notes: [
       {
