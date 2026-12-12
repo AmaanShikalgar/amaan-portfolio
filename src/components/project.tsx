@@ -1,14 +1,43 @@
 import Image from "next/image";
 import type { Project } from "@/lib/content";
 
+// macOS window controls: close, minimise, zoom. Their symbols show when the cluster is hovered.
+const LIGHTS = [
+  { fill: "#ff5f57", ring: "#e2463f", glyph: "M3 3l4 4M7 3l-4 4" },
+  { fill: "#febc2e", ring: "#e1a116", glyph: "M2.5 5h5" },
+  { fill: "#28c840", ring: "#14ae2c", glyph: "M3 6.6V3h3.6zM7 3.4V7H3.4z", solid: true },
+];
+
+function TrafficLights() {
+  return (
+    <span aria-hidden className="group/lights flex items-center gap-2">
+      {LIGHTS.map((l) => (
+        <span
+          key={l.fill}
+          className="grid h-3 w-3 place-items-center rounded-full"
+          style={{ background: l.fill, boxShadow: `inset 0 0 0 0.5px ${l.ring}` }}
+        >
+          <svg viewBox="0 0 10 10" className="h-2 w-2 opacity-0 transition-opacity group-hover/lights:opacity-100">
+            <path
+              d={l.glyph}
+              fill={l.solid ? "rgba(0,0,0,0.55)" : "none"}
+              stroke={l.solid ? "none" : "rgba(0,0,0,0.55)"}
+              strokeWidth="1.3"
+              strokeLinecap="round"
+            />
+          </svg>
+        </span>
+      ))}
+    </span>
+  );
+}
+
 function Shot({ project }: { project: Project }) {
   const img = (
     <figure className="overflow-hidden rounded-md border border-ink/15 bg-paper-2 shadow-[0_30px_60px_-30px_rgba(22,21,19,0.35)]">
-      <div className="flex h-7 items-center gap-1.5 border-b border-ink/10 bg-paper px-3">
-        <span className="h-2 w-2 rounded-full bg-ink/15" />
-        <span className="h-2 w-2 rounded-full bg-ink/15" />
-        <span className="h-2 w-2 rounded-full bg-ink/15" />
-        {project.url && <span className="ml-3 truncate font-mono text-[10px] text-muted">{project.url}</span>}
+      <div className="flex h-8 items-center border-b border-ink/10 bg-paper px-3">
+        <TrafficLights />
+        {project.url && <span className="ml-4 truncate font-mono text-[10px] text-muted">{project.url}</span>}
       </div>
       <Image
         src={project.image.src}
