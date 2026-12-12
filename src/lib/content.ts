@@ -38,7 +38,7 @@ export const projects: Project[] = [
     year: "2026",
     kind: "RAG · Personal project",
     line: "Ask questions about your PDFs and get answers that cite the exact passage, highlighted on the page.",
-    image: { src: "/work/documind.jpg", w: 1440, h: 900, alt: "DocuMind's chat screen with sample PDFs and retrieval settings" },
+    image: { src: "/work/documind.jpg", w: 2400, h: 1254, alt: "DocuMind: ask your PDFs, get answers that cite the page. An answer with its sources and the cited passage highlighted on the PDF page" },
     url: "frontend-five-eta-rszde1se60.vercel.app",
     notes: [
       {
