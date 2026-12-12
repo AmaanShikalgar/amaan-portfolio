@@ -10,7 +10,7 @@ import { PrintButton, PrintCover } from "@/components/print-edition";
 import { ProjectBlock } from "@/components/project";
 import { ScrollHero } from "@/components/hero/scroll-hero";
 import { StatusBoard } from "@/components/status-board";
-import { education, experience, leadership, moreWork, now, profile, projects, skills } from "@/lib/content";
+import { education, experience, leadership, moreWork, now, profile, projects, publication, skills } from "@/lib/content";
 
 function SectionHead({ n, title, aside }: { n: string; title: string; aside?: React.ReactNode }) {
   return (
@@ -167,6 +167,19 @@ export default function Home() {
                     <li key={l}>— {l}</li>
                   ))}
                 </ul>
+              </div>
+              <div>
+                <p className="label mb-4 border-b border-rule pb-2">Publication</p>
+                <a
+                  href={publication.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="link-under font-serif text-xl leading-snug"
+                  data-print-url={publication.printUrl}
+                >
+                  {publication.title} ↗
+                </a>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{publication.venue}</p>
               </div>
             </div>
 

@@ -239,6 +239,13 @@ export const leadership = [
   "Organising team at GDG Cloud Pune and GDG On Campus, running developer events on cloud, AI and software.",
 ];
 
+export const publication = {
+  title: "AI-Powered Resume Screening: Enhancing Efficiency and Fairness in Recruitment",
+  venue: "International Journal of Novel Research and Development (IJNRD), Vol. 10, Issue 6, June 2025",
+  url: "https://ijnrd.org/ijnrd/viewpaperforall?paper=IJNRD2506063",
+  printUrl: "ijnrd.org · IJNRD2506063",
+};
+
 // Passages for the "Ask my resume" search live in src/data/resume-passages.json, so the
 // embedding script (scripts/embed-resume.mjs) reads the same text. Re-run it after editing them.
 import passages from "@/data/resume-passages.json";
