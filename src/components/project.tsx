@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { Project } from "@/lib/content";
 
-function Shot({ project, priority }: { project: Project; priority?: boolean }) {
+function Shot({ project }: { project: Project }) {
   const img = (
     <figure className="overflow-hidden rounded-md border border-ink/15 bg-paper-2 shadow-[0_30px_60px_-30px_rgba(22,21,19,0.35)]">
       <div className="flex h-7 items-center gap-1.5 border-b border-ink/10 bg-paper px-3">
@@ -16,7 +16,6 @@ function Shot({ project, priority }: { project: Project; priority?: boolean }) {
         height={project.image.h}
         alt={project.image.alt}
         sizes="(min-width: 1024px) 760px, 100vw"
-        priority={priority}
         className="block h-auto w-full transition duration-700 group-hover:scale-[1.015]"
       />
     </figure>
@@ -52,7 +51,7 @@ export function ProjectBlock({
 
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-x-8">
         <div className="lg:col-span-7 lg:col-start-1">
-          <Shot project={project} priority={index === 0} />
+          <Shot project={project} />
         </div>
         <div className="lg:col-span-4 lg:col-start-9">
           <p className="font-serif text-2xl leading-snug">{project.line}</p>

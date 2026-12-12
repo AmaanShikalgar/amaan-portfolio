@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { buildIndex, tokenize } from "@/lib/bm25";
 import { profile, resumePassages } from "@/lib/content";
-import { denseScores, loadEmbedder, type LoadState } from "@/lib/semantic";
+import { loadEmbedder, loadSpace, type LoadState } from "@/lib/semantic";
 import { ResumeSpace } from "@/components/resume-space";
 
 type Passage = (typeof resumePassages)[number] & { tags?: string };
@@ -120,7 +120,8 @@ export function AskResume() {
         const embed = await loadEmbedder((loaded, total) => live && setLoad({ status: "loading", loaded, total }));
         if (!live) return;
         setLoad((l) => (l.status === "ready" ? l : { ...l, status: "ready" }));
-        const scores = denseScores(await embed(query));
+        const [{ denseScores }, qv] = await Promise.all([loadSpace(), embed(query)]);
+        const scores = denseScores(qv);
         if (!live) return;
         const rows = scores
           .map((score, i) => ({ i, score }))

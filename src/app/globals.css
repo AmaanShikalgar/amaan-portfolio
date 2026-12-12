@@ -6,7 +6,7 @@
   --paper-2: #e9e5db;
   --ink: #161513;
   --ink-2: #3d3a35;
-  --muted: #77726a;
+  --muted: #68635b; /* 5.2:1 on paper, 4.7:1 on paper-2: passes WCAG AA for small text */
   --rule: #d6d0c3;
   --signal: #d9441f;
 }
@@ -74,6 +74,21 @@ body {
 }
 .link-under:hover {
   text-decoration-color: currentColor;
+}
+
+/* Small text links get a bigger invisible hit area, so they're at least ~32px tall to tap.
+   Screen only: in print, ::after shows the link's URL instead. */
+@media screen {
+  .link,
+  .link-under {
+    position: relative;
+  }
+  .link::after,
+  .link-under::after {
+    content: "";
+    position: absolute;
+    inset: -6px -4px;
+  }
 }
 
 /* Paper grain: a very faint noise so the background isn't flat. */

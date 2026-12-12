@@ -40,6 +40,7 @@ export function Guestbook() {
     let closed = false;
     let retry: ReturnType<typeof setTimeout>;
     let attempt = 0;
+    const backoff = () => Math.min(30_000, 2_000 * 2 ** attempt++);
 
     const connect = () => {
       const socket = new WebSocket(WS);
@@ -48,7 +49,12 @@ export function Guestbook() {
         attempt = 0;
       };
       socket.onmessage = (e) => {
-        const ev = JSON.parse(e.data);
+        let ev;
+        try {
+          ev = JSON.parse(e.data);
+        } catch {
+          return;
+        }
         if (ev.type === "hello") {
           setNotes(ev.payload.notes);
           setReaders(ev.payload.readers);
@@ -62,12 +68,13 @@ export function Guestbook() {
       socket.onclose = () => {
         if (closed) return;
         setStatus((s) => (s === "live" ? "offline" : s));
-        retry = setTimeout(connect, Math.min(30_000, 2_000 * 2 ** attempt++));
+        retry = setTimeout(connect, backoff());
       };
     };
 
     // Check that this server has a guestbook at all before opening a socket (Render may take ~30 s to wake).
-    const start = () =>
+    // A failed first check retries too (with backoff), so the "retrying" label is true.
+    const start = (): Promise<unknown> =>
       fetch(`${API}/api/guestbook`, { cache: "no-store" })
         .then((r) => {
           if (r.status === 404) throw new Error("missing");
@@ -76,12 +83,18 @@ export function Guestbook() {
         })
         .then((d: { notes: Note[]; readers: number }) => {
           if (closed) return;
+          attempt = 0;
           setNotes(d.notes);
           setReaders(d.readers);
           setStatus("live");
           connect();
         })
-        .catch((e: Error) => !closed && setStatus(e.message === "missing" ? "missing" : "offline"));
+        .catch((e: Error) => {
+          if (closed) return;
+          if (e.message === "missing") return setStatus("missing");
+          setStatus("offline");
+          retry = setTimeout(start, backoff());
+        });
 
     if (document.readyState === "complete") start();
     else window.addEventListener("load", start, { once: true });
@@ -98,14 +111,14 @@ export function Guestbook() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !text.trim() || sending) return;
+    if (!text.trim() || sending) return;
     setSending(true);
     setError("");
     try {
       const r = await fetch(`${API}/api/guestbook`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name, text }),
+        body: JSON.stringify({ name: name.trim() || "Anonymous", text }),
       });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || "Something went wrong.");
@@ -184,7 +197,7 @@ export function Guestbook() {
               </p>
               <button
                 type="submit"
-                disabled={status !== "live" || sending || !name.trim() || !text.trim()}
+                disabled={status !== "live" || sending || !text.trim()}
                 className="shrink-0 rounded-full bg-ink px-5 py-2 text-sm text-paper transition hover:bg-signal disabled:cursor-not-allowed disabled:opacity-30"
               >
                 {sending ? "Posting…" : "Post note"}

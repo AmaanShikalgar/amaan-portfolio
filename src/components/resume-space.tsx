@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type * as T from "three";
 import { resumePassages } from "@/lib/content";
-import { passagePoints } from "@/lib/semantic";
+import { loadSpace } from "@/lib/semantic";
 
 // The resume in meaning-space: each passage is a point (top 3 principal components of its embedding).
 // A query appears among them, placed by how similar it is to each passage, with threads to its 3 best matches.
@@ -26,7 +26,7 @@ export function ResumeSpace({ query, scores, top }: Props) {
     let cancelled = false;
 
     const start = async () => {
-      const THREE = await import("three");
+      const [THREE, { passagePoints }] = await Promise.all([import("three"), loadSpace()]);
       if (cancelled) return;
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
