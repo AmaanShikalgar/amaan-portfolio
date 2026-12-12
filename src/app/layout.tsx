@@ -6,6 +6,37 @@ import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 import { introBootScript } from "@/components/intro/boot";
 import { Intro } from "@/components/intro/intro";
+import { profile } from "@/lib/content";
+
+const SITE = "https://amaan-shikalgar.vercel.app";
+
+// Structured data, so search engines know this is Amaan Shikalgar's own site and tie it to the
+// same person's GitHub and LinkedIn (helps the site show up, and show up first, for his name).
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": `${SITE}/#person`,
+      name: profile.name,
+      url: SITE,
+      image: `${SITE}/og.jpg`,
+      jobTitle: "Full-stack engineer",
+      worksFor: { "@type": "Organization", name: "CloudHub B.V." },
+      address: { "@type": "PostalAddress", addressLocality: "Pune", addressRegion: "Maharashtra", addressCountry: "IN" },
+      email: `mailto:${profile.email}`,
+      sameAs: [profile.github, profile.linkedin],
+      knowsAbout: ["Full-stack development", "TypeScript", "React", "Next.js", "Node.js", "PostgreSQL", "AI applications"],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE}/#website`,
+      url: SITE,
+      name: profile.name,
+      author: { "@id": `${SITE}/#person` },
+    },
+  ],
+};
 
 const description =
   "Full-stack engineer in Pune. I build web apps end to end, and the tools that make them useful.";
@@ -15,7 +46,9 @@ const OG_ALT = "Amaan Shikalgar, full-stack developer. The Creation of Adam, rei
 export const metadata: Metadata = {
   title: "Amaan Shikalgar — Full-stack & AI engineer",
   description,
-  metadataBase: new URL("https://amaan-shikalgar.vercel.app"),
+  metadataBase: new URL(SITE),
+  alternates: { canonical: "/" },
+  authors: [{ name: profile.name, url: SITE }],
   // A static JPEG (~145 KB): WhatsApp drops preview images over ~300 KB, and the generated PNG was 1.5 MB.
   openGraph: {
     title: "Amaan Shikalgar — Full-stack & AI engineer",
@@ -39,6 +72,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: introBootScript }} />
       </head>
       <body className="grain">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+        />
         <Intro />
         {children}
       </body>
