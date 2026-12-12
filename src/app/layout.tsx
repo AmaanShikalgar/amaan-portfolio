@@ -8,12 +8,14 @@ import { introBootScript } from "@/components/intro/boot";
 import { Intro } from "@/components/intro/intro";
 
 const description =
-  "Full-stack engineer in Pune. I build web apps end to end, and retrieval systems that find the right passage.";
+  "Full-stack engineer in Pune. I build web apps end to end, and the tools that make them useful.";
 
 export const metadata: Metadata = {
   title: "Amaan Shikalgar — Full-stack & AI engineer",
   description,
-  openGraph: { title: "Amaan Shikalgar — Full-stack & AI engineer", description, type: "website" },
+  metadataBase: new URL("https://amaan-shikalgar.vercel.app"),
+  openGraph: { title: "Amaan Shikalgar — Full-stack & AI engineer", description, type: "website", url: "/" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
