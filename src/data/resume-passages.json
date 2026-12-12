@@ -1,15 +1,18 @@
 [
  {
   "section": "Summary",
-  "text": "Full-stack engineer and 2025 B.E. Computer Engineering graduate working with React, Next.js, TypeScript, Node.js, Python and PostgreSQL. Strong in API design, debugging and root-cause analysis."
+  "text": "Full-stack engineer and 2025 B.E. Computer Engineering graduate working with React, Next.js, TypeScript, Node.js, Python and PostgreSQL. Strong in API design, debugging and root-cause analysis.",
+  "tags": "about yourself introduction overview who background profile"
  },
  {
   "section": "Looking for",
-  "text": "Looking for a full-stack or AI engineering role as a fresher."
+  "text": "Looking for a full-stack or AI engineering role as a fresher.",
+  "tags": "job role want goal career next position hiring opportunity"
  },
  {
   "section": "CloudHub B.V.",
-  "text": "Associate Software Engineer Intern at CloudHub B.V. (remote, Netherlands) since July 2026. Integrating Wound AI and Skin AI modules into the main multi-tenant app; demoed both to clients and shipped feedback-driven fixes across 2 release cycles."
+  "text": "Associate Software Engineer Intern at CloudHub B.V. (remote, Netherlands) since July 2026. Integrating Wound AI and Skin AI modules into the main multi-tenant app; demoed both to clients and shipped feedback-driven fixes across 2 release cycles.",
+  "tags": "current job work company employer internship experience"
  },
  {
   "section": "CloudHub B.V.",
@@ -17,7 +20,8 @@
  },
  {
   "section": "CloudHub B.V.",
-  "text": "Secured 3 access-control layers: JWT authentication, RBAC role-based access control and PostgreSQL row-level security (RLS). Triaged 40+ defects across 10+ modules, reproducing each bug and documenting root causes."
+  "text": "Secured 3 access-control layers: JWT authentication, RBAC role-based access control and PostgreSQL row-level security (RLS). Triaged 40+ defects across 10+ modules, reproducing each bug and documenting root causes.",
+  "tags": "security secure authentication authorization bugs debugging testing qa"
  },
  {
   "section": "Deus Clothing",
@@ -25,23 +29,28 @@
  },
  {
   "section": "Deus Clothing",
-  "text": "Optimized images with a sharp script; measured 1.09 s LCP, 0.00 CLS and 8 ms INP on Vercel, with all Core Web Vitals performance metrics rated good."
+  "text": "Optimized images with a sharp script; measured 1.09 s LCP, 0.00 CLS and 8 ms INP on Vercel, with all Core Web Vitals performance metrics rated good.",
+  "tags": "performance speed fast optimization web vitals faster quicker speed"
  },
  {
   "section": "Sayu Softtech",
-  "text": "Software Engineer Intern at Sayu Softtech, Ahmednagar, Feb to May 2024. Delivered UI and server-side updates for 2 client projects in JavaScript, HTML, CSS and SQL, closing 20+ bugs in a 4-member team with code reviews and sprint releases."
+  "text": "Software Engineer Intern at Sayu Softtech, Ahmednagar, Feb to May 2024. Delivered UI and server-side updates for 2 client projects in JavaScript, HTML, CSS and SQL, closing 20+ bugs in a 4-member team with code reviews and sprint releases.",
+  "tags": "first job previous experience internship teamwork team"
  },
  {
   "section": "DocuMind",
-  "text": "DocuMind RAG PDF assistant: rebuilt the retrieval pipeline from a 74% to a 95% hit-rate with structure-aware PDF chunking, hybrid BM25 + FAISS search with Reciprocal Rank Fusion, and TinyBERT cross-encoder reranking, benchmarked on 48 questions across 3 PDFs."
+  "text": "DocuMind RAG PDF assistant: rebuilt the retrieval pipeline from a 74% to a 95% hit-rate with structure-aware PDF chunking, hybrid BM25 + FAISS search with Reciprocal Rank Fusion, and TinyBERT cross-encoder reranking, benchmarked on 48 questions across 3 PDFs.",
+  "tags": "ai ml machine learning llm generative genai rag search retrieval best project proud"
  },
  {
   "section": "DocuMind",
-  "text": "DocuMind ships two engines: a FastAPI + Docker server with SQLite observability (p50/p95 latency, query log), and a browser engine using transformers.js and ONNX for fully client-side retrieval at 95% parity, deployed on Vercel."
+  "text": "DocuMind ships two engines: a FastAPI + Docker server with SQLite observability (p50/p95 latency, query log), and a browser engine using transformers.js and ONNX for fully client-side retrieval at 95% parity, deployed on Vercel.",
+  "tags": "backend docker deployment devops cloud monitoring"
  },
  {
   "section": "SyncChat",
-  "text": "SyncChat real-time chat platform with React, TypeScript, Node.js, WebSockets, PostgreSQL and JWT: 10+ concurrent users across multiple rooms, presence indicators, typing status and threaded replies, deployed on Vercel and Render with schema migrations and auto-reconnect."
+  "text": "SyncChat real-time chat platform with React, TypeScript, Node.js, WebSockets, PostgreSQL and JWT: 10+ concurrent users across multiple rooms, presence indicators, typing status and threaded replies, deployed on Vercel and Render with schema migrations and auto-reconnect.",
+  "tags": "realtime websocket chat backend fullstack"
  },
  {
   "section": "Brainly",
@@ -49,34 +58,72 @@
  },
  {
   "section": "StockFlow",
-  "text": "StockFlow inventory management system with FastAPI, PostgreSQL and React: JWT auth and 10+ REST endpoints; optimized queries to cut API latency 28% from 320 ms to 230 ms. Deployed on Render, Neon PostgreSQL and Vercel."
+  "text": "StockFlow inventory management system with FastAPI, PostgreSQL and React: JWT auth and 10+ REST endpoints; optimized queries to cut API latency 28% from 320 ms to 230 ms. Deployed on Render, Neon PostgreSQL and Vercel.",
+  "tags": "performance speed faster quicker optimization latency"
  },
  {
   "section": "Skills",
-  "text": "Languages: TypeScript, JavaScript, Python, SQL, C and C++. Frontend: React, Next.js, Tailwind CSS, HTML5, CSS3. Backend: Node.js, Express.js, Flask, FastAPI, REST APIs, GraphQL, WebSockets."
+  "text": "Languages: TypeScript, JavaScript, Python, SQL, C and C++. Frontend: React, Next.js, Tailwind CSS, HTML5, CSS3. Backend: Node.js, Express.js, Flask, FastAPI, REST APIs, GraphQL, WebSockets.",
+  "tags": "tech stack programming languages frontend backend react node javascript typescript"
  },
  {
   "section": "Skills",
-  "text": "Databases: PostgreSQL, MongoDB, MySQL, SQLAlchemy, Mongoose, FAISS. Tools and deployment: Git, GitHub, Docker, Linux, Postman, Vercel, Render."
+  "text": "Databases: PostgreSQL, MongoDB, MySQL, SQLAlchemy, Mongoose, FAISS. Tools and deployment: Git, GitHub, Docker, Linux, Postman, Vercel, Render.",
+  "tags": "database sql nosql devops tools cloud deployment git"
  },
  {
   "section": "Skills",
-  "text": "AI and LLM: RAG, BM25 + FAISS hybrid search, RRF, cross-encoder reranking, Groq and LLaMA 3 APIs, Sentence Transformers, transformers.js."
+  "text": "AI and LLM: RAG, BM25 + FAISS hybrid search, RRF, cross-encoder reranking, Groq and LLaMA 3 APIs, Sentence Transformers, transformers.js.",
+  "tags": "ai ml machine learning llm generative genai nlp embeddings vector"
  },
  {
   "section": "Education",
-  "text": "B.E. Computer Engineering at Dr. D. Y. Patil Institute of Engineering, Management and Research, Pune, 2021 to 2025, CGPA 7.10."
+  "text": "B.E. Computer Engineering at Dr. D. Y. Patil Institute of Engineering, Management and Research, Pune, 2021 to 2025, CGPA 7.10.",
+  "tags": "degree college university study qualification graduate cgpa gpa marks"
  },
  {
   "section": "Leadership",
-  "text": "President of the Coders Club: led 50+ members, mentored 20+ juniors and hosted 8+ technical events."
+  "text": "President of the Coders Club: led 50+ members, mentored 20+ juniors and hosted 8+ technical events.",
+  "tags": "leadership lead team manage mentor communication soft skills"
  },
  {
   "section": "Leadership",
-  "text": "Smart India Hackathon: ranked top 15 among 100+ participants with a functional prototype built under strict deadlines."
+  "text": "Smart India Hackathon: ranked top 15 among 100+ participants with a functional prototype built under strict deadlines.",
+  "tags": "hackathon competition achievement award"
  },
  {
   "section": "Leadership",
-  "text": "GDG Cloud Pune and GDG On Campus: part of the organising team, running developer community events on cloud, AI and software."
+  "text": "GDG Cloud Pune and GDG On Campus: part of the organising team, running developer community events on cloud, AI and software.",
+  "tags": "community volunteering events google developer groups gdg networking"
+ },
+ {
+  "section": "Interests",
+  "text": "Outside work I play cricket, football and badminton, and I train at the gym to stay fit.",
+  "tags": "sport sports hobby hobbies interests free time fun weekend games play fitness gym outside work personal"
+ },
+ {
+  "section": "Languages spoken",
+  "text": "I speak English, Hindi, Marathi and Kannada.",
+  "tags": "speak spoken languages communication english hindi marathi kannada mother tongue"
+ },
+ {
+  "section": "Location",
+  "text": "Based in Pune, Maharashtra, India. Open to on-site, hybrid or remote work, and happy to relocate.",
+  "tags": "location city where live based relocate relocation move remote hybrid onsite office work mode"
+ },
+ {
+  "section": "Availability",
+  "text": "Available to join immediately.",
+  "tags": "join joining start availability available notice period when immediately"
+ },
+ {
+  "section": "Experience",
+  "text": "Three roles so far: a software engineering internship at Sayu Softtech in 2024, a freelance storefront for Deus Clothing in 2026, and an engineering internship at CloudHub since July 2026.",
+  "tags": "experience years how much work history total fresher roles jobs"
+ },
+ {
+  "section": "Contact",
+  "text": "Email amaanshikalgar2003@gmail.com, or find me on LinkedIn at linkedin.com/in/amaan-shikalgar and GitHub at github.com/AmaanShikalgar.",
+  "tags": "contact email reach hire linkedin github phone call message"
  }
 ]

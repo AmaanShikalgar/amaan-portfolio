@@ -1,12 +1,31 @@
 // A small Okapi BM25 index. Same scoring DocuMind uses for exact-term search, without the dense half.
 
 const STOP = new Set(
-  "a an and are as at be by did do does for from has have how i in is it its me my of on or so that the this to was what when where which who why with you your am he his him she her they them about can".split(" "),
+  "a an and are as at be by did do does for from has have how i in is it its me my of on or so that the this to was what when where which who why with you your am he his him she her they them about can know tell any ever much many".split(" "),
 );
+
+// Shorthand a recruiter might type, mapped to the word the resume uses.
+const ALIAS: Record<string, string> = {
+  js: "javascript",
+  ts: "typescript",
+  postgres: "postgresql",
+  psql: "postgresql",
+  mongo: "mongodb",
+  k8s: "kubernetes",
+  tailwindcss: "tailwind",
+  hobby: "hobbies",
+};
+
+// "Node.js", "nodejs" and "node" should all meet, so drop a trailing ".js" / "js" from framework names.
+const norm = (t: string) => {
+  const base = t.replace(/\.js$/, "").replace(/^(node|next|react|express|vue)js$/, "$1");
+  return ALIAS[base] ?? base;
+};
 
 // Lowercase, split on anything that isn't a letter, digit, "+" or "#", drop stopwords, fold simple plurals.
 export function tokenize(text: string): string[] {
   return (text.toLowerCase().match(/[a-z0-9+#]+(?:\.[a-z0-9]+)*/g) ?? [])
+    .map(norm)
     .filter((t) => !STOP.has(t))
     .map((t) => (t.length > 4 && t.endsWith("s") && !t.endsWith("ss") ? t.slice(0, -1) : t));
 }

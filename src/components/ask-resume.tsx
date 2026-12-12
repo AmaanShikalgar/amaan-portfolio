@@ -2,14 +2,32 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { buildIndex, tokenize } from "@/lib/bm25";
-import { resumePassages } from "@/lib/content";
+import { profile, resumePassages } from "@/lib/content";
 import { denseScores, loadEmbedder, type LoadState } from "@/lib/semantic";
 import { ResumeSpace } from "@/components/resume-space";
 
-type Passage = (typeof resumePassages)[number];
+type Passage = (typeof resumePassages)[number] & { tags?: string };
 type Row = { i: number; score: number; terms?: string[]; kw?: number | null; mean?: number | null };
 
-const suggestions = ["keeping data secure", "made things faster", "team leadership", "chat app", "PostgreSQL row-level security"];
+const suggestions = [
+  "Do you know React?",
+  "Any AI experience?",
+  "chat app",
+  "keeping data secure",
+  "Have you led a team?",
+  "When can you join?",
+  "Can you relocate?",
+  "What sports do you play?",
+];
+// Below this cosine, with no keyword hit either, the resume has nothing on the question.
+const WEAK = 0.35;
+// Common tools a recruiter may ask about that aren't on the resume, so the answer can say so plainly.
+const NOT_LISTED = new Set(
+  "java kotlin swift go golang rust php ruby rails laravel django spring springboot angular vue svelte aws azure gcp kubernetes terraform ansible jenkins kafka redis elasticsearch hadoop spark scala c# .net dotnet flutter android ios unity salesforce sap tableau powerbi figma".split(" "),
+);
+const NOTHING = 0.2;
+// For a tool I haven't used, the closest honest answer is the list of what I do use.
+const SKILLS = resumePassages.findIndex((p) => p.section === "Skills");
 const SHOW = 3;
 const POOL = 10;
 
@@ -77,7 +95,10 @@ function Column({
 }
 
 export function AskResume() {
-  const bm25 = useMemo(() => buildIndex(resumePassages, (p) => `${p.section} ${p.text}`), []);
+  const bm25 = useMemo(
+    () => buildIndex(resumePassages as Passage[], (p) => `${p.section} ${p.text} ${p.tags ?? ""}`),
+    [],
+  );
   const [q, setQ] = useState("");
   const [load, setLoad] = useState<LoadState>({ status: "idle", loaded: 0, total: 0 });
   const [dense, setDense] = useState<{ q: string; rows: Row[]; scores: number[] } | null>(null);
@@ -86,7 +107,7 @@ export function AskResume() {
 
   const keyword: Row[] | null = useMemo(() => {
     if (!query) return null;
-    return bm25(query, POOL).map((h) => ({ i: resumePassages.indexOf(h.doc), score: h.score, terms: h.terms }));
+    return bm25(query, POOL).map((h) => ({ i: (resumePassages as Passage[]).indexOf(h.doc), score: h.score, terms: h.terms }));
   }, [query, bm25]);
 
   // Embed the query (debounced). The model downloads the first time this runs.
@@ -131,6 +152,22 @@ export function AskResume() {
       .map(([i, score]) => ({ i, score, terms: terms.get(i), kw: kwRank.get(i) ?? null, mean: mRank.get(i) ?? null }));
   }, [keyword, meaning]);
 
+  // The short answer: the hybrid winner, or the keyword winner while the model is still loading.
+  // With no keyword hit and only a weak meaning match, say so instead of pretending.
+  const answer = useMemo(() => {
+    if (!query || !keyword) return null;
+    // Two or more matched words is a strong signal of intent ("best project", "years of experience"); trust it.
+    const best = (keyword[0]?.terms?.length ?? 0) >= 2 ? keyword[0] : (hybrid?.[0] ?? keyword[0]);
+    const missing = [...new Set(query.toLowerCase().match(/[a-z0-9#.+]+/g) ?? [])].filter((w) => NOT_LISTED.has(w));
+    if (missing.length) return { kind: "near" as const, i: SKILLS, terms: [] as string[], missing };
+    if (keyword.length) return best ? { kind: "hit" as const, i: best.i, terms: best.terms, missing: [] as string[] } : null;
+    if (!meaning?.length) return null;
+    const top = meaning[0];
+    if (top.score >= WEAK) return { kind: "hit" as const, i: top.i, terms: [], missing: [] as string[] };
+    if (top.score >= NOTHING) return { kind: "near" as const, i: top.i, terms: [], missing: [] as string[] };
+    return { kind: "none" as const, i: -1, terms: [], missing: [] as string[] };
+  }, [query, keyword, meaning, hybrid]);
+
   const mb = (n: number) => (n / 1048576).toFixed(1);
   const waiting = (
     <div className="mb-5 text-sm text-muted">
@@ -171,7 +208,7 @@ export function AskResume() {
           id="ask-input"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Try “keeping data secure”"
+          placeholder="Ask what a recruiter would"
           autoComplete="off"
           spellCheck={false}
           className="w-full min-w-0 bg-transparent font-serif text-[1.75rem] outline-none placeholder:text-muted/60 md:text-4xl"
@@ -192,6 +229,33 @@ export function AskResume() {
         ))}
       </div>
 
+      {answer && (
+        <div key={query} className="reveal mt-8 max-w-3xl border-l-2 border-signal pl-5 [animation-duration:.4s]">
+          <p className="label">
+            {answer.kind === "hit"
+              ? `Short answer · ${resumePassages[answer.i].section}`
+              : answer.kind === "near"
+                ? answer.missing.length
+                  ? `No ${answer.missing.map((w) => (w.length <= 3 ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1))).join(", ")} on my résumé yet · what I do use`
+                  : "Not on my résumé · closest thing I have"
+                : "Not on my résumé"}
+          </p>
+          {answer.kind === "none" ? (
+            <p className="mt-2 font-serif text-xl leading-snug md:text-3xl">
+              That one isn&apos;t covered here. Ask me directly at{" "}
+              <a href={`mailto:${profile.email}`} className="underline decoration-signal underline-offset-4">
+                {profile.email}
+              </a>
+              .
+            </p>
+          ) : (
+            <p className="mt-2 font-serif text-xl leading-snug md:text-3xl">
+              {highlight(resumePassages[answer.i].text, answer.terms)}
+            </p>
+          )}
+        </div>
+      )}
+
       <ResumeSpace
         query={query}
         scores={dense && dense.q === query ? dense.scores : null}
@@ -200,7 +264,7 @@ export function AskResume() {
 
       {!query ? (
         <p className="mt-8 max-w-xl text-sm leading-relaxed text-muted">
-          Three searches run on every query, side by side. Keyword search matches exact words. Meaning search compares
+          Ask about skills, projects, sport, languages, when I can join. Three searches run on every query, side by side. Keyword search matches exact words. Meaning search compares
           embeddings, so “keeping data secure” finds my JWT and row-level security work without sharing a single word with it. Hybrid merges the two rankings with Reciprocal Rank Fusion, which
           is how DocuMind decides what to show its model.
         </p>

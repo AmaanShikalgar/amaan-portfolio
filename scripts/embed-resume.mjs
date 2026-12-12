@@ -5,7 +5,7 @@ import { EMBED_MODEL, embed, toBase64 } from "./models.mjs";
 
 const root = new URL("../src/data/", import.meta.url);
 const passages = JSON.parse(readFileSync(new URL("resume-passages.json", root), "utf8"));
-const vecs = await embed(passages.map((p) => `${p.section}\n${p.text}`));
+const vecs = await embed(passages.map((p) => `${p.section}\n${p.text}${p.tags ? `\n${p.tags}` : ""}`));
 const flat = new Float32Array(vecs.length * vecs[0].length);
 vecs.forEach((v, i) => flat.set(v, i * v.length));
 
