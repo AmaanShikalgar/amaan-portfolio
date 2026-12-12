@@ -68,7 +68,7 @@ export default function Home() {
               </h2>
             </div>
             <p className="max-w-md self-end text-[15px] leading-relaxed text-ink-2 md:col-span-5 md:col-start-8">
-              Type a skill, a tool or what you&apos;re hiring for. The same kind of search I built for DocuMind ranks my
+              Ask what you&apos;d ask in an interview: a skill, a tool, a project, even what sport I play. The same kind of search I built for DocuMind ranks my
               resume three ways, live in your browser: by exact words, by meaning, and by both combined.
             </p>
           </div>
