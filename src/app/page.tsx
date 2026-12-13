@@ -6,6 +6,7 @@ import { DocuMindWalkthrough } from "@/components/documind-walkthrough";
 import { EvalChart } from "@/components/eval-chart";
 import { Guestbook } from "@/components/guestbook";
 import { Header } from "@/components/header";
+import { HeroMascot } from "@/components/hero-mascot";
 import { PrintButton, PrintCover } from "@/components/print-edition";
 import { CardDeck } from "@/components/card-deck";
 import { ProjectBlock } from "@/components/project";
@@ -34,10 +35,22 @@ export default function Home() {
       <main id="top" className="mx-auto max-w-[1320px] px-5 md:px-10">
         {/* Intro */}
         <section className="flex min-h-[92svh] flex-col justify-end pb-14 pt-28 md:pb-20">
-          <p className="reveal label mb-8">Full-stack & AI engineer · Pune, India</p>
-          <h1 className="reveal max-w-[16ch] font-serif text-[clamp(3rem,9vw,8.75rem)] leading-[0.92] tracking-[-0.02em]">
-            I build web apps end to end, and the tools that make them <em className="text-signal">useful.</em>
-          </h1>
+          {/* Phones: the mascot is a byline beside the role. md+: he stands at the end of the headline, sized
+              in the headline's own em so he scales with it. */}
+          <div className="relative">
+            <div className="mb-6 flex items-end gap-4 md:mb-8 md:block">
+              <div className="reveal shrink-0 text-[clamp(3rem,9vw,8.75rem)] [animation-delay:200ms] md:absolute md:bottom-0 md:right-0 md:translate-x-[16%] md:translate-y-[7%]">
+                <HeroMascot />
+              </div>
+              <p className="reveal label pb-3 md:pb-0">
+                Full-stack & AI engineer<br className="md:hidden" />
+                <span className="hidden md:inline"> · </span>Pune, India
+              </p>
+            </div>
+            <h1 className="reveal relative max-w-[16ch] font-serif text-[clamp(3rem,9vw,8.75rem)] leading-[0.92] tracking-[-0.02em]">
+              I build web apps end to end, and the tools that make them <em className="text-signal">useful.</em>
+            </h1>
+          </div>
           <div className="reveal mt-14 grid gap-8 border-t border-rule pt-6 text-[15px] leading-relaxed [animation-delay:120ms] md:grid-cols-12 md:gap-x-8">
             <div className="md:col-span-4">
               <p className="label mb-2">Now</p>
