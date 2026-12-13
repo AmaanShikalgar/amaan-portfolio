@@ -64,7 +64,7 @@ export function ScrollHero() {
 
   return (
     <div ref={section} className="scroll-hero no-print" aria-hidden="true">
-      <div className="sticky top-0 z-40 h-[100lvh] w-full overflow-hidden">
+      <div className="pointer-events-none sticky top-0 z-40 h-[100lvh] w-full overflow-hidden">
         <canvas ref={canvas} className="pointer-events-none absolute inset-0 block h-full w-full bg-paper" />
         <div ref={ui} className="pointer-events-none absolute inset-0">
           {/* The credit: a dark museum label, top left. */}
