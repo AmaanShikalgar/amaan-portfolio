@@ -7,6 +7,7 @@ import { EvalChart } from "@/components/eval-chart";
 import { Guestbook } from "@/components/guestbook";
 import { Header } from "@/components/header";
 import { PrintButton, PrintCover } from "@/components/print-edition";
+import { CardDeck } from "@/components/card-deck";
 import { ProjectBlock } from "@/components/project";
 import { ScrollHero } from "@/components/hero/scroll-hero";
 import { StatusBoard } from "@/components/status-board";
@@ -110,37 +111,44 @@ export default function Home() {
               Everything on GitHub ↗
             </a>
           </div>
-          <ul>
-            {moreWork.map((m) => (
-              <li key={m.title} className="group relative grid gap-2 border-b border-rule py-6 md:grid-cols-12 md:gap-x-8">
-                <h3 className="font-serif text-2xl md:col-span-4">{m.title}</h3>
-                <p className="text-[15px] leading-relaxed text-ink-2 md:col-span-5">{m.what}</p>
-                <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm md:col-span-3 md:flex-col md:items-end">
-                  <span className="text-muted">{m.stack}</span>
-                  <span className="flex gap-4">
-                    {m.live && (
-                      <a href={m.live} target="_blank" rel="noreferrer" className="link-under">
-                        Live ↗
+          {/* overflow-x-clip: a thrown card leaves the screen without adding a sideways scrollbar. */}
+          <div className="no-print overflow-x-clip pb-6">
+            <CardDeck items={moreWork} />
+          </div>
+          {/* Paper can't be swiped: the printed issue lists them all. */}
+          <div className="print-only">
+            <ul>
+              {moreWork.map((m) => (
+                <li key={m.title} className="group relative grid gap-2 border-b border-rule py-6 md:grid-cols-12 md:gap-x-8">
+                  <h3 className="font-serif text-2xl md:col-span-4">{m.title}</h3>
+                  <p className="text-[15px] leading-relaxed text-ink-2 md:col-span-5">{m.what}</p>
+                  <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm md:col-span-3 md:flex-col md:items-end">
+                    <span className="text-muted">{m.stack}</span>
+                    <span className="flex gap-4">
+                      {m.live && (
+                        <a href={m.live} target="_blank" rel="noreferrer" className="link-under">
+                          Live ↗
+                        </a>
+                      )}
+                      <a href={m.repo} target="_blank" rel="noreferrer" className="link-under">
+                        Source ↗
                       </a>
-                    )}
-                    <a href={m.repo} target="_blank" rel="noreferrer" className="link-under">
-                      Source ↗
-                    </a>
-                  </span>
-                </div>
-                {m.image && (
-                  <Image
-                    src={m.image}
-                    alt=""
-                    width={2160}
-                    height={1350}
-                    sizes="320px"
-                    className="pointer-events-none absolute right-[28%] top-1/2 z-10 hidden w-72 -translate-y-1/2 rotate-2 rounded border border-ink/15 opacity-0 shadow-xl transition duration-300 group-hover:rotate-0 group-hover:opacity-100 lg:block"
-                  />
-                )}
-              </li>
-            ))}
-          </ul>
+                    </span>
+                  </div>
+                  {m.image && (
+                    <Image
+                      src={m.image}
+                      alt=""
+                      width={2160}
+                      height={1350}
+                      sizes="320px"
+                      className="pointer-events-none absolute right-[28%] top-1/2 z-10 hidden w-72 -translate-y-1/2 rotate-2 rounded border border-ink/15 opacity-0 shadow-xl transition duration-300 group-hover:rotate-0 group-hover:opacity-100 lg:block"
+                    />
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
 
         {/* About */}

@@ -1,62 +1,5 @@
-import Image from "next/image";
 import type { Project } from "@/lib/content";
-
-// macOS window controls: close, minimise, zoom. Their symbols show when the cluster is hovered.
-const LIGHTS = [
-  { fill: "#ff5f57", ring: "#e2463f", glyph: "M3 3l4 4M7 3l-4 4" },
-  { fill: "#febc2e", ring: "#e1a116", glyph: "M2.5 5h5" },
-  { fill: "#28c840", ring: "#14ae2c", glyph: "M3 6.6V3h3.6zM7 3.4V7H3.4z", solid: true },
-];
-
-function TrafficLights() {
-  return (
-    <span aria-hidden className="group/lights flex items-center gap-2">
-      {LIGHTS.map((l) => (
-        <span
-          key={l.fill}
-          className="grid h-3 w-3 place-items-center rounded-full"
-          style={{ background: l.fill, boxShadow: `inset 0 0 0 0.5px ${l.ring}` }}
-        >
-          <svg viewBox="0 0 10 10" className="h-2 w-2 opacity-0 transition-opacity group-hover/lights:opacity-100">
-            <path
-              d={l.glyph}
-              fill={l.solid ? "rgba(0,0,0,0.55)" : "none"}
-              stroke={l.solid ? "none" : "rgba(0,0,0,0.55)"}
-              strokeWidth="1.3"
-              strokeLinecap="round"
-            />
-          </svg>
-        </span>
-      ))}
-    </span>
-  );
-}
-
-function Shot({ project }: { project: Project }) {
-  const img = (
-    <figure className="overflow-hidden rounded-md border border-ink/15 bg-paper-2 shadow-[0_30px_60px_-30px_rgba(22,21,19,0.35)]">
-      <div className="flex h-8 items-center border-b border-ink/10 bg-paper px-3">
-        <TrafficLights />
-        {project.url && <span className="ml-4 truncate font-mono text-[10px] text-muted">{project.url}</span>}
-      </div>
-      <Image
-        src={project.image.src}
-        width={project.image.w}
-        height={project.image.h}
-        alt={project.image.alt}
-        sizes="(min-width: 1024px) 760px, 100vw"
-        className="block h-auto w-full transition duration-700 group-hover:scale-[1.015]"
-      />
-    </figure>
-  );
-  return project.live ? (
-    <a href={project.live} target="_blank" rel="noreferrer" className="group block" aria-label={`Open ${project.title}`}>
-      {img}
-    </a>
-  ) : (
-    img
-  );
-}
+import { Shot } from "./live-window";
 
 export function ProjectBlock({
   project,
@@ -79,7 +22,7 @@ export function ProjectBlock({
       </header>
 
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-x-8">
-        <div className="lg:col-span-7 lg:col-start-1">
+        <div className="min-w-0 lg:col-span-7 lg:col-start-1">
           <Shot project={project} />
         </div>
         <div className="lg:col-span-4 lg:col-start-9">
