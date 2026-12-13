@@ -3,21 +3,24 @@
 import { useEffect, useState } from "react";
 import { profile } from "@/lib/content";
 
-function usePuneTime() {
-  const [t, setT] = useState("");
+// Where I live, and where my team at CloudHub is.
+const CLOCKS = [
+  { label: "India", name: "India", timeZone: profile.timezone },
+  { label: "NL", name: "the Netherlands", timeZone: "Europe/Amsterdam" },
+];
+
+function useClocks() {
+  const [times, setTimes] = useState<string[]>([]);
   useEffect(() => {
-    const fmt = new Intl.DateTimeFormat("en-GB", {
-      timeZone: profile.timezone,
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    });
-    const tick = () => setT(fmt.format(new Date()));
+    const fmts = CLOCKS.map(
+      (c) => new Intl.DateTimeFormat("en-GB", { timeZone: c.timeZone, hour: "2-digit", minute: "2-digit", hour12: false }),
+    );
+    const tick = () => setTimes(fmts.map((f) => f.format(new Date())));
     tick();
     const id = setInterval(tick, 15_000);
     return () => clearInterval(id);
   }, []);
-  return t;
+  return times;
 }
 
 const nav = [
@@ -28,7 +31,7 @@ const nav = [
 ];
 
 export function Header() {
-  const time = usePuneTime();
+  const times = useClocks();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -56,8 +59,14 @@ export function Header() {
               </a>
             ))}
           </nav>
-          <span className="label hidden md:inline" suppressHydrationWarning>
-            Pune {time && `· ${time}`}
+          <span className="label hidden items-center gap-3 md:flex" suppressHydrationWarning>
+            {CLOCKS.map((c, i) => (
+              <span key={c.label} title={times[i] ? `${times[i]} in ${c.name}` : undefined}>
+                {i > 0 && <span className="mr-3 text-ink/25">/</span>}
+                {c.label}
+                {times[i] && ` · ${times[i]}`}
+              </span>
+            ))}
           </span>
           <a
             href={profile.resume}
