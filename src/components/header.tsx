@@ -3,11 +3,7 @@
 import { useEffect, useState } from "react";
 import { profile } from "@/lib/content";
 
-// Where I live, and where my team at CloudHub is.
-const CLOCKS = [
-  { label: "India", name: "India", timeZone: profile.timezone },
-  { label: "NL", name: "the Netherlands", timeZone: "Europe/Amsterdam" },
-];
+const CLOCKS = [{ label: "India", name: "India", timeZone: profile.timezone }];
 
 function useClocks() {
   const [times, setTimes] = useState<string[]>([]);
