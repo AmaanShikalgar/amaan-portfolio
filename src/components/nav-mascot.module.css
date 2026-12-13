@@ -1,0 +1,531 @@
+/* NavMascot (nav-mascot.tsx). Only transform and opacity ever animate. */
+
+/* ---------- the spot in the navbar ---------- */
+
+.spot {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  height: 38px;
+  width: 51px; /* viewBox is 64 x 48 */
+  pointer-events: none; /* decorative: never in the way of the nav links */
+  user-select: none;
+  transition: opacity 0.25s ease;
+}
+@media (min-width: 768px) {
+  .spot {
+    height: 46px;
+    width: 61px;
+  }
+}
+.spot[data-away] {
+  opacity: 0;
+  transition: none;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.svg * {
+  transform-box: fill-box;
+}
+
+/* Paused in a background tab; frozen for reduced motion. */
+.svg[data-paused] *,
+.svg[data-paused] {
+  animation-play-state: paused !important;
+}
+.svg[data-still] *,
+.svg[data-still] {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* ---------- always: breathing and blinking ---------- */
+
+.torso {
+  transform-origin: 50% 100%;
+  animation: breathe 3.4s ease-in-out infinite;
+}
+.breathHead {
+  animation: breatheHead 3.4s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    transform: scaleY(1.07);
+  }
+}
+@keyframes breatheHead {
+  50% {
+    transform: translateY(-0.3px);
+  }
+}
+
+.eyesOpen > * {
+  transform-origin: 50% 50%;
+  transition: transform 70ms ease;
+}
+.svg[data-blink] .eyesOpen > * {
+  transform: scaleY(0.12);
+}
+
+/* ---------- scenes crossfade ---------- */
+
+.scene,
+.eyesOpen,
+.eyesShut,
+.brows,
+.mSmile,
+.mFlat,
+.mO,
+.phones,
+.cheeks {
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.scene,
+.eyesShut,
+.brows,
+.mFlat,
+.mO,
+.phones {
+  opacity: 0;
+}
+.svg[data-scene="book"] .book,
+.svg[data-scene="console"] .console,
+.svg[data-scene="bubbles"] .bubbles,
+.svg[data-scene="music"] .music,
+.svg[data-scene="nap"] .nap {
+  opacity: 1;
+}
+
+/* Faces per scene. */
+.svg[data-scene="console"] .brows,
+.svg[data-scene="console"] .mFlat,
+.svg[data-scene="bubbles"] .mO,
+.svg[data-scene="music"] .phones,
+.svg[data-scene="music"] .eyesShut,
+.svg[data-scene="nap"] .eyesShut {
+  opacity: 1;
+}
+.svg[data-scene="console"] .mSmile,
+.svg[data-scene="bubbles"] .mSmile,
+.svg[data-scene="music"] .eyesOpen,
+.svg[data-scene="nap"] .eyesOpen {
+  opacity: 0;
+}
+
+/* Where the eyes look. */
+.look {
+  transition: transform 0.5s ease;
+}
+.svg[data-scene="book"] .look {
+  animation: read 3s ease-in-out infinite;
+}
+.svg[data-scene="console"] .look {
+  transform: translate(0.6px, -0.8px);
+}
+.svg[data-scene="bubbles"] .look {
+  transform: translate(1px, 0.5px);
+}
+
+/* ---------- 1. book ---------- */
+
+@keyframes read {
+  0%,
+  100% {
+    transform: translate(-0.5px, -0.8px);
+  }
+  40% {
+    transform: translate(0.6px, -0.8px);
+  }
+  48% {
+    transform: translate(-0.5px, -0.5px);
+  }
+  88% {
+    transform: translate(0.6px, -0.5px);
+  }
+}
+.flip {
+  transform-origin: 0 0;
+  opacity: 0;
+  animation: flip 3s ease-in-out infinite;
+}
+@keyframes flip {
+  0%,
+  55% {
+    opacity: 0;
+    transform: rotate(0deg);
+  }
+  60% {
+    opacity: 1;
+    transform: rotate(0deg);
+  }
+  80% {
+    opacity: 1;
+    transform: rotate(90deg);
+  }
+  86%,
+  100% {
+    opacity: 0;
+    transform: rotate(90deg);
+  }
+}
+
+/* ---------- 2. console ---------- */
+
+.glow {
+  opacity: 0.12;
+  animation: glow 0.9s ease-in-out infinite alternate;
+}
+@keyframes glow {
+  to {
+    opacity: 0.26;
+  }
+}
+.screenLit {
+  animation: screen 0.45s steps(2) infinite;
+}
+@keyframes screen {
+  50% {
+    opacity: 0.75;
+  }
+}
+.thumbL,
+.thumbR {
+  animation: mash 0.16s ease-in-out infinite alternate;
+}
+.thumbR {
+  animation-delay: -0.08s;
+  animation-duration: 0.13s;
+}
+@keyframes mash {
+  from {
+    transform: translateY(-0.5px);
+  }
+  to {
+    transform: translateY(0.4px);
+  }
+}
+
+/* ---------- 3. bubbles ---------- */
+
+.cheeks > * {
+  transform-origin: 50% 50%;
+}
+.svg[data-scene="bubbles"] .cheeks > * {
+  animation: puff 3s ease-in-out infinite;
+}
+@keyframes puff {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  12%,
+  26% {
+    transform: scale(1.6);
+  }
+  40% {
+    transform: scale(1);
+  }
+}
+.bubble {
+  transform-origin: 50% 50%;
+  animation: bubble 3s ease-in-out infinite;
+}
+@keyframes bubble {
+  0%,
+  24% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.12);
+  }
+  28% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.18);
+  }
+  52% {
+    opacity: 1;
+    transform: translate(0.6px, -8px) scale(0.75);
+  }
+  78% {
+    opacity: 1;
+    transform: translate(3px, -20px) scale(1);
+  }
+  80% {
+    opacity: 0;
+    transform: translate(3px, -20px) scale(1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(3px, -20px) scale(1.25);
+  }
+}
+.pop {
+  transform-origin: 50% 50%;
+  opacity: 0;
+  animation: pop 3s ease-out infinite;
+}
+@keyframes pop {
+  0%,
+  78% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  81% {
+    opacity: 1;
+    transform: scale(0.9);
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+/* ---------- 4. music ---------- */
+
+.head {
+  transform-origin: 50% 90%;
+  transition: transform 0.4s ease;
+}
+.svg[data-scene="music"] .head {
+  animation: bob 0.5s ease-in-out infinite alternate;
+}
+@keyframes bob {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+.knee {
+  transform-origin: 15% 70%;
+}
+.svg[data-scene="music"] .knee {
+  animation: sway 1s ease-in-out infinite alternate;
+}
+@keyframes sway {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+.tap {
+  animation: tap 0.5s ease-in-out infinite alternate;
+}
+@keyframes tap {
+  to {
+    transform: translateY(-1px);
+  }
+}
+.note1,
+.note2 {
+  opacity: 0;
+  animation: note 2s linear infinite;
+}
+.note2 {
+  animation-delay: -1s;
+}
+@keyframes note {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(7px, -14px) rotate(12deg);
+  }
+}
+
+/* ---------- 5. nap ---------- */
+
+.svg[data-scene="nap"] .torso {
+  animation-duration: 4.4s;
+}
+.z {
+  opacity: 0;
+  transform-origin: 50% 50%;
+  animation: z 3s ease-out infinite;
+}
+.z2 {
+  animation-delay: -1s;
+}
+.z3 {
+  animation-delay: -2s;
+}
+@keyframes z {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(9px, -16px) scale(1.1);
+  }
+}
+
+/* ---------- the fall and the swing (fixed overlay) ---------- */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  pointer-events: none;
+  overflow: hidden;
+}
+.rig {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+.holder {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.body {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
+}
+
+/* The web line: a braided white strand with a dark hairline edge, so it reads on the paper. */
+.line {
+  position: absolute;
+  left: -2px;
+  top: 0;
+  width: 4px;
+  height: 0;
+  transform: scaleY(0);
+  filter: drop-shadow(1px 1px 0.5px rgba(22, 21, 19, 0.18));
+}
+.line::before {
+  /* the silk */
+  content: "";
+  position: absolute;
+  inset: 0 0.75px;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 0 0 0.75px rgba(22, 21, 19, 0.55);
+}
+.line::after {
+  /* the twist of the fibres */
+  content: "";
+  position: absolute;
+  inset: 0 0.75px;
+  background: repeating-linear-gradient(
+    155deg,
+    transparent 0 3px,
+    rgba(22, 21, 19, 0.3) 3px 3.8px,
+    transparent 3.8px 6px
+  );
+}
+.splat {
+  position: absolute;
+  left: -14px;
+  top: -14px;
+  width: 28px;
+  height: 28px;
+  opacity: 0;
+}
+
+.mask {
+  opacity: 0;
+  transform-origin: 50% 50%;
+}
+
+/* Limbs. */
+.armA {
+  transform-origin: 75% 100%;
+  transition: transform 0.2s ease-out;
+}
+.armB {
+  transform-origin: 100% 100%;
+}
+.legL,
+.legR {
+  transform-origin: 50% 0;
+}
+.overlay[data-phase="falling"] .armA {
+  animation: flailA 0.2s ease-in-out infinite alternate;
+}
+.overlay[data-phase="falling"] .armB {
+  animation: flailB 0.17s ease-in-out infinite alternate;
+}
+.overlay[data-phase="falling"] .legL {
+  animation: kickL 0.19s ease-in-out infinite alternate;
+}
+.overlay[data-phase="falling"] .legR {
+  animation: kickR 0.21s ease-in-out infinite alternate;
+}
+.overlay[data-phase="swinging"] .armB {
+  transform: rotate(-30deg);
+}
+.overlay[data-phase="swinging"] .legL,
+.overlay[data-phase="swinging"] .legR {
+  animation: dangle 0.6s ease-in-out infinite alternate;
+}
+@keyframes flailA {
+  from {
+    transform: rotate(-45deg);
+  }
+  to {
+    transform: rotate(35deg);
+  }
+}
+@keyframes flailB {
+  from {
+    transform: rotate(35deg);
+  }
+  to {
+    transform: rotate(-40deg);
+  }
+}
+@keyframes kickL {
+  from {
+    transform: rotate(28deg);
+  }
+  to {
+    transform: rotate(-18deg);
+  }
+}
+@keyframes kickR {
+  from {
+    transform: rotate(-26deg);
+  }
+  to {
+    transform: rotate(20deg);
+  }
+}
+@keyframes dangle {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(8deg);
+  }
+}
+
+/* Scared while falling, pleased with himself once he's home. */
+.aMouthSmile {
+  opacity: 0;
+}
+.overlay[data-phase="landing"] .aMouthSmile {
+  opacity: 1;
+}
+.overlay[data-phase="landing"] .aMouthO {
+  opacity: 0;
+}

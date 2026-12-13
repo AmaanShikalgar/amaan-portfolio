@@ -131,6 +131,7 @@ export function CardDeck({ items }: { items: Item[] }) {
             }
             return (
               <article
+                data-interactive
                 key={item.title}
                 aria-hidden={!isTop}
                 inert={!isTop}

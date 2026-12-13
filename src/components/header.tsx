@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { profile } from "@/lib/content";
+import { NavMascot } from "./nav-mascot";
 
 const CLOCKS = [{ label: "India", name: "India", timeZone: profile.timezone }];
 
@@ -44,9 +45,12 @@ export function Header() {
       }`}
     >
       <div className="mx-auto flex h-14 max-w-[1320px] items-center justify-between px-5 md:px-10">
-        <a href="#top" className="py-2 font-serif text-xl leading-none">
-          Amaan Shikalgar
-        </a>
+        <div className="flex min-w-0 items-center gap-1.5 md:gap-2">
+          <a href="#top" className="py-2 font-serif text-xl leading-none">
+            Amaan Shikalgar
+          </a>
+          <NavMascot />
+        </div>
         <div className="flex items-center gap-6 text-sm md:gap-8">
           <nav className="hidden gap-6 sm:flex" aria-label="Sections">
             {nav.map(([label, href]) => (
