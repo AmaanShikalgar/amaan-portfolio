@@ -5,8 +5,6 @@ import "@fontsource-variable/inter-tight";
 import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 import { introBootScript } from "@/components/intro/boot";
-import { Daylight } from "@/components/daylight";
-import { daylightBootScript } from "@/lib/daylight";
 import { Intro } from "@/components/intro/intro";
 import { profile } from "@/lib/content";
 
@@ -74,8 +72,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* Decides before first paint whether the opening plays, so the page never flashes underneath it. */}
         <script dangerouslySetInnerHTML={{ __html: introBootScript }} />
-        {/* Tints the paper for the time of day in India before first paint. */}
-        <script dangerouslySetInnerHTML={{ __html: daylightBootScript }} />
       </head>
       <body className="grain">
         <script
@@ -84,7 +80,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <Intro />
         {children}
-        <Daylight />
       </body>
     </html>
   );
