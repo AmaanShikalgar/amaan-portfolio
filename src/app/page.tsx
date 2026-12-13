@@ -37,15 +37,15 @@ export default function Home() {
         <section className="flex min-h-[92svh] flex-col justify-end pb-14 pt-28 md:pb-20">
           <p className="reveal label mb-8">Full-stack & AI engineer · Pune, India</p>
           {/* The mascot shares the headline's font size, so 3em keeps him in step with it at every width. */}
-          <div className="relative text-[clamp(3rem,9vw,8.75rem)]">
-            <div className="reveal mb-6 [animation-delay:200ms] md:absolute md:bottom-0 md:right-0 md:mb-0 md:translate-y-[7%]">
+          <div className="relative pb-12 text-[clamp(3rem,9vw,8.75rem)] md:pb-0">
+            <div className="reveal absolute bottom-0 right-0 translate-y-[7%] [animation-delay:200ms]">
               <HeroMascot />
             </div>
             <h1 className="reveal relative max-w-[16ch] font-serif leading-[0.92] tracking-[-0.02em]">
               I build web apps end to end, and the tools that make them <em className="text-signal">useful.</em>
             </h1>
           </div>
-          <div className="reveal mt-14 grid gap-8 border-t border-rule pt-6 text-[15px] leading-relaxed [animation-delay:120ms] md:grid-cols-12 md:gap-x-8">
+          <div className="reveal mt-6 grid gap-8 md:mt-14 border-t border-rule pt-6 text-[15px] leading-relaxed [animation-delay:120ms] md:grid-cols-12 md:gap-x-8">
             <div className="md:col-span-4">
               <p className="label mb-2">Now</p>
               <p className="text-ink-2">{now.currently}</p>
