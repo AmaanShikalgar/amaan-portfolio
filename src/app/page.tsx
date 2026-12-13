@@ -6,6 +6,7 @@ import { DocuMindWalkthrough } from "@/components/documind-walkthrough";
 import { EvalChart } from "@/components/eval-chart";
 import { Guestbook } from "@/components/guestbook";
 import { Header } from "@/components/header";
+import { HeroMascot } from "@/components/hero-mascot";
 import { PrintButton, PrintCover } from "@/components/print-edition";
 import { CardDeck } from "@/components/card-deck";
 import { ProjectBlock } from "@/components/project";
@@ -35,9 +36,14 @@ export default function Home() {
         {/* Intro */}
         <section className="flex min-h-[92svh] flex-col justify-end pb-14 pt-28 md:pb-20">
           <p className="reveal label mb-8">Full-stack & AI engineer · Pune, India</p>
-          <h1 className="reveal max-w-[16ch] font-serif text-[clamp(3rem,9vw,8.75rem)] leading-[0.92] tracking-[-0.02em]">
-            I build web apps end to end, and the tools that make them <em className="text-signal">useful.</em>
-          </h1>
+          <div className="flex flex-col-reverse gap-6 md:flex-row md:items-end md:justify-between md:gap-10">
+            <h1 className="reveal max-w-[16ch] font-serif text-[clamp(3rem,9vw,8.75rem)] leading-[0.92] tracking-[-0.02em]">
+              I build web apps end to end, and the tools that make them <em className="text-signal">useful.</em>
+            </h1>
+            <div className="reveal shrink-0 [animation-delay:200ms] md:mb-2">
+              <HeroMascot />
+            </div>
+          </div>
           <div className="reveal mt-14 grid gap-8 border-t border-rule pt-6 text-[15px] leading-relaxed [animation-delay:120ms] md:grid-cols-12 md:gap-x-8">
             <div className="md:col-span-4">
               <p className="label mb-2">Now</p>
