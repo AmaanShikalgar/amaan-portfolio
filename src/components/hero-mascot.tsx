@@ -11,7 +11,7 @@ export function HeroMascot() {
       reactions="/mascots/amaan-reactions.webp"
       label="pixel Amaan"
       size={220}
-      className="no-print size-[132px]! [image-rendering:pixelated] md:size-[200px]! lg:size-[240px]!"
+      className="no-print size-[140px]! [image-rendering:pixelated] md:size-[2.7em]!"
     />
   );
 }
