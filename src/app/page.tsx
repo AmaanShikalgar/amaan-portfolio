@@ -240,13 +240,34 @@ export default function Home() {
           <ContributionGraph />
         </section>
 
+        {/* Pune in ink, full bleed. Its paper was made transparent, so only the ink sits on the page's own
+            cream; the bottom fades out so the street has no hard edge. */}
+        <figure className="no-print relative left-1/2 mt-24 w-screen -translate-x-1/2 md:mt-32">
+          <picture>
+            <source media="(min-width: 768px)" srcSet="/plates/pune-2000.webp" />
+            <img
+              src="/plates/pune-1200.webp"
+              alt="Pen-and-ink drawing of an old Pune street: a banyan tree, wooden balconies, an auto-rickshaw, a temple spire and the fort on the hill, under an orange sun."
+              width={2000}
+              height={667}
+              loading="lazy"
+              decoding="async"
+              className="block h-auto min-h-[240px] w-full object-cover object-[60%_100%] [mask-image:linear-gradient(to_bottom,#000_70%,transparent)]"
+            />
+          </picture>
+          <figcaption className="mx-auto mt-2 max-w-[1320px] px-5 md:px-10">
+            <p className="label">Plate II · Pune, India</p>
+            <p className="mt-1 font-serif text-lg italic text-ink-2 md:text-2xl">Where all of this gets built.</p>
+          </figcaption>
+        </figure>
+
         <Guestbook />
       </main>
 
       {/* Contact. The landscape's sky was cut out, so the footer's cobalt is its sky and the picture runs
           straight into the page; the top fades in from the cream page so there's no hard edge. */}
-      <footer id="contact" className="mt-16 overflow-hidden bg-[#1b3fa0] text-paper md:mt-24">
-        <div aria-hidden="true" className="no-print h-40 bg-[linear-gradient(in_oklab_to_bottom,var(--paper),#1b3fa0)] md:h-56" />
+      <footer id="contact" className="overflow-hidden bg-[#1b3fa0] text-paper md:mt-24">
+        <div aria-hidden="true" className="no-print h-24 bg-[linear-gradient(in_oklab_to_bottom,var(--paper),#1b3fa0)] md:h-32" />
         <div className="relative z-10 mx-auto max-w-[1320px] px-5 pt-4 md:px-10 md:pt-8">
           <p className="label mb-6 !text-paper/60">03 · Contact</p>
           <h2 className="max-w-[14ch] font-serif text-6xl leading-[0.95] md:text-8xl">

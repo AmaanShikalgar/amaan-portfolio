@@ -135,7 +135,7 @@ export function Guestbook() {
   if (status === "missing") return null;
 
   return (
-    <section id="guestbook" className="no-print border-t border-ink py-24 md:py-32">
+    <section id="guestbook" className="no-print border-t border-ink pb-12 pt-24 md:pb-16 md:pt-32">
       <div className="grid gap-12 md:grid-cols-12 md:gap-x-8">
         <div className="md:col-span-4">
           <p className="label mb-4">Letters to the editor</p>
