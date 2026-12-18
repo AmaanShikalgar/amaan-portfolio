@@ -13,7 +13,7 @@ export function PrintButton({ className = "" }: { className?: string }) {
 // Only appears on paper: the first page of the printed issue.
 // Page numbers as they come out of Chrome/Edge on A4. DocuMind takes two pages (the eval chart).
 // Re-check them by printing to PDF after big content changes.
-const PAGES: Record<string, number> = { documind: 3, deus: 5, syncchat: 6, brainly: 7, stockflow: 8 };
+const PAGES: Record<string, number> = { documind: 3, deus: 5, syncchat: 6, brainly: 7 };
 const ABOUT_PAGE = 10;
 
 export function PrintCover() {
