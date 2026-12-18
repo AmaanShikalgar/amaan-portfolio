@@ -132,31 +132,17 @@ export const projects: Project[] = [
     live: "https://brainly-secondbrain.vercel.app/",
     repo: "https://github.com/AmaanShikalgar/BRAINLY",
   },
-  {
-    id: "stockflow",
-    title: "StockFlow",
-    year: "2026",
-    kind: "Full-stack · Personal project",
-    line: "Inventory management with protected CRUD, search, filtering and sorting.",
-    image: { src: "/work/stockflow.jpg", w: 1895, h: 899, alt: "StockFlow dashboard with a product table" },
-    url: "stock-flow-api.vercel.app",
-    notes: [
-      {
-        label: "Build",
-        text: "FastAPI and SQLAlchemy on PostgreSQL, with JWT auth on every product route and Pydantic validation. React on the front.",
-      },
-      {
-        label: "Result",
-        text: "Reworking the queries took typical API latency from 320 ms to 230 ms, 28% less. Deployed across Render, Neon and Vercel.",
-      },
-    ],
-    stack: ["FastAPI", "PostgreSQL", "SQLAlchemy", "React", "JWT"],
-    live: "https://stock-flow-api.vercel.app",
-    repo: "https://github.com/AmaanShikalgar/StockFlow",
-  },
 ];
 
 export const moreWork = [
+  {
+    title: "StockFlow",
+    what: "Inventory management with JWT-protected CRUD, search, filtering and sorting. Reworked queries cut typical API latency from 320 ms to 230 ms.",
+    stack: "FastAPI · PostgreSQL · React",
+    image: "/work/stockflow.jpg",
+    live: "https://stock-flow-api.vercel.app",
+    repo: "https://github.com/AmaanShikalgar/StockFlow",
+  },
   {
     title: "GitHub Profile Analyzer",
     what: "API that profiles a GitHub user, works out their top language across all repos and stores it in MySQL.",
