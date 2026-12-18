@@ -243,20 +243,35 @@ export default function Home() {
         <Guestbook />
       </main>
 
-      {/* Contact */}
-      <footer id="contact" className="mt-32 bg-ink text-paper md:mt-44">
-        <div className="mx-auto max-w-[1320px] px-5 pb-10 pt-24 md:px-10 md:pt-32">
-          <p className="label mb-6 !text-paper/50">03 · Contact</p>
+      {/* Contact. The landscape's sky was cut out, so the footer's cobalt is its sky and the picture runs
+          straight into the page. */}
+      <footer id="contact" className="mt-32 overflow-hidden bg-[#1b3fa0] text-paper md:mt-44">
+        <div className="relative z-10 mx-auto max-w-[1320px] px-5 pt-24 md:px-10 md:pt-32">
+          <p className="label mb-6 !text-paper/60">03 · Contact</p>
           <h2 className="max-w-[14ch] font-serif text-6xl leading-[0.95] md:text-8xl">
-            Hiring, or building something? <em className="text-signal">Say hello.</em>
+            Hiring, or building something? <em className="text-[#ffb59a]">Say hello.</em>
           </h2>
           <a
             href={`mailto:${profile.email}`}
-            className="mt-12 inline-block break-all font-serif text-3xl underline decoration-paper/30 decoration-1 underline-offset-8 transition hover:decoration-signal md:text-5xl"
+            className="mt-10 inline-block break-all font-serif text-[1.35rem] underline sm:text-3xl decoration-paper/40 decoration-1 underline-offset-8 transition hover:decoration-[#ffb59a] md:text-5xl"
           >
             {profile.email}
           </a>
-          <div className="mt-24 flex flex-col justify-between gap-6 border-t border-paper/15 pt-6 text-sm md:flex-row">
+        </div>
+        <picture className="no-print mt-4 block md:-mt-[2vw]">
+          <source media="(min-width: 768px)" srcSet="/footer/landscape-1728.webp" />
+          <img
+            src="/footer/landscape-1080.webp"
+            alt=""
+            width={1728}
+            height={576}
+            loading="lazy"
+            decoding="async"
+            className="block h-auto min-h-[280px] w-full object-cover object-[56%_100%]"
+          />
+        </picture>
+        <div className="bg-ink">
+          <div className="mx-auto flex max-w-[1320px] flex-col justify-between gap-6 px-5 py-6 text-sm md:flex-row md:px-10">
             <div className="flex gap-6">
               <a href={profile.github} target="_blank" rel="noreferrer" className="link" data-print-url="github.com/AmaanShikalgar">
                 GitHub
