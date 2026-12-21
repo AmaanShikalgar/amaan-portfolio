@@ -13,7 +13,7 @@ export const profile = {
 
 export const now = {
   currently: "Associate Software Engineer Intern at CloudHub B.V., integrating the Wound AI and Skin AI modules into a multi-tenant app.",
-  before: "Freelance storefront for Deus Clothing. Intern at Sayu Softtech, Ahmednagar.",
+  before: "Freelance: Bash, a ticketing platform for Hivelane Ventures, and a storefront for Deus Clothing. Intern at Sayu Softtech, Ahmednagar.",
   looking: "A full-stack or AI engineering role, starting as a fresher.",
 };
 
@@ -61,6 +61,35 @@ export const projects: Project[] = [
     stack: ["Python", "FastAPI", "React", "FAISS", "BM25", "TinyBERT", "transformers.js", "Docker"],
     live: "https://frontend-five-eta-rszde1se60.vercel.app/",
     repo: "https://github.com/AmaanShikalgar/DocuMindAI",
+  },
+  {
+    id: "bash",
+    title: "Bash",
+    year: "2026",
+    kind: "Ticketing · Freelance, Hivelane Ventures",
+    line: "Club nights and community events across India: listings, bookings, QR tickets and check-in at the door.",
+    image: { src: "/work/bash.jpg", w: 2400, h: 1254, alt: "Bash: club nights, one scan at the door. The bashlive.in home page with a featured event, on a purple sunburst" },
+    url: "bashlive.in",
+    notes: [
+      {
+        label: "Problem",
+        text: "Clubs and community hosts need to sell tickets, run guest lists and check guests in quickly, without overselling or letting one ticket in twice.",
+      },
+      {
+        label: "Approach",
+        text: "One app with its own panel for guests, club admins, event managers, door staff and the platform team. Payments and door scans use database writes that only succeed once, so two gates or two payments can't both go through.",
+      },
+      {
+        label: "Result",
+        text: "Built alone from design to launch. Six events were listed within three days. In a load test, 10 gates admitted 1,000 guests in 88 s with no double entries.",
+      },
+      {
+        label: "Reliability",
+        text: "346 tests run on every pull request, covering 89% of the tested server code. Each deploy checks the site's health and rolls back by itself if it fails, and kill switches pause bookings or sign-ups without a redeploy.",
+      },
+    ],
+    stack: ["Next.js 15", "React 19", "MongoDB", "Razorpay", "JWT", "DigitalOcean", "GitHub Actions", "Playwright"],
+    live: "https://bashlive.in",
   },
   {
     id: "deus",
@@ -190,6 +219,13 @@ export const experience = [
     org: "CloudHub B.V.",
     where: "Remote, Netherlands",
     text: "Integrating the Wound AI and Skin AI modules into the main multi-tenant app and demoing them to clients across two release cycles. Built farm and dairy features in Flask and PostgreSQL, worked on three access-control layers (JWT, RBAC, Postgres row-level security), and triaged 40+ defects across 10+ modules, writing up each root cause.",
+  },
+  {
+    when: "Mar – Jun 2026",
+    role: "Full-Stack Developer (Freelance)",
+    org: "Hivelane Ventures",
+    where: "Remote",
+    text: "Built Bash (bashlive.in), a ticketing and event-listing platform, alone from design to launch: bookings with Razorpay, QR tickets checked at the door, sign-in for five roles, and deploys to DigitalOcean that roll back by themselves if a health check fails.",
   },
   {
     when: "Jan 2026",
