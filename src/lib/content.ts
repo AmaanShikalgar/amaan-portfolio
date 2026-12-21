@@ -229,7 +229,7 @@ export const experience = [
   },
   {
     when: "Jan 2026",
-    role: "Freelance Full-Stack Developer",
+    role: "Full-Stack Developer (Freelance)",
     org: "Deus Clothing",
     where: "Remote",
     text: "Built and shipped the brand's headless Shopify storefront.",
