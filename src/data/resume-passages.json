@@ -33,6 +33,21 @@
   "tags": "performance speed fast optimization web vitals faster quicker speed"
  },
  {
+  "section": "Bash (Hivelane Ventures)",
+  "text": "Full-stack developer (freelance) for Hivelane Ventures Pvt. Ltd., March to June 2026: built Bash (bashlive.in), a ticketing and event-listing platform for club nights and community events, alone from design to launch with Next.js, MongoDB and Razorpay. Six events were listed within 3 days of launch.",
+  "tags": "freelance client ticketing events tickets bookings payments razorpay mongodb next.js hivelane bash"
+ },
+ {
+  "section": "Bash (Hivelane Ventures)",
+  "text": "Bash door check-in: QR tickets scanned at the door use database writes that only succeed once, so one ticket can't be admitted twice. In a load test, 10 gates admitted 1,000 guests in 88 seconds with no double entries.",
+  "tags": "qr scan check-in concurrency race condition load test idempotent double entry"
+ },
+ {
+  "section": "Bash (Hivelane Ventures)",
+  "text": "Bash sign-in and operations: sign-in for 5 roles with rotating refresh tokens, replay detection and emailed codes for staff. Hosting moved from Vercel's free plan to DigitalOcean with health-checked deploys that roll back automatically; 346 tests run on every pull request, with 89% line coverage of the tested server code.",
+  "tags": "auth security jwt refresh tokens roles devops deployment digitalocean ci github actions testing coverage"
+ },
+ {
   "section": "Sayu Softtech",
   "text": "Software Engineer Intern at Sayu Softtech, Ahmednagar, Feb to May 2024. Delivered UI and server-side updates for 2 client projects in JavaScript, HTML, CSS and SQL, closing 20+ bugs in a 4-member team with code reviews and sprint releases.",
   "tags": "first job previous experience internship teamwork team"
@@ -93,8 +108,8 @@
  },
  {
   "section": "Leadership",
-  "text": "GDG Cloud Pune and GDG On Campus: part of the organising team, running developer community events on cloud, AI and software.",
-  "tags": "community volunteering events google developer groups gdg networking"
+  "text": "GDG Cloud Pune: community member.",
+  "tags": "community google developer groups gdg events"
  },
  {
   "section": "Interests",
@@ -118,7 +133,7 @@
  },
  {
   "section": "Experience",
-  "text": "Three roles so far: a software engineering internship at Sayu Softtech in 2024, a freelance storefront for Deus Clothing in 2026, and an engineering internship at CloudHub since July 2026.",
+  "text": "Four roles so far: a software engineering internship at Sayu Softtech in 2024, a freelance storefront for Deus Clothing in January 2026, Bash, a ticketing platform built freelance for Hivelane Ventures from March to June 2026, and an engineering internship at CloudHub since July 2026.",
   "tags": "experience years how much work history total fresher roles jobs"
  },
  {
