@@ -63,7 +63,10 @@ export function Shot({ project }: { project: Project }) {
   const [loaded, setLoaded] = useState(false);
   const closing = useRef(false);
 
+  const inTab = project.embeddable === false;
   const openWindow = useCallback(() => {
+    // Sites that refuse to be framed would show a blank window, so they open in a new tab instead.
+    if (inTab) return void window.open(project.live, "_blank", "noopener,noreferrer");
     const d = dialog.current;
     if (!d || d.open) return;
     setLoaded(false);
@@ -78,7 +81,7 @@ export function Shot({ project }: { project: Project }) {
         easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
       });
     }
-  }, []);
+  }, [inTab, project.live]);
 
   const finish = useCallback(() => {
     dialog.current?.close();
@@ -136,7 +139,7 @@ export function Shot({ project }: { project: Project }) {
           <span className="group/lights flex items-center gap-2">
             <Light name="close" />
             <Light name="minimise" />
-            <Light name="zoom" label={`Open ${project.title} live, here`} onClick={openWindow} />
+            <Light name="zoom" label={inTab ? `Open ${project.title} live in a new tab` : `Open ${project.title} live, here`} onClick={openWindow} />
           </span>
           {project.url && <span className="ml-4 min-w-0 truncate font-mono text-[10px] text-muted">{project.url}</span>}
           <button
@@ -144,19 +147,19 @@ export function Shot({ project }: { project: Project }) {
             onClick={openWindow}
             className="no-print ml-auto shrink-0 rounded-full border border-ink/15 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-ink-2 transition hover:border-ink hover:bg-ink hover:text-paper"
           >
-            ▸ Try it live
+            {inTab ? "Open live ↗" : "▸ Try it live"}
           </button>
         </div>
         <button
           type="button"
           onClick={openWindow}
-          aria-label={`Open ${project.title} live, here on the page`}
-          className="relative block w-full cursor-zoom-in"
+          aria-label={inTab ? `Open ${project.title} live in a new tab` : `Open ${project.title} live, here on the page`}
+          className={`relative block w-full ${inTab ? "cursor-pointer" : "cursor-zoom-in"}`}
         >
           <Picture project={project} />
           <span className="no-print pointer-events-none absolute inset-0 grid place-items-center bg-ink/0 transition duration-300 group-hover:bg-ink/10">
             <span className="translate-y-2 rounded-full bg-ink px-4 py-2 text-sm text-paper opacity-0 shadow-lg transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-              Open the live app
+              {inTab ? "Open the live app ↗" : "Open the live app"}
             </span>
           </span>
         </button>

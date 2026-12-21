@@ -1,7 +1,10 @@
 % Amaan Shikalgar: one-page, ATS-friendly resume.
 % Single column, no tables, icons or graphics; every glyph maps to Unicode so parsers read plain text.
-% Build: tectonic resume.tex  (or pdflatex resume.tex), then copy resume.pdf to ../public/resume.pdf
-% The public copy deliberately has no phone number.
+% Build the public copy (no phone number, served at ../public/resume.pdf):
+%   tectonic resume.tex
+% Build the private copy for applications: a file kept OUT of this repo containing
+%   \def\withphone{<your phone number>}\input{resume.tex}
+% built with tectonic. The number never goes in this file.
 \documentclass[10pt,letterpaper]{article}
 
 \usepackage{iftex}
@@ -14,17 +17,16 @@
 \else
   \usepackage{fontspec} % XeTeX/LuaTeX (Tectonic): Latin Modern with real Unicode text
 \fi
-\usepackage[margin=0.45in,top=0.4in,bottom=0.4in]{geometry}
+\usepackage[margin=0.42in,top=0.34in,bottom=0.34in]{geometry}
 \usepackage{enumitem}
 \usepackage{titlesec}
 \usepackage[hidelinks]{hyperref}
-\usepackage{xcolor}
 
 \hypersetup{
   pdftitle={Amaan Shikalgar - Resume},
   pdfauthor={Amaan Shikalgar},
-  pdfsubject={Full-Stack Developer},
-  pdfkeywords={Full-Stack, TypeScript, React, Next.js, Node.js, PostgreSQL, Python, FastAPI, RAG}
+  pdfsubject={Software Engineer},
+  pdfkeywords={Software Engineer, Backend, Full-Stack, Python, FastAPI, Flask, Node.js, TypeScript, React, Next.js, PostgreSQL, MongoDB, RAG}
 }
 
 \pagestyle{empty}
@@ -33,7 +35,7 @@
 \linespread{1.0}
 
 \titleformat{\section}{\large\bfseries\scshape}{}{0pt}{}[\vspace{1pt}\titlerule]
-\titlespacing*{\section}{0pt}{6pt}{3pt}
+\titlespacing*{\section}{0pt}{5pt}{3pt}
 \hyphenpenalty=10000
 \exhyphenpenalty=10000
 
@@ -50,75 +52,70 @@
 \begin{document}
 
 \begin{center}
-  {\LARGE\bfseries Amaan Shikalgar}\\[1pt]
-  Pune, Maharashtra, India \textbar{}
+  {\LARGE\bfseries Amaan Shikalgar}\\[2pt]
+  {\small\ifdefined\withphone \withphone{} \textbar{} \fi
   \href{mailto:amaanshikalgar2003@gmail.com}{amaanshikalgar2003@gmail.com} \textbar{}
-  \href{https://amaan-shikalgar.vercel.app}{amaan-shikalgar.vercel.app}\\
+  \href{https://amaan-shikalgar.vercel.app}{amaan-shikalgar.vercel.app} \textbar{}
   \href{https://www.linkedin.com/in/amaan-shikalgar}{linkedin.com/in/amaan-shikalgar} \textbar{}
-  \href{https://github.com/AmaanShikalgar}{github.com/AmaanShikalgar}
+  \href{https://github.com/AmaanShikalgar}{github.com/AmaanShikalgar}}
 \end{center}
-\vspace{-8pt}
+\vspace{-9pt}
 
 \section{Summary}
-Full-stack engineer and 2025 B.E. Computer Engineering graduate (TypeScript, React/Next.js, Node.js, PostgreSQL, Python) interning at CloudHub B.V., building backend features and integrating AI modules into a multi-tenant app secured with JWT, RBAC and PostgreSQL row-level security. Built a RAG assistant (hybrid BM25 + FAISS, cross-encoder reranking) and a live Next.js 15 storefront with all Core Web Vitals rated good. Seeking an entry-level full-stack role.
-
-\section{Technical Skills}
-\textbf{Languages:} TypeScript, JavaScript, Python, SQL, C/C++\\
-\textbf{Frontend:} React, Next.js, Tailwind CSS, HTML5, CSS3\\
-\textbf{Backend:} Node.js, Express.js, FastAPI, Flask, REST APIs, GraphQL, WebSockets\\
-\textbf{Databases:} PostgreSQL, MySQL, MongoDB, SQLAlchemy, Mongoose\\
-\textbf{AI / LLM:} RAG, hybrid BM25 + FAISS search, cross-encoder reranking, Groq / LLaMA 3, transformers.js\\
-\textbf{Auth \& Security:} JWT, RBAC, PostgreSQL Row-Level Security, bcrypt, Zod validation\\
-\textbf{Tools \& Deployment:} Git, GitHub, Docker, Linux, Postman, Vercel, Render\\
-\textbf{Core Concepts:} API Design, Debugging, Root Cause Analysis, Data Structures \& Algorithms, OOP
+Software engineer and 2025 Computer Engineering graduate, interning at CloudHub B.V. on a multi-tenant production app (Python, Flask, PostgreSQL, JWT, RBAC, row-level security). Freelance, I built Bash, a live ticketing platform, alone from design to launch; I also build and measure my own systems, like a RAG engine taken from 74\% to 95\% retrieval accuracy.
 
 \section{Experience}
 \role{Associate Software Engineer Intern}{Jul 2026 -- Present}{CloudHub B.V., Remote, Netherlands}
 \begin{itemize}
-  \item Triaged 40+ defects across 10+ modules, reproducing each and documenting root causes across app, API and DB layers.
-  \item Engineered farm and dairy features in Python, Flask, PostgreSQL and JS, including Milk Schedule and eligibility-gated Milking Yes/No, validated on 5+ operator accounts.
-  \item Secured 3 access-control layers (JWT, RBAC, PostgreSQL RLS) and integrated the Wound AI and Skin AI modules into the multi-tenant app, demoed to clients over 2 releases.
+  \item Integrating the Wound AI and Skin AI modules into the multi-tenant app behind its access controls; demoed to clients over 2 releases.
+  \item Built farm and dairy features in Python, Flask and PostgreSQL, including a Milk Schedule and an eligibility-gated Milking Yes/No action so operators can only record eligible animals; validated on 5+ operator accounts.
+  \item Worked on 3 access-control layers: JWT for sign-in, RBAC for role permissions, and PostgreSQL row-level security so a query can't return another tenant's rows even if an app check is missed.
+  \item Triaged 40+ defects across 10+ modules, tracing each through app, API and database layers to a documented root cause.
 \end{itemize}
 
-\role{Freelance Full-Stack Developer}{Jan 2026}{Deus Clothing, E-commerce Storefront (live)}
+\role{Full-Stack Developer (Freelance)}{Mar 2026 -- Jun 2026}{Hivelane Ventures Pvt.\ Ltd., Bash (\href{https://bashlive.in}{bashlive.in}, live)}
 \begin{itemize}
-  \item Built a headless storefront (Next.js 15, React 19, TypeScript, Shopify GraphQL API) with 3 page types, size variants and a cart drawer driven by 1 server action handling 4 mutations.
-  \item Optimized images with a sharp pipeline; measured 1.09\,s LCP, 0.00 CLS and 8\,ms INP on Vercel, all Core Web Vitals good.
+  \item Built Bash, a ticketing platform, alone from design to launch on Next.js, MongoDB and Razorpay; 6 events listed in 3 days.
+  \item Built QR check-in on database writes that only succeed once, so a ticket can't enter twice; in a load test 10 gates admitted 1,000 guests in 88\,s with no double entries.
+  \item Built sign-in for 5 roles with rotating refresh tokens, replay detection and emailed codes for staff, so a removed or signed-out account loses access at once.
+  \item Moved hosting from Vercel's free plan, which would run out, to DigitalOcean with health-checked deploys that roll back on failure; 346 tests run on every PR, with 89\% line coverage of tested server code.
+\end{itemize}
+
+\role{Full-Stack Developer (Freelance)}{Jan 2026}{Deus Clothing, E-commerce Storefront (\href{https://deus-nu.vercel.app}{deus-nu.vercel.app}, live)}
+\begin{itemize}
+  \item Built a headless storefront on Next.js 15, React 19 and Shopify's GraphQL API, so the brand keeps Shopify checkout while owning the front end; the cart runs through 1 server action handling 4 mutations.
+  \item Pre-processed product images with a sharp pipeline; measured 1.09\,s LCP, 0.00 CLS and 8\,ms INP on Vercel, all rated good.
 \end{itemize}
 
 \role{Software Engineer Intern}{Feb 2024 -- May 2024}{Sayu Softtech (OPC) Pvt.\ Ltd., Ahmednagar, India}
 \begin{itemize}
-  \item Delivered UI and server-side updates for 2 client projects (JS, HTML, CSS, SQL), closing 20+ bugs in a 4-member team.
+  \item Delivered UI and server-side changes for 2 client projects (JavaScript, SQL) in a 4-person team, closing 20+ bugs.
 \end{itemize}
 
 \section{Projects}
-\project{DocuMind AI v2}{Python, FastAPI, React, FAISS}{github.com/AmaanShikalgar/DocuMindAI}{Apr 2026 -- Present}
+\project{DocuMind AI v2}{Python, FastAPI, FAISS, React}{github.com/AmaanShikalgar/DocuMindAI}{Apr 2026 -- Present}
 \begin{itemize}
-  \item Raised RAG retrieval hit-rate from 74\% to 95\% with structure-aware PDF chunking, hybrid BM25 + FAISS search with Reciprocal Rank Fusion and TinyBERT cross-encoder reranking, benchmarked on 48 questions across 3 PDFs.
-  \item Shipped two engines: a FastAPI + Docker server with SQLite observability (p50/p95 latency, query log) and a browser engine (transformers.js + ONNX) for client-side retrieval at 95\% parity.
+  \item Raised retrieval hit rate from 74\% to 95\% by replacing fixed 500-character chunks and embedding-only search, which missed exact terms, with heading-aware chunking, BM25 + FAISS hybrid search fused by RRF, and TinyBERT reranking; every change was scored on the same 48 questions over 3 PDFs across 12 configurations.
+  \item Shipped a Dockerised FastAPI server with p50/p95 latency logging, and a browser engine (transformers.js + ONNX) that keeps PDFs on-device at 95\% parity.
 \end{itemize}
 
-\project{SyncChat}{React, TypeScript, Node.js, WebSockets, PostgreSQL}{github.com/AmaanShikalgar/SyncChat}{Jul 2026}
+\project{SyncChat}{TypeScript, Node.js, WebSockets, PostgreSQL}{github.com/AmaanShikalgar/SyncChat}{Jul 2026}
 \begin{itemize}
-  \item Built a real-time chat platform with JWT-authenticated WebSockets, rooms, presence, typing status and threaded replies.
-  \item Deployed on Vercel and Render with PostgreSQL persistence, schema migrations and auto-reconnect with backoff.
+  \item Authenticated each WebSocket once with a JWT, so the server, not the client, decides who sent a message; edit and delete rights are enforced server-side.
+  \item Stored messages in PostgreSQL so restarts lose nothing; the client reconnects with backoff and blocks input while offline.
 \end{itemize}
 
-\project{Brainly}{React, TypeScript, Node.js, Express, MongoDB, JWT}{github.com/AmaanShikalgar/BRAINLY}{Jul 2026}
+\project{Brainly}{TypeScript, React, Express, MongoDB}{github.com/AmaanShikalgar/BRAINLY}{Jul 2026}
 \begin{itemize}
-  \item Designed a React/TypeScript UI with 20+ reusable components, dark/light theming and embeds from 4 platforms.
-  \item Built 10+ Express REST endpoints with JWT, bcrypt, Zod validation, Open Graph scraping and ownership checks.
+  \item Built 10+ Express endpoints with JWT, bcrypt, Zod and ownership checks; links become embeds or scraped previews.
 \end{itemize}
 
 \section{Education}
 \textbf{Dr.\ D.\ Y.\ Patil Institute of Engineering, Management and Research}, Pune, India\hfill 2021 -- 2025\\
-B.E.\ Computer Engineering, CGPA: 7.10
+B.E.\ Computer Engineering, CGPA: 7.10. Publication: \textit{AI-Powered Resume Screening}, IJNRD, Vol.\ 10, Issue 6, June 2025.\\
+\textbf{President, Coders Club:} led 50+ members, mentored 20+ juniors, hosted 8+ events. \textbf{Smart India Hackathon:} Top 15 of 100+. \textbf{GDG Cloud Pune:} community member.
 
-\section{Leadership \& Activities}
-\begin{itemize}
-  \item \textbf{President, Coders Club:} led 50+ members, mentored 20+ juniors and hosted 8+ technical events.
-  \item \textbf{Smart India Hackathon:} ranked Top 15 among 100+ participants with a working prototype built under strict deadlines.
-  \item \textbf{GDG Cloud Pune \& GDG On Campus:} organising team member, running developer events on cloud, AI and software.
-\end{itemize}
+\section{Technical Skills}
+Python, TypeScript, JavaScript, SQL, C/C++ \textbar{} FastAPI, Flask, Node.js, Express, React, Next.js \textbar{} PostgreSQL, MongoDB, FAISS, Docker, Git, GitHub Actions, DigitalOcean
 
 \end{document}
