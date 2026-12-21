@@ -28,6 +28,8 @@ export type Project = {
   notes: { label: string; text: string }[];
   stack: string[];
   live?: string;
+  // false when the live site refuses to be shown inside another page (X-Frame-Options / frame-ancestors).
+  embeddable?: boolean;
   repo?: string;
 };
 
@@ -90,6 +92,7 @@ export const projects: Project[] = [
     ],
     stack: ["Next.js 15", "React 19", "MongoDB", "Razorpay", "JWT", "DigitalOcean", "GitHub Actions", "Playwright"],
     live: "https://bashlive.in",
+    embeddable: false, // bashlive.in sends X-Frame-Options: DENY, so it opens in a new tab
   },
   {
     id: "deus",
