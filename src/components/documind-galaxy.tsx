@@ -97,20 +97,20 @@ export function DocuMindGalaxy() {
       // The question: a ring that faces the camera, plus threads to the five passages it keeps.
       const qMarker = new THREE.Mesh(
         new THREE.RingGeometry(0.045, 0.06, 40),
-        new THREE.MeshBasicMaterial({ color: "#d9441f", side: THREE.DoubleSide, transparent: true }),
+        new THREE.MeshBasicMaterial({ color: "#2a55d4", side: THREE.DoubleSide, transparent: true }),
       );
-      const qDot = new THREE.Mesh(new THREE.CircleGeometry(0.02, 24), new THREE.MeshBasicMaterial({ color: "#d9441f" }));
+      const qDot = new THREE.Mesh(new THREE.CircleGeometry(0.02, 24), new THREE.MeshBasicMaterial({ color: "#2a55d4" }));
       scene.add(qMarker, qDot);
       const lineGeo = new THREE.BufferGeometry();
       lineGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(5 * 2 * 3), 3));
       const lines = new THREE.LineSegments(
         lineGeo,
-        new THREE.LineBasicMaterial({ color: "#d9441f", transparent: true, opacity: 0.55 }),
+        new THREE.LineBasicMaterial({ color: "#2a55d4", transparent: true, opacity: 0.55 }),
       );
       scene.add(lines);
 
       const ink = new THREE.Color("#161513");
-      const signal = new THREE.Color("#d9441f");
+      const signal = new THREE.Color("#2a55d4");
       let target = { size: new Float32Array(n), alpha: new Float32Array(n), col: new Float32Array(n * 3) };
 
       const select = (k: number) => {
@@ -292,7 +292,7 @@ export function DocuMindGalaxy() {
 
       <div ref={host} className="relative h-[420px] w-full overflow-hidden rounded bg-paper-2/60 md:h-[520px]">
         {!ready && (
-          <div className="absolute inset-0 grid place-items-center font-mono text-[11px] uppercase tracking-wider text-muted">
+          <div className="absolute inset-0 grid place-items-center text-sm text-muted">
             Loading the library…
           </div>
         )}
@@ -311,7 +311,7 @@ export function DocuMindGalaxy() {
             <p className="leading-relaxed text-ink-2">{hovered.text.slice(0, 160)}</p>
           </div>
         )}
-        <p className="pointer-events-none absolute bottom-3 left-3 font-mono text-[10px] uppercase tracking-wider text-muted">
+        <p className="pointer-events-none absolute bottom-3 left-3 text-sm text-muted">
           Drag to turn
         </p>
       </div>

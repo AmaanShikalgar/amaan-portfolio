@@ -1,14 +1,14 @@
 import * as THREE from "three";
 
-export const PAPER = "#f2efe8";
-export const PAPER_2 = "#e9e5db";
-export const INK = "#161513";
-export const INK_2 = "#3d3a35";
-export const MUTED = "#77726a";
-export const SIGNAL = "#d9441f";
+export const PAPER = "#f8fafc";
+export const PAPER_2 = "#e8eef7";
+export const INK = "#1d2433";
+export const INK_2 = "#3a4357";
+export const MUTED = "#5c6577";
+export const SIGNAL = "#2a55d4";
 
-export const SERIF = '"Instrument Serif", Georgia, serif';
-export const SANS = '"Inter Tight Variable", system-ui, sans-serif';
+export const SERIF = '"Pixelify Sans", ui-monospace, monospace';
+export const SANS = '"Anek Latin Variable", system-ui, sans-serif';
 export const MONO = '"JetBrains Mono Variable", ui-monospace, monospace';
 
 export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));

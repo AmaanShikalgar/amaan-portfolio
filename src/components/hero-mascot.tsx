@@ -11,6 +11,9 @@ import { useEffect, useRef, useState } from "react";
 const DIRECTIONS = ["up-left", "up", "up-right", "left", "center", "right", "down-left", "down", "down-right"] as const;
 const R = { blink: 0, heart: 1, sparkle: 2, surprised: 3, starstruck: 4, blush: 5, sleepy: 6, dizzy: 7, grin: 8 };
 
+/** Dispatch on window with a reaction's name as `detail` to make him pull that face. */
+export const REACT_EVENT = "mascot:react";
+
 const CYCLE = [R.heart, R.grin, R.starstruck, R.surprised, R.sparkle, R.blush];
 const CLOCKWISE = ["right", "down-right", "down", "down-left", "left", "up-left", "up", "up-right"] as const;
 const SECTOR = (Math.PI * 2) / CLOCKWISE.length;
@@ -86,10 +89,19 @@ export function HeroMascot() {
       wake();
       if (fine) aim();
     };
+    const onReact = (e: Event) => {
+      const next = R[(e as CustomEvent<keyof typeof R>).detail];
+      if (next === undefined) return;
+      setReaction(next);
+      window.clearTimeout(holdRef.current);
+      holdRef.current = window.setTimeout(() => setReaction(null), 900);
+    };
+    window.addEventListener(REACT_EVENT, onReact);
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", wake, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
+      window.removeEventListener(REACT_EVENT, onReact);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", wake);
       window.removeEventListener("scroll", onScroll);

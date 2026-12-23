@@ -6,7 +6,7 @@ import { DocuMindWalkthrough } from "@/components/documind-walkthrough";
 import { EvalChart } from "@/components/eval-chart";
 import { Guestbook } from "@/components/guestbook";
 import { Header } from "@/components/header";
-import { HeroMascot } from "@/components/hero-mascot";
+import { Desk } from "@/components/desk";
 import { PrintButton, PrintCover } from "@/components/print-edition";
 import { CardDeck } from "@/components/card-deck";
 import { ProjectBlock } from "@/components/project";
@@ -14,11 +14,10 @@ import { ScrollHero } from "@/components/hero/scroll-hero";
 import { StatusBoard } from "@/components/status-board";
 import { education, experience, leadership, moreWork, now, profile, projects, publication, skills } from "@/lib/content";
 
-function SectionHead({ n, title, aside }: { n: string; title: string; aside?: React.ReactNode }) {
+function SectionHead({ title, aside }: { title: string; aside?: React.ReactNode }) {
   return (
     <div className="mb-14 flex flex-wrap items-end justify-between gap-4 md:mb-20">
       <h2 className="font-serif text-6xl leading-none md:text-8xl">
-        <span className="mr-4 align-top font-mono text-xs text-muted md:text-sm">{n}</span>
         {title}
       </h2>
       {aside}
@@ -34,41 +33,21 @@ export default function Home() {
       <ScrollHero />
       <main id="top" className="mx-auto max-w-[1320px] px-5 md:px-10">
         {/* Intro */}
-        <section className="flex min-h-[92svh] flex-col justify-end pb-14 pt-28 md:pb-20">
-          {/* Phones: the mascot is a byline beside the role. md+: he stands at the end of the headline, sized
-              in the headline's own em so he scales with it. */}
-          <div className="relative">
-            <div className="mb-6 flex items-end gap-4 md:mb-8 md:block">
-              <div className="reveal shrink-0 text-[clamp(3rem,9vw,8.75rem)] [animation-delay:200ms] md:absolute md:bottom-0 md:right-0 md:translate-x-[16%] md:translate-y-[7%]">
-                <HeroMascot />
-              </div>
-              <p className="reveal label pb-3 md:pb-0">
-                Full-stack & AI engineer<br className="md:hidden" />
-                <span className="hidden md:inline"> · </span>Pune, India
-              </p>
-            </div>
-            <h1 className="reveal relative max-w-[16ch] font-serif text-[clamp(3rem,9vw,8.75rem)] leading-[0.92] tracking-[-0.02em]">
-              I build web apps end to end, and the tools that make them <em className="text-signal">useful.</em>
-            </h1>
+        <section>
+          <div className="reveal">
+            <Desk />
           </div>
-          <div className="reveal mt-14 grid gap-8 border-t border-rule pt-6 text-[15px] leading-relaxed [animation-delay:120ms] md:grid-cols-12 md:gap-x-8">
-            <div className="md:col-span-4">
-              <p className="label mb-2">Now</p>
-              <p className="text-ink-2">{now.currently}</p>
-            </div>
-            <div className="md:col-span-3">
-              <p className="label mb-2">Before</p>
-              <p className="text-ink-2">{now.before}</p>
-            </div>
-            <div className="md:col-span-3">
-              <p className="label mb-2">Looking for</p>
-              <p className="text-ink-2">{now.looking}</p>
-            </div>
-            <div className="flex items-end md:col-span-2 md:justify-end">
-              <a href="#work" className="link text-sm">
-                Selected work ↓
-              </a>
-            </div>
+          <div className="grid gap-8 pb-24 pt-10 text-[17px] leading-7 md:grid-cols-3 md:gap-x-12 md:pb-32">
+            {[
+              ["Now", now.currently],
+              ["Before", now.before],
+              ["Looking for", now.looking],
+            ].map(([k, v]) => (
+              <div key={k}>
+                <h2 className="mb-1 font-hand text-3xl leading-none">{k}</h2>
+                <p className="text-ink-2">{v}</p>
+              </div>
+            ))}
           </div>
         </section>
 
@@ -76,12 +55,11 @@ export default function Home() {
         <section id="ask" className="no-print border-t border-ink py-24 md:py-32">
           <div className="mb-12 grid gap-6 md:grid-cols-12 md:gap-x-8">
             <div className="md:col-span-6">
-              <p className="label mb-4">Try it</p>
               <h2 className="font-serif text-5xl leading-[0.95] md:text-7xl">
                 Ask my resume <em>anything.</em>
               </h2>
             </div>
-            <p className="max-w-md self-end text-[15px] leading-relaxed text-ink-2 md:col-span-5 md:col-start-8">
+            <p className="max-w-md self-end text-[17px] leading-relaxed text-ink-2 md:col-span-5 md:col-start-8">
               Ask what you&apos;d ask in an interview: a skill, a tool, a project, even what sport I play. The same kind of search I built for DocuMind ranks my
               resume three ways, live in your browser: by exact words, by meaning, and by both combined.
             </p>
@@ -92,13 +70,12 @@ export default function Home() {
         {/* Work */}
         <section id="work" className="pt-24 md:pt-32">
           <SectionHead
-            n="01"
             title="Selected work"
-            aside={<p className="no-print label max-w-[22ch] text-right">Five projects, all live. Click a screenshot to open it.</p>}
+            aside={<p className="no-print tape rotate-2 px-5 py-2.5 font-hand text-2xl leading-none">Five projects, all live. Click a screenshot to open it.</p>}
           />
           <div className="space-y-28 md:space-y-40">
-            {projects.map((p, i) => (
-              <ProjectBlock key={p.id} project={p} index={i}>
+            {projects.map((p) => (
+              <ProjectBlock key={p.id} project={p}>
                 {p.id === "documind" ? (
                   <div className="space-y-16">
                     <DocuMindWalkthrough />
@@ -134,7 +111,7 @@ export default function Home() {
               {moreWork.map((m) => (
                 <li key={m.title} className="group relative grid gap-2 border-b border-rule py-6 md:grid-cols-12 md:gap-x-8">
                   <h3 className="font-serif text-2xl md:col-span-4">{m.title}</h3>
-                  <p className="text-[15px] leading-relaxed text-ink-2 md:col-span-5">{m.what}</p>
+                  <p className="text-[17px] leading-relaxed text-ink-2 md:col-span-5">{m.what}</p>
                   <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm md:col-span-3 md:flex-col md:items-end">
                     <span className="text-muted">{m.stack}</span>
                     <span className="flex gap-4">
@@ -166,7 +143,7 @@ export default function Home() {
 
         {/* About */}
         <section id="about" className="pt-32 md:pt-44">
-          <SectionHead n="02" title="About" />
+          <SectionHead title="About" />
           <div className="grid gap-16 md:grid-cols-12 md:gap-x-8">
             <div className="space-y-14 md:col-span-6 md:self-center">
               <div className="space-y-6 font-serif text-2xl leading-snug md:text-[1.75rem]">
@@ -181,16 +158,16 @@ export default function Home() {
               </p>
               </div>
               <div>
-                <p className="label mb-4 border-b border-rule pb-2">Education & community</p>
-                <p className="text-[15px] leading-relaxed text-ink-2">{education}</p>
-                <ul className="mt-3 space-y-1.5 text-[15px] leading-relaxed text-ink-2">
+                <p className="mb-3 font-hand text-3xl leading-none">Education & community</p>
+                <p className="text-[17px] leading-relaxed text-ink-2">{education}</p>
+                <ul className="mt-3 space-y-1.5 text-[17px] leading-relaxed text-ink-2">
                   {leadership.map((l) => (
                     <li key={l}>— {l}</li>
                   ))}
                 </ul>
               </div>
               <div>
-                <p className="label mb-4 border-b border-rule pb-2">Publication</p>
+                <p className="mb-3 font-hand text-3xl leading-none">Publication</p>
                 <a
                   href={publication.url}
                   target="_blank"
@@ -200,13 +177,13 @@ export default function Home() {
                 >
                   {publication.title} ↗
                 </a>
-                <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{publication.venue}</p>
+                <p className="mt-2 text-[17px] leading-relaxed text-ink-2">{publication.venue}</p>
               </div>
             </div>
 
             <div className="space-y-12 md:col-span-5 md:col-start-8">
               <div>
-                <p className="label mb-4 border-b border-rule pb-2">Experience</p>
+                <p className="mb-3 font-hand text-3xl leading-none">Experience</p>
                 <ol className="space-y-7">
                   {experience.map((e) => (
                     <li key={e.org}>
@@ -214,17 +191,17 @@ export default function Home() {
                         <h3 className="font-medium">
                           {e.role}, {e.org}
                         </h3>
-                        <span className="font-mono text-xs text-muted">{e.when}</span>
+                        <span className="text-sm text-muted">{e.when}</span>
                       </div>
-                      <p className="mt-1.5 text-[15px] leading-relaxed text-ink-2">{e.text}</p>
+                      <p className="mt-1.5 text-[17px] leading-relaxed text-ink-2">{e.text}</p>
                     </li>
                   ))}
                 </ol>
               </div>
 
               <div>
-                <p className="label mb-4 border-b border-rule pb-2">Tools I use</p>
-                <dl className="space-y-2.5 text-[15px]">
+                <p className="mb-3 font-hand text-3xl leading-none">Tools I use</p>
+                <dl className="space-y-2.5 text-[17px]">
                   {skills.map(([k, v]) => (
                     <div key={k} className="grid grid-cols-[8.5rem_1fr] gap-3">
                       <dt className="text-muted">{k}</dt>
@@ -241,7 +218,7 @@ export default function Home() {
         </section>
 
         {/* Pune in ink, full bleed. Its paper was made transparent, so only the ink sits on the page's own
-            cream; the bottom fades out so the street has no hard edge. */}
+            notebook paper; the bottom fades out so the street has no hard edge. */}
         <figure className="no-print relative left-1/2 mt-24 w-screen -translate-x-1/2 md:mt-32">
           <picture>
             <source media="(min-width: 768px)" srcSet="/plates/pune-2000.webp" />
@@ -256,7 +233,7 @@ export default function Home() {
             />
           </picture>
           <figcaption className="mx-auto mt-2 max-w-[1320px] px-5 md:px-10">
-            <p className="label">Plate II · Pune, India</p>
+            <p className="label">Pune, India</p>
             <p className="mt-1 font-serif text-lg italic text-ink-2 md:text-2xl">Where all of this gets built.</p>
           </figcaption>
         </figure>
@@ -265,17 +242,16 @@ export default function Home() {
       </main>
 
       {/* Contact. The landscape's sky was cut out, so the footer's cobalt is its sky and the picture runs
-          straight into the page; the top fades in from the cream page so there's no hard edge. */}
-      <footer id="contact" className="overflow-hidden bg-[#1b3fa0] text-paper md:mt-24">
-        <div aria-hidden="true" className="no-print h-24 bg-[linear-gradient(in_oklab_to_bottom,var(--paper),#1b3fa0)] md:h-32" />
+          straight into the page; the top fades in from the page so there's no hard edge. */}
+      <div aria-hidden="true" className="no-print h-24 bg-[linear-gradient(to_bottom,transparent,#1b3fa0)] md:mt-24 md:h-32" />
+      <footer id="contact" className="overflow-hidden bg-[#1b3fa0] text-paper">
         <div className="relative z-10 mx-auto max-w-[1320px] px-5 pt-4 md:px-10 md:pt-8">
-          <p className="label mb-6 !text-paper/60">03 · Contact</p>
           <h2 className="max-w-[14ch] font-serif text-6xl leading-[0.95] md:text-8xl">
-            Hiring, or building something? <em className="text-[#ffb59a]">Say hello.</em>
+            Hiring, or building something? <em className="!bg-none text-[#ffd45c]">Say hello.</em>
           </h2>
           <a
             href={`mailto:${profile.email}`}
-            className="mt-10 inline-block break-all font-serif text-[1.35rem] underline decoration-paper/40 decoration-1 underline-offset-8 transition hover:decoration-[#ffb59a] sm:text-3xl md:text-5xl"
+            className="mt-10 inline-block break-all font-serif text-[1.35rem] underline decoration-paper/40 decoration-1 underline-offset-8 transition hover:decoration-[#ffd45c] sm:text-3xl md:text-5xl"
           >
             {profile.email}
           </a>
@@ -283,7 +259,7 @@ export default function Home() {
           <div className="mt-20 grid gap-12 md:mt-28 md:grid-cols-12 md:gap-x-8">
             <div className="md:col-span-5">
               <p className="font-serif text-3xl">{profile.name}</p>
-              <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-paper/75">
+              <p className="mt-4 max-w-sm text-[17px] leading-relaxed text-paper/75">
                 {profile.role} in {profile.location}. I build web apps end to end, and the tools that make them useful.
               </p>
               <div className="mt-8 flex gap-5">
@@ -298,7 +274,7 @@ export default function Home() {
                 </a>
               </div>
             </div>
-            <nav aria-label="Footer" className="grid grid-cols-2 gap-8 text-[15px] md:col-span-5 md:col-start-8">
+            <nav aria-label="Footer" className="grid grid-cols-2 gap-8 text-[17px] md:col-span-5 md:col-start-8">
               <div>
                 <p className="mb-5 font-medium">Sections</p>
                 <ul className="space-y-3 text-paper/75">
@@ -321,7 +297,7 @@ export default function Home() {
           </div>
 
           <div className="mt-16 flex flex-col justify-between gap-2 border-t border-paper/25 pt-6 text-sm text-paper/75 md:mt-20 md:flex-row">
-            <p>Designed and built by {profile.name}. Set in Instrument Serif and Inter Tight.</p>
+            <p>Designed and built by {profile.name}. Set in Anek Latin and Pixelify Sans.</p>
             <p>© {new Date().getFullYear()} {profile.name}</p>
           </div>
         </div>

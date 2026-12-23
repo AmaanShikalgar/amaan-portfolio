@@ -149,7 +149,7 @@ void main() {
   float size = mix(uCell * 1.06, max(uDot, uCell * 0.5), b);
   size = mix(size, uDot, smoothstep(0.0, 0.5, e));
   gl_PointSize = mix(size, 1.25, l) * uDpr;
-  vec3 ink = aRed > 0.5 ? vec3(0.851, 0.267, 0.122) : vec3(0.086, 0.082, 0.075);
+  vec3 ink = aRed > 0.5 ? vec3(0.165, 0.333, 0.831) : vec3(0.114, 0.141, 0.2);
   vColor = mix(aColor, ink, smoothstep(0.45, 1.0, e));
   vRound = max(smoothstep(0.0, 0.3, b), smoothstep(0.0, 0.25, e));
   vAlpha = (1.0 - uLand) * (1.0 - aRed * smoothstep(0.0, 0.5, l));

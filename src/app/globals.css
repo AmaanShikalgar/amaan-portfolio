@@ -2,13 +2,18 @@
 
 /* Fonts are bundled from @fontsource (imported in layout.tsx), so builds never fetch from Google. */
 :root {
-  --paper: #f2efe8;
-  --paper-2: #e9e5db;
-  --ink: #161513;
-  --ink-2: #3d3a35;
-  --muted: #68635b; /* 5.2:1 on paper, 4.7:1 on paper-2: passes WCAG AA for small text */
-  --rule: #d6d0c3;
-  --signal: #d9441f;
+  --paper: #f8fafc;
+  --paper-2: #e8eef7;
+  --ink: #1d2433;
+  --ink-2: #3a4357;
+  --muted: #566074; /* passes WCAG AA for small text on paper and paper-2 */
+  --rule: #c3cfe2;
+  --signal: #2a55d4;
+  /* Tape, labels and notes. */
+  --sun: #ffd45c;
+  --mint: #a9e8c0;
+  --pink: #ffa3c4;
+  --sky: #b9cbf7;
 }
 
 @theme inline {
@@ -19,8 +24,10 @@
   --color-muted: var(--muted);
   --color-rule: var(--rule);
   --color-signal: var(--signal);
-  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
-  --font-sans: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Anek Latin Variable", ui-sans-serif, system-ui, sans-serif; /* display */
+  --font-pixel: "Pixelify Sans", ui-monospace, monospace;
+  --font-hand: "Nanum Pen Script", "Comic Sans MS", cursive;
+  --font-sans: "Anek Latin Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 }
 
@@ -32,8 +39,8 @@ html {
 }
 
 body {
+  overflow-x: clip; /* full-bleed sections are 100vw, which includes the scrollbar */
   font-family: var(--font-sans);
-  font-feature-settings: "ss01", "cv11";
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -43,12 +50,10 @@ body {
   color: var(--paper);
 }
 
-/* Small uppercase labels, used for meta information only. */
+/* Small labels, used for meta information only. */
 .label {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.9375rem;
+  line-height: 1.35;
   color: var(--muted);
 }
 
@@ -91,19 +96,34 @@ body {
   }
 }
 
-/* Paper grain: a very faint noise so the background isn't flat. */
-.grain::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 100;
-  opacity: 0.05;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+/* Display type. */
+.font-serif {
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+:is(h1, h2, h3).font-serif {
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+/* No italics in this face: emphasis is a highlighter stroke instead. */
+.font-serif em {
+  font-style: normal;
+  background: linear-gradient(transparent 58%, var(--sun) 58% 92%, transparent 92%);
+}
+
+/* Notebook paper: ruled lines and a margin line, scrolling with the page. */
+@media screen {
+  body,
+  .notebook {
+    background:
+      linear-gradient(#f3b6c4, #f3b6c4) max(12px, calc(50% - 650px)) 0 / 1px 100% no-repeat,
+      linear-gradient(transparent 31px, #d9e4f2 31px) 0 var(--lines, 0px) / 100% 32px,
+      var(--paper);
+  }
 }
 
 mark {
-  background: color-mix(in srgb, var(--signal) 18%, transparent);
+  background: color-mix(in srgb, var(--sun) 70%, transparent);
   color: inherit;
   padding: 0 0.1em;
   border-radius: 2px;
@@ -141,7 +161,7 @@ mark {
   margin: 18mm 16mm 20mm;
   @top-left {
     content: "Amaan Shikalgar";
-    font: italic 10pt "Instrument Serif", serif;
+    font: 10pt "Anek Latin Variable", sans-serif;
     color: #77726a;
   }
   @top-right {
@@ -153,7 +173,7 @@ mark {
   }
   @bottom-center {
     content: counter(page);
-    font: 10pt "Instrument Serif", serif;
+    font: 10pt "Anek Latin Variable", sans-serif;
     color: #161513;
   }
 }
@@ -330,4 +350,330 @@ html[data-hero]:not([data-hero-done]) #top .reveal {
 }
 @media (prefers-reduced-motion: reduce) {
   .scroll-line { animation: none; }
+}
+
+/* A strip of torn tape, for things stuck to the page below the desk. */
+.tape {
+  background: var(--sun);
+  clip-path: polygon(0 0, 1.5% 20%, 0 40%, 1.5% 60%, 0 80%, 1.5% 100%, 98.5% 100%, 100% 80%, 98.5% 60%, 100% 40%, 98.5% 20%, 100% 0);
+}
+
+/* ---------- The desk (components/desk.tsx) ---------- */
+.desk {
+  position: relative;
+  height: max(100svh, 620px);
+  overflow: hidden;
+}
+.desk-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: 0 0;
+  visibility: hidden;
+}
+.desk[data-ready] .desk-stage {
+  visibility: inherit;
+}
+.desk-item,
+.desk-name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  cursor: grab;
+  /* A vertical swipe still scrolls the page on phones; a sideways one picks the thing up. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.desk-item[hidden] {
+  display: none;
+}
+.desk-item {
+  filter: drop-shadow(0 2px 2px rgb(29 36 51 / 0.16));
+  transition: filter 0.2s;
+}
+.desk-item[data-held],
+.desk-name[data-held] {
+  cursor: grabbing;
+}
+.desk-item[data-held] {
+  filter: drop-shadow(0 16px 14px rgb(29 36 51 / 0.26));
+}
+.desk-hand {
+  font-family: var(--font-hand);
+}
+.desk-pixel {
+  font-family: var(--font-pixel);
+}
+.desk-photo {
+  background: #fff;
+  padding: 10px 10px 0;
+}
+.desk-photo img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.desk-photo p {
+  padding: 10px 0 11px;
+  text-align: center;
+  font: 25px/1 var(--font-hand);
+}
+.desk-photo::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -14px;
+  width: 78px;
+  height: 26px;
+  margin-left: -39px;
+  background: var(--tape);
+  opacity: 0.88;
+  transform: rotate(var(--tilt));
+  clip-path: polygon(0 0, 3% 20%, 0 40%, 3% 60%, 0 80%, 3% 100%, 97% 100%, 100% 80%, 97% 60%, 100% 40%, 97% 20%, 100% 0);
+}
+/* Folding paper: two clipped copies hinged at a crease, 58% or 42% along. */
+.desk-fold {
+  --crease: 58%;
+  position: relative;
+  perspective: 420px;
+}
+[data-fold="left"] > .desk-fold {
+  --crease: 42%;
+}
+.desk-half {
+  transform-origin: var(--crease) 50%;
+  transition: transform 0.32s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.desk-left {
+  clip-path: inset(0 calc(100% - var(--crease) - 0.5px) 0 0);
+}
+.desk-right {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 var(--crease));
+}
+.desk-half::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.desk-right::after {
+  background: linear-gradient(90deg, transparent var(--crease), rgb(29 36 51 / 0.2) var(--crease), rgb(255 255 255 / 0.35) 88%);
+}
+.desk-left::after {
+  background: linear-gradient(270deg, transparent calc(100% - var(--crease)), rgb(29 36 51 / 0.2) calc(100% - var(--crease)), rgb(255 255 255 / 0.35) 88%);
+}
+[data-fold="right"] .desk-right {
+  transform: rotateY(-52deg);
+}
+[data-fold="left"] .desk-left {
+  transform: rotateY(52deg);
+}
+[data-fold="right"] .desk-right::after,
+[data-fold="left"] .desk-left::after {
+  opacity: 1;
+}
+.desk-label {
+  padding: 9px 16px 7px;
+  font-size: 28px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.desk-label.desk-pixel {
+  padding: 8px 13px;
+  font-size: 18px;
+}
+.desk-note {
+  width: 166px;
+  padding: 15px 16px 14px;
+}
+.desk-note b {
+  display: block;
+  font-weight: 650;
+  font-size: 33px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.desk-note span {
+  display: block;
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+/* A die-cut sticker: a white edge all round, then the shadow. */
+.desk-sticker,
+.desk-sticker[data-held] {
+  filter: drop-shadow(4px 0 #fff) drop-shadow(-4px 0 #fff) drop-shadow(0 4px #fff) drop-shadow(0 -4px #fff) drop-shadow(0 3px 3px rgb(29 36 51 / 0.3));
+}
+.desk-arrow {
+  position: absolute;
+  width: 48px;
+  height: 44px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.desk-hi {
+  position: absolute;
+  left: 590px;
+  top: 194px;
+  font-size: 36px;
+  line-height: 1;
+}
+.desk-hint {
+  position: absolute;
+  left: 378px;
+  top: 664px;
+  font-size: 29px;
+  line-height: 1;
+}
+.desk-hint-arrow {
+  left: 412px;
+  top: 614px;
+}
+.desk-name {
+  width: 520px;
+  height: 158px;
+  transform-origin: 0 0;
+  outline: calc(2px / var(--zoom, 1)) solid var(--signal);
+}
+.desk-name > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: var(--ink);
+}
+.desk-mascot {
+  position: absolute;
+  left: 55%;
+  bottom: 100%;
+  margin-bottom: -12px;
+  font-size: 52.6px;
+}
+.desk-name i {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -22px;
+  touch-action: none;
+  transform: scale(calc(1 / var(--zoom, 1)));
+}
+.desk-name i::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  border: 2px solid var(--signal);
+}
+.desk-size {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  margin-top: 9px;
+  padding: 6px 9px;
+  background: var(--signal);
+  color: #fff;
+  font: 15px/1 var(--font-pixel);
+  white-space: nowrap;
+  transform-origin: 0 0;
+  transform: scale(calc(1 / var(--zoom, 1)));
+}
+.desk-copy {
+  position: absolute;
+  left: 370px;
+  top: 454px;
+  width: 660px;
+  text-align: center;
+  pointer-events: none;
+}
+.desk-copy h1 {
+  font-weight: 650;
+  font-size: 41px;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+/* A chunky pixel-cornered key. It sinks when pressed. */
+.desk-button {
+  --edge: 5px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 22px;
+  padding: 15px 18px 19px 24px;
+  pointer-events: auto;
+  font: 22px/1 var(--font-pixel);
+  color: var(--ink);
+  background: linear-gradient(var(--sun) calc(100% - 7px), #d99a12 calc(100% - 7px));
+  clip-path: polygon(0 var(--edge), var(--edge) var(--edge), var(--edge) 0, calc(100% - var(--edge)) 0, calc(100% - var(--edge)) var(--edge), 100% var(--edge), 100% calc(100% - var(--edge)), calc(100% - var(--edge)) calc(100% - var(--edge)), calc(100% - var(--edge)) 100%, var(--edge) 100%, var(--edge) calc(100% - var(--edge)), 0 calc(100% - var(--edge)));
+  transition: transform 0.12s;
+}
+.desk-button svg {
+  width: 36px;
+  height: 36px;
+  padding: 9px;
+  background: var(--ink);
+  fill: var(--sun);
+}
+.desk-button:hover svg path {
+  animation: desk-drop 0.5s steps(4) infinite;
+}
+@keyframes desk-drop {
+  from { transform: translateY(-9px); }
+  to { transform: translateY(9px); }
+}
+.desk-button:hover {
+  transform: translateY(-2px);
+}
+.desk-button:active {
+  transform: translateY(4px);
+}
+.desk-button:focus-visible {
+  outline: none;
+  background: linear-gradient(#fff calc(100% - 7px), var(--signal) calc(100% - 7px));
+}
+.desk[data-phone] .desk-arrow,
+.desk[data-phone] .desk-hint {
+  display: none;
+}
+/* Phones: the size badge sits where a label is, so it shows only while the name is stretched. */
+.desk[data-phone] .desk-name:not([data-stretched]) .desk-size {
+  visibility: hidden;
+}
+.desk[data-phone] .desk-hi {
+  left: 32px;
+  top: 192px;
+  font-size: 31px;
+}
+.desk[data-phone] .desk-name {
+  width: 336px;
+  height: 92px;
+}
+.desk[data-phone] .desk-mascot {
+  left: 40%;
+  margin-bottom: -7px;
+  font-size: 42px;
+}
+.desk[data-phone] .desk-mascot button {
+  width: 2em;
+  height: 2em;
+}
+.desk[data-phone] .desk-copy {
+  left: 20px;
+  top: 382px;
+  width: 350px;
+}
+.desk[data-phone] .desk-copy h1 {
+  font-size: 30px;
 }

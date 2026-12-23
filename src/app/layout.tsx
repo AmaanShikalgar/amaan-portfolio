@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource/instrument-serif/400.css";
-import "@fontsource/instrument-serif/400-italic.css";
-import "@fontsource-variable/inter-tight";
+import "@fontsource-variable/anek-latin/wdth.css";
+import "@fontsource/pixelify-sans/500.css";
+import "@fontsource/nanum-pen-script/400.css";
 import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 import { introBootScript } from "@/components/intro/boot";
@@ -63,7 +63,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f2efe8",
+  themeColor: "#f8fafc",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -73,7 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Decides before first paint whether the opening plays, so the page never flashes underneath it. */}
         <script dangerouslySetInnerHTML={{ __html: introBootScript }} />
       </head>
-      <body className="grain">
+      <body>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}

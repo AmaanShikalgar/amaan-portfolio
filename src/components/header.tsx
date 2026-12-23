@@ -44,11 +44,11 @@ export function Header() {
       }`}
     >
       <div className="mx-auto flex h-14 max-w-[1320px] items-center justify-between px-5 md:px-10">
-        <a href="#top" className="py-2 font-serif text-xl leading-none">
+        <a href="#top" className="py-2 font-pixel text-xl leading-none">
           Amaan Shikalgar
         </a>
         <div className="flex items-center gap-6 text-sm md:gap-8">
-          <nav className="hidden gap-6 sm:flex" aria-label="Sections">
+          <nav className="hidden gap-6 font-pixel text-base sm:flex" aria-label="Sections">
             {nav.map(([label, href]) => (
               <a key={href} href={href} className="link text-ink-2 hover:text-ink">
                 {label}
@@ -68,7 +68,7 @@ export function Header() {
             href={profile.resume}
             target="_blank"
             rel="noreferrer"
-            className="rounded-full bg-ink px-3.5 py-1.5 text-paper transition hover:bg-signal"
+            className="bg-ink px-3.5 py-2 font-pixel text-base leading-none text-paper transition hover:bg-signal"
           >
             Resume
           </a>

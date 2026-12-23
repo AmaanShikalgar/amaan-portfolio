@@ -66,14 +66,14 @@ export function ResumeSpace({ query, scores, top }: Props) {
 
       const qDot = new THREE.Mesh(
         new THREE.SphereGeometry(0.06, 24, 16),
-        new THREE.MeshBasicMaterial({ color: "#d9441f", transparent: true, opacity: 0 }),
+        new THREE.MeshBasicMaterial({ color: "#2a55d4", transparent: true, opacity: 0 }),
       );
       world.add(qDot);
       const threadGeo = new THREE.BufferGeometry();
       threadGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(3 * 2 * 3), 3));
       const threads = new THREE.LineSegments(
         threadGeo,
-        new THREE.LineBasicMaterial({ color: "#d9441f", transparent: true, opacity: 0 }),
+        new THREE.LineBasicMaterial({ color: "#2a55d4", transparent: true, opacity: 0 }),
       );
       world.add(threads);
 
@@ -81,7 +81,7 @@ export function ResumeSpace({ query, scores, top }: Props) {
       let qVisible = 0;
       let topSet = new Set<number>();
       const ink = new THREE.Color("#3d3a35");
-      const signal = new THREE.Color("#d9441f");
+      const signal = new THREE.Color("#2a55d4");
 
       const update = ({ scores, top }: Props) => {
         topSet = new Set(top);
@@ -175,7 +175,7 @@ export function ResumeSpace({ query, scores, top }: Props) {
             v.copy(d.position).applyMatrix4(world.matrixWorld).project(camera);
             lab.style.transform = `translate(${((v.x + 1) / 2) * w + 8}px, ${((1 - v.y) / 2) * h - 7}px)`;
             lab.style.opacity = String(qVisible ? (on ? 1 : 0.25) : 0.6);
-            lab.style.color = on ? "#d9441f" : "";
+            lab.style.color = on ? "#2a55d4" : "";
             lab.style.zIndex = String(Math.round((1 - v.z) * 1000));
           }
         });
@@ -235,7 +235,7 @@ export function ResumeSpace({ query, scores, top }: Props) {
             ref={(e) => {
               labels.current[i] = e;
             }}
-            className="pointer-events-none absolute left-0 top-0 whitespace-nowrap font-mono text-[10px] uppercase tracking-wider text-muted transition-colors"
+            className="pointer-events-none absolute left-0 top-0 whitespace-nowrap text-sm text-muted transition-colors"
             style={{ opacity: ready ? undefined : 0 }}
           >
             {p.section}
@@ -243,7 +243,7 @@ export function ResumeSpace({ query, scores, top }: Props) {
         ))}
         <span
           ref={qLabel}
-          className="pointer-events-none absolute left-0 top-0 max-w-[16rem] truncate font-serif text-lg italic text-signal"
+          className="pointer-events-none absolute left-0 top-0 max-w-[16rem] truncate font-serif text-lg text-signal"
           style={{ opacity: 0 }}
         >
           {query && `“${query}”`}
@@ -253,7 +253,7 @@ export function ResumeSpace({ query, scores, top }: Props) {
         <span>
           My resume in meaning-space: 20 passages, laid out by their embeddings. Your question lands near what it means.
         </span>
-        <span className="font-mono text-[10px] uppercase tracking-wider">Drag to turn</span>
+        <span className="text-sm">Drag to turn</span>
       </figcaption>
     </figure>
   );

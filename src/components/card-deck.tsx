@@ -158,15 +158,15 @@ export function CardDeck({ items }: { items: Item[] }) {
                     // No screenshot: this one is an API with no screen of its own.
                     <div className="grid h-full place-items-center">
                       <div className="text-center">
-                        <p className="font-serif text-6xl italic text-ink/80">API</p>
-                        <p className="mt-2 font-mono text-[11px] uppercase tracking-wider text-muted">Backend only, no screen</p>
+                        <p className="font-serif text-6xl text-ink/80">API</p>
+                        <p className="mt-2 text-sm text-muted">Backend only, no screen</p>
                       </div>
                     </div>
                   )}
                 </div>
                 <div className="flex flex-1 flex-col p-5 md:p-6">
                   <h3 className="font-serif text-3xl leading-none">{item.title}</h3>
-                  <p className="mt-3 text-[15px] leading-relaxed text-ink-2">{item.what}</p>
+                  <p className="mt-3 text-[17px] leading-relaxed text-ink-2">{item.what}</p>
                   <div className="mt-auto flex items-center justify-between gap-4 pt-4 text-sm">
                     <span className="text-muted">{item.stack}</span>
                     <span className="flex shrink-0 gap-4">

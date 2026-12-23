@@ -145,7 +145,7 @@ export function Shot({ project }: { project: Project }) {
           <button
             type="button"
             onClick={openWindow}
-            className="no-print ml-auto shrink-0 rounded-full border border-ink/15 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-ink-2 transition hover:border-ink hover:bg-ink hover:text-paper"
+            className="no-print ml-auto shrink-0 rounded-full border border-ink/15 px-2.5 py-0.5 text-sm text-ink-2 transition hover:border-ink hover:bg-ink hover:text-paper"
           >
             {inTab ? "Open live ↗" : "▸ Try it live"}
           </button>
@@ -202,8 +202,8 @@ export function Shot({ project }: { project: Project }) {
               {!loaded && (
                 <div className="absolute inset-0 grid place-items-center bg-paper">
                   <div className="text-center">
-                    <p className="font-serif text-3xl italic">Opening {project.title}…</p>
-                    <p className="mt-2 font-mono text-[11px] uppercase tracking-wider text-muted">
+                    <p className="font-serif text-3xl">Opening {project.title}…</p>
+                    <p className="mt-2 text-sm text-muted">
                       The real app, running live. Free servers can take a few seconds to wake up.
                     </p>
                   </div>

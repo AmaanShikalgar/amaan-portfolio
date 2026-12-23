@@ -37,6 +37,8 @@ export function ScrollHero() {
       .then(async ({ runStage, T }) => {
         const span = (p: number, a: number, b: number) => Math.min(1, Math.max(0, (p - a) / (b - a)));
         const onProgress = (p: number) => {
+          // Its ruled lines move with the page, so they meet the page's own lines as it fades.
+          canvas.current?.style.setProperty("--lines", `${-(window.scrollY % 32)}px`);
           root.style.setProperty("--hero-nav", span(p, T.navA, T.navB).toFixed(3));
           root.style.setProperty("--hero-logo", span(p, T.landA, T.landB).toFixed(3));
           root.toggleAttribute("data-hero-nav", p > T.navA + 0.05);
@@ -65,19 +67,19 @@ export function ScrollHero() {
   return (
     <div ref={section} className="scroll-hero no-print" aria-hidden="true">
       <div className="pointer-events-none sticky top-0 z-40 h-[100lvh] w-full overflow-hidden">
-        <canvas ref={canvas} className="pointer-events-none absolute inset-0 block h-full w-full bg-paper" />
+        <canvas ref={canvas} className="pointer-events-none absolute inset-0 notebook block h-full w-full" />
         <div ref={ui} className="pointer-events-none absolute inset-0">
           {/* The credit: a dark museum label, top left. */}
           <div className="absolute left-4 top-4 max-w-[min(30ch,calc(100vw-2rem))] bg-ink px-4 py-3 text-paper shadow-xl md:left-8 md:top-8 md:px-5 md:py-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-paper/60 md:text-[11px]">Plate I</p>
-            <p ref={credit} className="mt-1 font-serif text-lg italic leading-snug md:text-2xl" />
+            <p className="font-pixel text-sm text-paper/70">Plate I</p>
+            <p ref={credit} className="mt-1 text-base leading-snug md:text-2xl" />
           </div>
-          {/* The scroll cue: big italic serif in ink, with a line drawing downward under it. */}
+          {/* The scroll cue: handwriting in ink, with a line drawing downward under it. */}
           <div className="absolute inset-x-0 bottom-6 flex flex-col items-center text-ink md:bottom-8">
-            <span className="font-serif text-6xl italic leading-none tracking-[-0.02em] drop-shadow-[0_1px_12px_rgba(242,239,232,0.9)] md:text-8xl">
+            <span className="font-hand text-7xl leading-none drop-shadow-[0_1px_12px_rgba(242,239,232,0.9)] md:text-8xl">
               Scroll
             </span>
-            <span className="mt-2 font-mono text-[11px] uppercase tracking-[0.25em] text-ink drop-shadow-[0_1px_6px_rgba(242,239,232,1)] md:text-xs">
+            <span className="mt-2 font-pixel text-base text-ink drop-shadow-[0_1px_6px_rgba(242,239,232,1)] md:text-lg">
               to bring them together
             </span>
             <span className="scroll-line mt-3 block h-14 w-px bg-ink md:h-20" />
