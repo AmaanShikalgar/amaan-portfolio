@@ -2,13 +2,18 @@
 
 /* Fonts are bundled from @fontsource (imported in layout.tsx), so builds never fetch from Google. */
 :root {
-  --paper: #f2efe8;
-  --paper-2: #e9e5db;
-  --ink: #161513;
-  --ink-2: #3d3a35;
-  --muted: #68635b; /* 5.2:1 on paper, 4.7:1 on paper-2: passes WCAG AA for small text */
-  --rule: #d6d0c3;
-  --signal: #d9441f;
+  --paper: #f4f4f0;
+  --paper-2: #eaeae4;
+  --ink: #17181b;
+  --ink-2: #3b3d43;
+  --muted: #5f626a; /* passes WCAG AA for small text on paper and paper-2 */
+  --rule: #d9dad4;
+  --signal: #2f5be0;
+  /* Tape, labels and notes. */
+  --sun: #f1d56b;
+  --mint: #bfe3cc;
+  --pink: #f0a3c0;
+  --sky: #c2cff3;
 }
 
 @theme inline {
@@ -19,8 +24,11 @@
   --color-muted: var(--muted);
   --color-rule: var(--rule);
   --color-signal: var(--signal);
-  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
-  --font-sans: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Anek Latin Variable", ui-sans-serif, system-ui, sans-serif; /* display */
+  --font-pixel: "Pixelify Sans", ui-monospace, monospace;
+  --font-plate: "Instrument Serif", ui-serif, Georgia, serif; /* the painting's labels */
+  --font-hand: "Nanum Pen Script", "Comic Sans MS", cursive;
+  --font-sans: "Anek Latin Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 }
 
@@ -32,8 +40,8 @@ html {
 }
 
 body {
+  overflow-x: clip; /* full-bleed sections are 100vw, which includes the scrollbar */
   font-family: var(--font-sans);
-  font-feature-settings: "ss01", "cv11";
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -43,12 +51,10 @@ body {
   color: var(--paper);
 }
 
-/* Small uppercase labels, used for meta information only. */
+/* Small labels, used for meta information only. */
 .label {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.9375rem;
+  line-height: 1.35;
   color: var(--muted);
 }
 
@@ -91,19 +97,40 @@ body {
   }
 }
 
-/* Paper grain: a very faint noise so the background isn't flat. */
-.grain::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 100;
-  opacity: 0.05;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+/* Display type. */
+.font-serif {
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+:is(h1, h2, h3).font-serif {
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+/* No italics in this face: emphasis is a highlighter stroke instead. */
+.font-serif em {
+  font-style: normal;
+  background: linear-gradient(transparent 58%, var(--sun) 58% 92%, transparent 92%);
+}
+
+/* Notebook paper: ruled lines and a margin line. Only behind the desk and the end of the scroll opening. */
+@media screen {
+  .notebook,
+  .desk::before {
+    background:
+      linear-gradient(#ecd9dc, #ecd9dc) clamp(8px, 1.8vw, 34px) 0 / 1px 100% no-repeat,
+      linear-gradient(transparent 31px, #e4e5e0 31px) 0 var(--lines, 0px) / 100% 32px,
+      var(--paper);
+  }
+  .desk::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    mask-image: linear-gradient(#000 78%, transparent);
+  }
 }
 
 mark {
-  background: color-mix(in srgb, var(--signal) 18%, transparent);
+  background: color-mix(in srgb, var(--sun) 70%, transparent);
   color: inherit;
   padding: 0 0.1em;
   border-radius: 2px;
@@ -141,7 +168,7 @@ mark {
   margin: 18mm 16mm 20mm;
   @top-left {
     content: "Amaan Shikalgar";
-    font: italic 10pt "Instrument Serif", serif;
+    font: 10pt "Anek Latin Variable", sans-serif;
     color: #77726a;
   }
   @top-right {
@@ -153,7 +180,7 @@ mark {
   }
   @bottom-center {
     content: counter(page);
-    font: 10pt "Instrument Serif", serif;
+    font: 10pt "Anek Latin Variable", sans-serif;
     color: #161513;
   }
 }
@@ -289,6 +316,10 @@ html[data-intro] body {
     height: max(620vh, 7000px);
   }
 }
+/* Keeps the page from shifting sideways while the opening briefly holds the scroll. */
+html[data-hero] {
+  scrollbar-gutter: stable;
+}
 html[data-hero] .scroll-hero {
   display: block;
 }
@@ -330,4 +361,331 @@ html[data-hero]:not([data-hero-done]) #top .reveal {
 }
 @media (prefers-reduced-motion: reduce) {
   .scroll-line { animation: none; }
+}
+
+/* ---------- The desk (components/desk.tsx) ---------- */
+.desk {
+  position: relative;
+  height: max(100svh, 620px);
+  overflow: hidden;
+}
+.desk-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: 0 0;
+  visibility: hidden;
+}
+.desk[data-ready] .desk-stage {
+  visibility: inherit;
+}
+.desk-item,
+.desk-name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  cursor: grab;
+  /* A vertical swipe still scrolls the page on phones; a sideways one picks the thing up. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.desk-item[hidden] {
+  display: none;
+}
+.desk-item {
+  filter: drop-shadow(0 1px 1px rgb(23 24 27 / 0.08)) drop-shadow(0 8px 14px rgb(23 24 27 / 0.08));
+  transition: filter 0.2s;
+}
+.desk-item[data-held],
+.desk-name[data-held] {
+  cursor: grabbing;
+}
+.desk-item[data-held] {
+  filter: drop-shadow(0 16px 14px rgb(23 24 27 / 0.26));
+}
+.desk-hand {
+  font-family: var(--font-hand);
+}
+.desk-pixel {
+  font-family: var(--font-pixel);
+}
+.desk-photo {
+  background: #fff;
+  padding: 9px 9px 0;
+}
+.desk-photo img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.desk-photo p {
+  padding: 9px 0 10px;
+  text-align: center;
+  font: 22px/1 var(--font-hand);
+  color: var(--ink-2);
+}
+.desk-photo::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -12px;
+  width: 66px;
+  height: 23px;
+  margin-left: -33px;
+  background: var(--tape);
+  opacity: 0.9;
+  transform: rotate(var(--tilt));
+  clip-path: polygon(0 0, 3% 20%, 0 40%, 3% 60%, 0 80%, 3% 100%, 97% 100%, 100% 80%, 97% 60%, 100% 40%, 97% 20%, 100% 0);
+}
+/* Folding paper: two clipped copies hinged at a crease, 58% or 42% along. */
+.desk-fold {
+  --crease: 58%;
+  position: relative;
+  perspective: 420px;
+}
+[data-fold="left"] > .desk-fold {
+  --crease: 42%;
+}
+/* Torn ends. */
+.desk-fold {
+  clip-path: polygon(0 0, 2% 17%, 0 34%, 2% 50%, 0 67%, 2% 84%, 0 100%, 100% 100%, 98% 84%, 100% 67%, 98% 50%, 100% 34%, 98% 17%, 100% 0);
+}
+.desk-half {
+  transform-origin: var(--crease) 50%;
+  transition: transform 0.32s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.desk-left {
+  clip-path: inset(0 calc(100% - var(--crease) - 0.5px) 0 0);
+}
+.desk-right {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 var(--crease));
+}
+.desk-half::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.desk-right::after {
+  background: linear-gradient(90deg, transparent var(--crease), rgb(23 24 27 / 0.2) var(--crease), rgb(255 255 255 / 0.35) 88%);
+}
+.desk-left::after {
+  background: linear-gradient(270deg, transparent calc(100% - var(--crease)), rgb(23 24 27 / 0.2) calc(100% - var(--crease)), rgb(255 255 255 / 0.35) 88%);
+}
+[data-fold="right"] .desk-right {
+  transform: rotateY(-52deg);
+}
+[data-fold="left"] .desk-left {
+  transform: rotateY(52deg);
+}
+[data-fold="right"] .desk-right::after,
+[data-fold="left"] .desk-left::after {
+  opacity: 1;
+}
+.desk-label {
+  padding: 7px 15px 6px;
+  font-size: 23px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.desk-label.desk-pixel {
+  padding: 7px 13px;
+  font-size: 14px;
+  letter-spacing: 0.03em;
+}
+.desk-note {
+  width: 140px;
+  padding: 13px 15px;
+}
+.desk-note b {
+  display: block;
+  font-weight: 650;
+  font-size: 27px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.desk-note span {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.desk-arrow {
+  position: absolute;
+  width: 40px;
+  height: 44px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.desk-hi {
+  position: absolute;
+  left: 640px;
+  top: 184px;
+  font-size: 31px;
+  line-height: 1;
+}
+.desk-hint {
+  position: absolute;
+  left: calc(188px - var(--spread, 0px));
+  top: 752px;
+  font-size: 25px;
+  line-height: 1;
+  color: var(--ink-2);
+}
+.desk-hint-arrow {
+  left: calc(300px - var(--spread, 0px));
+  top: 704px;
+}
+.desk-name {
+  width: 420px;
+  height: 128px;
+  transform-origin: 0 0;
+  outline: calc(1.5px / var(--zoom, 1)) solid var(--signal);
+  background: rgb(255 255 255 / 0.45);
+}
+.desk-name > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: var(--ink);
+}
+.desk-mascot {
+  position: absolute;
+  left: 62%;
+  bottom: 100%;
+  margin-bottom: -8px;
+  font-size: 34px;
+}
+.desk-name i {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -22px;
+  touch-action: none;
+  transform: scale(calc(1 / var(--zoom, 1)));
+}
+.desk-name i::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  background: #fff;
+  border: 1.5px solid var(--signal);
+}
+.desk-name i[data-active]::after {
+  background: var(--signal);
+}
+.desk-size {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  margin-top: 9px;
+  padding: 5px 7px;
+  background: var(--signal);
+  color: #fff;
+  font: 12px/1 var(--font-pixel);
+  white-space: nowrap;
+  transform-origin: 50% 0;
+  transform: translateX(-50%) scale(calc(1 / var(--zoom, 1)));
+}
+.desk-copy {
+  position: absolute;
+  left: 370px;
+  top: 420px;
+  width: 660px;
+  text-align: center;
+  pointer-events: none;
+}
+.desk-copy h1 {
+  font-weight: 650;
+  font-size: 38px;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+/* A pixel-cornered key. It sinks when pressed. */
+.desk-button {
+  --edge: 4px;
+  position: relative;
+  display: inline-flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 14px;
+  margin-top: 26px;
+  padding: 9px 20px 9px 9px;
+  pointer-events: auto;
+  font: 16px/1 var(--font-pixel);
+  color: var(--paper);
+  background: var(--ink);
+  clip-path: polygon(0 var(--edge), var(--edge) var(--edge), var(--edge) 0, calc(100% - var(--edge)) 0, calc(100% - var(--edge)) var(--edge), 100% var(--edge), 100% calc(100% - var(--edge)), calc(100% - var(--edge)) calc(100% - var(--edge)), calc(100% - var(--edge)) 100%, var(--edge) 100%, var(--edge) calc(100% - var(--edge)), 0 calc(100% - var(--edge)));
+  transition: transform 0.12s;
+}
+.desk-button svg {
+  width: 28px;
+  height: 28px;
+  padding: 7px;
+  background: var(--signal);
+  fill: #fff;
+}
+.desk-button:hover svg path {
+  animation: desk-drop 0.5s steps(4) infinite;
+}
+@keyframes desk-drop {
+  from { transform: translateY(-9px); }
+  to { transform: translateY(9px); }
+}
+.desk-button:hover {
+  transform: translateY(-2px);
+}
+.desk-button:active {
+  transform: translateY(2px);
+}
+.desk-button:focus-visible {
+  outline: none;
+  background: var(--signal);
+}
+.desk[data-phone] .desk-arrow,
+.desk[data-phone] .desk-hint {
+  display: none;
+}
+/* Phones: the size badge sits where a label is, so it shows only while the name is stretched. */
+.desk[data-phone] .desk-name:not([data-stretched]) .desk-size {
+  visibility: hidden;
+}
+.desk[data-phone] .desk-hi {
+  left: 46px;
+  top: 184px;
+  font-size: 27px;
+}
+.desk[data-phone] .desk-name {
+  width: 312px;
+  height: 92px;
+}
+.desk[data-phone] .desk-mascot {
+  left: 44%;
+  margin-bottom: -6px;
+  font-size: 34px;
+}
+.desk[data-phone] .desk-mascot button {
+  width: 2em;
+  height: 2em;
+}
+.desk[data-phone] .desk-copy {
+  left: 20px;
+  top: 384px;
+  width: 350px;
+}
+.desk[data-phone] .desk-copy h1 {
+  font-size: 28px;
 }

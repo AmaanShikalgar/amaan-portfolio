@@ -89,16 +89,16 @@ export function DocuMindWalkthrough() {
     let opacity = 1;
     let scale = 1;
     if (key !== "index") opacity = 0.28;
-    if (key === "bm25" && sets.bm25.has(i)) [bg, opacity] = ["#161513", 1];
-    if (key === "dense" && sets.dense.has(i)) [bg, opacity] = ["#5b6b8c", 1];
-    if (key === "dense" && sets.bm25.has(i) && !sets.dense.has(i)) [bg, opacity] = ["#161513", 0.35];
+    if (key === "bm25" && sets.bm25.has(i)) [bg, opacity] = ["#17181b", 1];
+    if (key === "dense" && sets.dense.has(i)) [bg, opacity] = ["#e08a1e", 1];
+    if (key === "dense" && sets.bm25.has(i) && !sets.dense.has(i)) [bg, opacity] = ["#17181b", 0.35];
     if (key === "fused" && sets.fused.has(i)) {
       opacity = 1;
-      bg = sets.bm25.has(i) && sets.dense.has(i) ? "#d9441f" : sets.bm25.has(i) ? "#161513" : "#5b6b8c";
+      bg = sets.bm25.has(i) && sets.dense.has(i) ? "#2f5be0" : sets.bm25.has(i) ? "#17181b" : "#e08a1e";
     }
     if (key === "final") {
-      if (sets.final.has(i)) [bg, opacity, scale] = ["#d9441f", 1, 1.9];
-      else if (sets.fused.has(i)) [bg, opacity] = ["#161513", 0.3];
+      if (sets.final.has(i)) [bg, opacity, scale] = ["#2f5be0", 1, 1.9];
+      else if (sets.fused.has(i)) [bg, opacity] = ["#17181b", 0.3];
     }
     return { background: bg, opacity, transform: `scale(${scale})`, zIndex: scale > 1 ? 1 : 0 };
   };
@@ -208,7 +208,7 @@ export function DocuMindWalkthrough() {
 
         {/* What this stage did */}
         <div className="min-h-[19rem]">
-          <p className="text-[15px] leading-relaxed text-ink-2">{caption[key]}</p>
+          <p className="text-[17px] leading-relaxed text-ink-2">{caption[key]}</p>
           <ol key={`${qi}-${key}`} className="mt-4 space-y-2.5">
             {list.map((r, n) => {
               const c = chunks[String(r.i)];

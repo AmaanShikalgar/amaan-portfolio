@@ -202,7 +202,7 @@ export function AskResume() {
         Search my resume
       </label>
       <div className="flex items-end gap-4 border-b-2 border-ink pb-3">
-        <span className="font-serif text-3xl italic text-muted md:text-4xl" aria-hidden>
+        <span className="font-serif text-3xl text-muted md:text-4xl" aria-hidden>
           ?
         </span>
         <input

@@ -142,11 +142,11 @@ export function Guestbook() {
           <h2 className="font-serif text-5xl leading-[0.95] md:text-6xl">
             Leave a <em>note.</em>
           </h2>
-          <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-ink-2">
+          <p className="mt-6 max-w-sm text-[17px] leading-relaxed text-ink-2">
             This guestbook runs on the WebSocket server I wrote for SyncChat. New notes appear for everyone reading,
             the moment they&apos;re posted.
           </p>
-          <p className="mt-6 flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-ink-2">
+          <p className="mt-6 flex items-center gap-2 text-sm text-ink-2">
             <span className="relative flex h-2 w-2">
               {status === "live" && <span className="absolute inset-0 animate-ping rounded-full bg-[#2f9e5b] opacity-60" />}
               <span
@@ -214,7 +214,7 @@ export function Guestbook() {
                 </li>
               ))}
             {status !== "waking" && notes.length === 0 && (
-              <li className="py-6 font-serif text-xl italic text-muted">No notes yet. Be the first.</li>
+              <li className="py-6 font-serif text-xl text-muted">No notes yet. Be the first.</li>
             )}
             {notes.map((n) => (
               <li key={n.id} className={`border-b border-rule py-5 ${n.id === fresh ? "reveal" : ""}`}>

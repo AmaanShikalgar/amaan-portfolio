@@ -153,7 +153,7 @@ export async function ContributionGraph() {
         <span>
           Commits, pull requests and issues across public and private repositories, last 12 months. Updated daily.
         </span>
-        <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider">
+        <span className="flex items-center gap-1.5 text-sm">
           Less
           {fill.map((f, i) => (
             <span key={i} className="h-2.5 w-2.5 rounded-[1.5px]" style={{ background: f }} />

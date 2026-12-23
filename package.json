@@ -8,9 +8,11 @@
     "start": "next start"
   },
   "dependencies": {
-    "@fontsource-variable/inter-tight": "^5.3.1",
+    "@fontsource-variable/anek-latin": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",
+    "@fontsource/nanum-pen-script": "^5.3.1",
+    "@fontsource/pixelify-sans": "^5.3.1",
     "@types/three": "^0.187.0",
     "next": "16.2.10",
     "react": "19.2.4",
