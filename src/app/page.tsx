@@ -44,7 +44,7 @@ export default function Home() {
               ["Looking for", now.looking],
             ].map(([k, v]) => (
               <div key={k}>
-                <h2 className="mb-1 font-hand text-3xl leading-none">{k}</h2>
+                <h2 className="mb-1 font-semibold">{k}</h2>
                 <p className="text-ink-2">{v}</p>
               </div>
             ))}
@@ -52,7 +52,7 @@ export default function Home() {
         </section>
 
         {/* Ask my resume */}
-        <section id="ask" className="no-print border-t border-ink py-24 md:py-32">
+        <section id="ask" className="no-print py-24 md:py-32">
           <div className="mb-12 grid gap-6 md:grid-cols-12 md:gap-x-8">
             <div className="md:col-span-6">
               <h2 className="font-serif text-5xl leading-[0.95] md:text-7xl">
@@ -71,7 +71,7 @@ export default function Home() {
         <section id="work" className="pt-24 md:pt-32">
           <SectionHead
             title="Selected work"
-            aside={<p className="no-print tape rotate-2 px-5 py-2.5 font-hand text-2xl leading-none">Five projects, all live. Click a screenshot to open it.</p>}
+            aside={<p className="no-print label">Five projects, all live. Click a screenshot to open it.</p>}
           />
           <div className="space-y-28 md:space-y-40">
             {projects.map((p) => (
@@ -158,7 +158,7 @@ export default function Home() {
               </p>
               </div>
               <div>
-                <p className="mb-3 font-hand text-3xl leading-none">Education & community</p>
+                <p className="mb-3 text-lg font-semibold">Education & community</p>
                 <p className="text-[17px] leading-relaxed text-ink-2">{education}</p>
                 <ul className="mt-3 space-y-1.5 text-[17px] leading-relaxed text-ink-2">
                   {leadership.map((l) => (
@@ -167,7 +167,7 @@ export default function Home() {
                 </ul>
               </div>
               <div>
-                <p className="mb-3 font-hand text-3xl leading-none">Publication</p>
+                <p className="mb-3 text-lg font-semibold">Publication</p>
                 <a
                   href={publication.url}
                   target="_blank"
@@ -183,7 +183,7 @@ export default function Home() {
 
             <div className="space-y-12 md:col-span-5 md:col-start-8">
               <div>
-                <p className="mb-3 font-hand text-3xl leading-none">Experience</p>
+                <p className="mb-3 text-lg font-semibold">Experience</p>
                 <ol className="space-y-7">
                   {experience.map((e) => (
                     <li key={e.org}>
@@ -200,7 +200,7 @@ export default function Home() {
               </div>
 
               <div>
-                <p className="mb-3 font-hand text-3xl leading-none">Tools I use</p>
+                <p className="mb-3 text-lg font-semibold">Tools I use</p>
                 <dl className="space-y-2.5 text-[17px]">
                   {skills.map(([k, v]) => (
                     <div key={k} className="grid grid-cols-[8.5rem_1fr] gap-3">
@@ -218,7 +218,7 @@ export default function Home() {
         </section>
 
         {/* Pune in ink, full bleed. Its paper was made transparent, so only the ink sits on the page's own
-            notebook paper; the bottom fades out so the street has no hard edge. */}
+            paper; the bottom fades out so the street has no hard edge. */}
         <figure className="no-print relative left-1/2 mt-24 w-screen -translate-x-1/2 md:mt-32">
           <picture>
             <source media="(min-width: 768px)" srcSet="/plates/pune-2000.webp" />
@@ -247,11 +247,11 @@ export default function Home() {
       <footer id="contact" className="overflow-hidden bg-[#1b3fa0] text-paper">
         <div className="relative z-10 mx-auto max-w-[1320px] px-5 pt-4 md:px-10 md:pt-8">
           <h2 className="max-w-[14ch] font-serif text-6xl leading-[0.95] md:text-8xl">
-            Hiring, or building something? <em className="!bg-none text-[#ffd45c]">Say hello.</em>
+            Hiring, or building something? <em className="!bg-none text-[#f1d56b]">Say hello.</em>
           </h2>
           <a
             href={`mailto:${profile.email}`}
-            className="mt-10 inline-block break-all font-serif text-[1.35rem] underline decoration-paper/40 decoration-1 underline-offset-8 transition hover:decoration-[#ffd45c] sm:text-3xl md:text-5xl"
+            className="mt-10 inline-block break-all font-serif text-[1.35rem] underline decoration-paper/40 decoration-1 underline-offset-8 transition hover:decoration-[#f1d56b] sm:text-3xl md:text-5xl"
           >
             {profile.email}
           </a>

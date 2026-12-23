@@ -18,7 +18,7 @@ export async function iconArt(px: number, radius: number) {
           justifyContent: "center",
           background: "#161513",
           borderRadius: radius,
-          color: "#f8fafc",
+          color: "#f4f4f0",
           fontFamily: "Serif",
           fontStyle: "italic",
           fontSize: px * 0.86,
@@ -26,7 +26,7 @@ export async function iconArt(px: number, radius: number) {
           paddingTop: px * 0.06,
         }}
       >
-        A<span style={{ color: "#ffd45c" }}>.</span>
+        A<span style={{ color: "#f1d56b" }}>.</span>
       </div>
     ),
     { width: px, height: px, fonts: [{ name: "Serif", data: serif, style: "italic", weight: 400 }] },

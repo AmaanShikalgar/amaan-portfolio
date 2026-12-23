@@ -2,18 +2,18 @@
 
 /* Fonts are bundled from @fontsource (imported in layout.tsx), so builds never fetch from Google. */
 :root {
-  --paper: #f8fafc;
-  --paper-2: #e8eef7;
-  --ink: #1d2433;
-  --ink-2: #3a4357;
-  --muted: #566074; /* passes WCAG AA for small text on paper and paper-2 */
-  --rule: #c3cfe2;
-  --signal: #2a55d4;
+  --paper: #f4f4f0;
+  --paper-2: #eaeae4;
+  --ink: #17181b;
+  --ink-2: #3b3d43;
+  --muted: #5f626a; /* passes WCAG AA for small text on paper and paper-2 */
+  --rule: #d9dad4;
+  --signal: #2f5be0;
   /* Tape, labels and notes. */
-  --sun: #ffd45c;
-  --mint: #a9e8c0;
-  --pink: #ffa3c4;
-  --sky: #b9cbf7;
+  --sun: #f1d56b;
+  --mint: #bfe3cc;
+  --pink: #f0a3c0;
+  --sky: #c2cff3;
 }
 
 @theme inline {
@@ -111,14 +111,20 @@ body {
   background: linear-gradient(transparent 58%, var(--sun) 58% 92%, transparent 92%);
 }
 
-/* Notebook paper: ruled lines and a margin line, scrolling with the page. */
+/* Notebook paper: ruled lines and a margin line. Only behind the desk and the end of the scroll opening. */
 @media screen {
-  body,
-  .notebook {
+  .notebook,
+  .desk::before {
     background:
-      linear-gradient(#f3b6c4, #f3b6c4) max(12px, calc(50% - 650px)) 0 / 1px 100% no-repeat,
-      linear-gradient(transparent 31px, #d9e4f2 31px) 0 var(--lines, 0px) / 100% 32px,
+      linear-gradient(#ecd9dc, #ecd9dc) max(12px, calc(50% - 626px)) 0 / 1px 100% no-repeat,
+      linear-gradient(transparent 31px, #e4e5e0 31px) 0 var(--lines, 0px) / 100% 32px,
       var(--paper);
+  }
+  .desk::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    mask-image: linear-gradient(#000 78%, transparent);
   }
 }
 
@@ -352,12 +358,6 @@ html[data-hero]:not([data-hero-done]) #top .reveal {
   .scroll-line { animation: none; }
 }
 
-/* A strip of torn tape, for things stuck to the page below the desk. */
-.tape {
-  background: var(--sun);
-  clip-path: polygon(0 0, 1.5% 20%, 0 40%, 1.5% 60%, 0 80%, 1.5% 100%, 98.5% 100%, 100% 80%, 98.5% 60%, 100% 40%, 98.5% 20%, 100% 0);
-}
-
 /* ---------- The desk (components/desk.tsx) ---------- */
 .desk {
   position: relative;
@@ -389,7 +389,7 @@ html[data-hero]:not([data-hero-done]) #top .reveal {
   display: none;
 }
 .desk-item {
-  filter: drop-shadow(0 2px 2px rgb(29 36 51 / 0.16));
+  filter: drop-shadow(0 1px 1px rgb(23 24 27 / 0.08)) drop-shadow(0 8px 14px rgb(23 24 27 / 0.08));
   transition: filter 0.2s;
 }
 .desk-item[data-held],
@@ -397,7 +397,7 @@ html[data-hero]:not([data-hero-done]) #top .reveal {
   cursor: grabbing;
 }
 .desk-item[data-held] {
-  filter: drop-shadow(0 16px 14px rgb(29 36 51 / 0.26));
+  filter: drop-shadow(0 16px 14px rgb(23 24 27 / 0.26));
 }
 .desk-hand {
   font-family: var(--font-hand);
@@ -407,7 +407,7 @@ html[data-hero]:not([data-hero-done]) #top .reveal {
 }
 .desk-photo {
   background: #fff;
-  padding: 10px 10px 0;
+  padding: 9px 9px 0;
 }
 .desk-photo img {
   display: block;
@@ -416,20 +416,21 @@ html[data-hero]:not([data-hero-done]) #top .reveal {
   pointer-events: none;
 }
 .desk-photo p {
-  padding: 10px 0 11px;
+  padding: 9px 0 10px;
   text-align: center;
-  font: 25px/1 var(--font-hand);
+  font: 22px/1 var(--font-hand);
+  color: var(--ink-2);
 }
 .desk-photo::before {
   content: "";
   position: absolute;
   left: 50%;
-  top: -14px;
-  width: 78px;
-  height: 26px;
-  margin-left: -39px;
+  top: -12px;
+  width: 66px;
+  height: 23px;
+  margin-left: -33px;
   background: var(--tape);
-  opacity: 0.88;
+  opacity: 0.9;
   transform: rotate(var(--tilt));
   clip-path: polygon(0 0, 3% 20%, 0 40%, 3% 60%, 0 80%, 3% 100%, 97% 100%, 100% 80%, 97% 60%, 100% 40%, 97% 20%, 100% 0);
 }
@@ -441,6 +442,10 @@ html[data-hero]:not([data-hero-done]) #top .reveal {
 }
 [data-fold="left"] > .desk-fold {
   --crease: 42%;
+}
+/* Torn ends. */
+.desk-fold {
+  clip-path: polygon(0 0, 2% 17%, 0 34%, 2% 50%, 0 67%, 2% 84%, 0 100%, 100% 100%, 98% 84%, 100% 67%, 98% 50%, 100% 34%, 98% 17%, 100% 0);
 }
 .desk-half {
   transform-origin: var(--crease) 50%;
@@ -462,10 +467,10 @@ html[data-hero]:not([data-hero-done]) #top .reveal {
   transition: opacity 0.25s;
 }
 .desk-right::after {
-  background: linear-gradient(90deg, transparent var(--crease), rgb(29 36 51 / 0.2) var(--crease), rgb(255 255 255 / 0.35) 88%);
+  background: linear-gradient(90deg, transparent var(--crease), rgb(23 24 27 / 0.2) var(--crease), rgb(255 255 255 / 0.35) 88%);
 }
 .desk-left::after {
-  background: linear-gradient(270deg, transparent calc(100% - var(--crease)), rgb(29 36 51 / 0.2) calc(100% - var(--crease)), rgb(255 255 255 / 0.35) 88%);
+  background: linear-gradient(270deg, transparent calc(100% - var(--crease)), rgb(23 24 27 / 0.2) calc(100% - var(--crease)), rgb(255 255 255 / 0.35) 88%);
 }
 [data-fold="right"] .desk-right {
   transform: rotateY(-52deg);
@@ -478,72 +483,70 @@ html[data-hero]:not([data-hero-done]) #top .reveal {
   opacity: 1;
 }
 .desk-label {
-  padding: 9px 16px 7px;
-  font-size: 28px;
+  padding: 7px 15px 6px;
+  font-size: 23px;
   line-height: 1;
   white-space: nowrap;
 }
 .desk-label.desk-pixel {
-  padding: 8px 13px;
-  font-size: 18px;
+  padding: 7px 13px;
+  font-size: 14px;
+  letter-spacing: 0.03em;
 }
 .desk-note {
-  width: 166px;
-  padding: 15px 16px 14px;
+  width: 140px;
+  padding: 13px 15px;
 }
 .desk-note b {
   display: block;
   font-weight: 650;
-  font-size: 33px;
+  font-size: 27px;
   line-height: 1;
   letter-spacing: -0.02em;
 }
 .desk-note span {
   display: block;
-  margin-top: 6px;
-  font-size: 16px;
+  margin-top: 4px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1.2;
 }
-/* A die-cut sticker: a white edge all round, then the shadow. */
-.desk-sticker,
-.desk-sticker[data-held] {
-  filter: drop-shadow(4px 0 #fff) drop-shadow(-4px 0 #fff) drop-shadow(0 4px #fff) drop-shadow(0 -4px #fff) drop-shadow(0 3px 3px rgb(29 36 51 / 0.3));
-}
 .desk-arrow {
   position: absolute;
-  width: 48px;
+  width: 40px;
   height: 44px;
   overflow: visible;
   fill: none;
   stroke: var(--ink);
-  stroke-width: 2;
+  stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .desk-hi {
   position: absolute;
-  left: 590px;
-  top: 194px;
-  font-size: 36px;
+  left: 640px;
+  top: 184px;
+  font-size: 31px;
   line-height: 1;
 }
 .desk-hint {
   position: absolute;
-  left: 378px;
-  top: 664px;
-  font-size: 29px;
+  left: 188px;
+  top: 752px;
+  font-size: 25px;
   line-height: 1;
+  color: var(--ink-2);
 }
 .desk-hint-arrow {
-  left: 412px;
-  top: 614px;
+  left: 300px;
+  top: 704px;
 }
 .desk-name {
-  width: 520px;
-  height: 158px;
+  width: 420px;
+  height: 128px;
   transform-origin: 0 0;
-  outline: calc(2px / var(--zoom, 1)) solid var(--signal);
+  outline: calc(1.5px / var(--zoom, 1)) solid var(--signal);
+  background: rgb(255 255 255 / 0.45);
 }
 .desk-name > svg {
   display: block;
@@ -553,10 +556,10 @@ html[data-hero]:not([data-hero-done]) #top .reveal {
 }
 .desk-mascot {
   position: absolute;
-  left: 55%;
+  left: 62%;
   bottom: 100%;
-  margin-bottom: -12px;
-  font-size: 52.6px;
+  margin-bottom: -8px;
+  font-size: 34px;
 }
 .desk-name i {
   position: absolute;
@@ -570,61 +573,62 @@ html[data-hero]:not([data-hero-done]) #top .reveal {
 }
 .desk-name i::after {
   content: "";
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
   background: #fff;
-  border: 2px solid var(--signal);
+  border: 1.5px solid var(--signal);
 }
 .desk-size {
   position: absolute;
-  left: 0;
+  left: 50%;
   top: 100%;
   margin-top: 9px;
-  padding: 6px 9px;
+  padding: 5px 7px;
   background: var(--signal);
   color: #fff;
-  font: 15px/1 var(--font-pixel);
+  font: 12px/1 var(--font-pixel);
   white-space: nowrap;
-  transform-origin: 0 0;
-  transform: scale(calc(1 / var(--zoom, 1)));
+  transform-origin: 50% 0;
+  transform: translateX(-50%) scale(calc(1 / var(--zoom, 1)));
 }
 .desk-copy {
   position: absolute;
   left: 370px;
-  top: 454px;
+  top: 420px;
   width: 660px;
   text-align: center;
   pointer-events: none;
 }
 .desk-copy h1 {
   font-weight: 650;
-  font-size: 41px;
+  font-size: 38px;
   line-height: 1.12;
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
-/* A chunky pixel-cornered key. It sinks when pressed. */
+/* A pixel-cornered key. It sinks when pressed. */
 .desk-button {
-  --edge: 5px;
+  --edge: 4px;
   position: relative;
   display: inline-flex;
+  flex-direction: row-reverse;
   align-items: center;
-  gap: 16px;
-  margin-top: 22px;
-  padding: 15px 18px 19px 24px;
+  gap: 14px;
+  margin-top: 26px;
+  padding: 9px 20px 9px 9px;
   pointer-events: auto;
-  font: 22px/1 var(--font-pixel);
-  color: var(--ink);
-  background: linear-gradient(var(--sun) calc(100% - 7px), #d99a12 calc(100% - 7px));
+  font: 16px/1 var(--font-pixel);
+  color: var(--paper);
+  background: var(--ink);
   clip-path: polygon(0 var(--edge), var(--edge) var(--edge), var(--edge) 0, calc(100% - var(--edge)) 0, calc(100% - var(--edge)) var(--edge), 100% var(--edge), 100% calc(100% - var(--edge)), calc(100% - var(--edge)) calc(100% - var(--edge)), calc(100% - var(--edge)) 100%, var(--edge) 100%, var(--edge) calc(100% - var(--edge)), 0 calc(100% - var(--edge)));
   transition: transform 0.12s;
 }
 .desk-button svg {
-  width: 36px;
-  height: 36px;
-  padding: 9px;
-  background: var(--ink);
-  fill: var(--sun);
+  width: 28px;
+  height: 28px;
+  padding: 7px;
+  background: var(--signal);
+  fill: #fff;
 }
 .desk-button:hover svg path {
   animation: desk-drop 0.5s steps(4) infinite;
@@ -637,11 +641,11 @@ html[data-hero]:not([data-hero-done]) #top .reveal {
   transform: translateY(-2px);
 }
 .desk-button:active {
-  transform: translateY(4px);
+  transform: translateY(2px);
 }
 .desk-button:focus-visible {
   outline: none;
-  background: linear-gradient(#fff calc(100% - 7px), var(--signal) calc(100% - 7px));
+  background: var(--signal);
 }
 .desk[data-phone] .desk-arrow,
 .desk[data-phone] .desk-hint {
@@ -652,18 +656,18 @@ html[data-hero]:not([data-hero-done]) #top .reveal {
   visibility: hidden;
 }
 .desk[data-phone] .desk-hi {
-  left: 32px;
-  top: 192px;
-  font-size: 31px;
+  left: 46px;
+  top: 184px;
+  font-size: 27px;
 }
 .desk[data-phone] .desk-name {
-  width: 336px;
+  width: 312px;
   height: 92px;
 }
 .desk[data-phone] .desk-mascot {
-  left: 40%;
-  margin-bottom: -7px;
-  font-size: 42px;
+  left: 44%;
+  margin-bottom: -6px;
+  font-size: 34px;
 }
 .desk[data-phone] .desk-mascot button {
   width: 2em;
@@ -671,9 +675,9 @@ html[data-hero]:not([data-hero-done]) #top .reveal {
 }
 .desk[data-phone] .desk-copy {
   left: 20px;
-  top: 382px;
+  top: 384px;
   width: 350px;
 }
 .desk[data-phone] .desk-copy h1 {
-  font-size: 30px;
+  font-size: 28px;
 }

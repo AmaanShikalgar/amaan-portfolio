@@ -37,8 +37,9 @@ export function ScrollHero() {
       .then(async ({ runStage, T }) => {
         const span = (p: number, a: number, b: number) => Math.min(1, Math.max(0, (p - a) / (b - a)));
         const onProgress = (p: number) => {
-          // Its ruled lines move with the page, so they meet the page's own lines as it fades.
-          canvas.current?.style.setProperty("--lines", `${-(window.scrollY % 32)}px`);
+          // Its ruled lines move with the page, so they meet the desk's own lines as it fades.
+          const desk = document.getElementById("top")!.getBoundingClientRect().top;
+          canvas.current?.style.setProperty("--lines", `${desk % 32}px`);
           root.style.setProperty("--hero-nav", span(p, T.navA, T.navB).toFixed(3));
           root.style.setProperty("--hero-logo", span(p, T.landA, T.landB).toFixed(3));
           root.toggleAttribute("data-hero-nav", p > T.navA + 0.05);

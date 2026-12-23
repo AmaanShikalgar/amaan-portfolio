@@ -89,16 +89,16 @@ export function DocuMindWalkthrough() {
     let opacity = 1;
     let scale = 1;
     if (key !== "index") opacity = 0.28;
-    if (key === "bm25" && sets.bm25.has(i)) [bg, opacity] = ["#1d2433", 1];
+    if (key === "bm25" && sets.bm25.has(i)) [bg, opacity] = ["#17181b", 1];
     if (key === "dense" && sets.dense.has(i)) [bg, opacity] = ["#e08a1e", 1];
-    if (key === "dense" && sets.bm25.has(i) && !sets.dense.has(i)) [bg, opacity] = ["#1d2433", 0.35];
+    if (key === "dense" && sets.bm25.has(i) && !sets.dense.has(i)) [bg, opacity] = ["#17181b", 0.35];
     if (key === "fused" && sets.fused.has(i)) {
       opacity = 1;
-      bg = sets.bm25.has(i) && sets.dense.has(i) ? "#2a55d4" : sets.bm25.has(i) ? "#1d2433" : "#e08a1e";
+      bg = sets.bm25.has(i) && sets.dense.has(i) ? "#2f5be0" : sets.bm25.has(i) ? "#17181b" : "#e08a1e";
     }
     if (key === "final") {
-      if (sets.final.has(i)) [bg, opacity, scale] = ["#2a55d4", 1, 1.9];
-      else if (sets.fused.has(i)) [bg, opacity] = ["#1d2433", 0.3];
+      if (sets.final.has(i)) [bg, opacity, scale] = ["#2f5be0", 1, 1.9];
+      else if (sets.fused.has(i)) [bg, opacity] = ["#17181b", 0.3];
     }
     return { background: bg, opacity, transform: `scale(${scale})`, zIndex: scale > 1 ? 1 : 0 };
   };

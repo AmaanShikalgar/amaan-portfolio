@@ -11,11 +11,11 @@ const STAGE = { wide: [1400, 880], phone: [390, 760] } as const;
 const PHONE = 768;
 
 type Place = [x: number, y: number, rotate: number, scale?: number] | null;
-type Props = { d: Place; p: Place; className?: string; style?: React.CSSProperties; children: React.ReactNode };
+type Props = { d: Place; p: Place; demo?: string; className?: string; style?: React.CSSProperties; children: React.ReactNode };
 
-function Item({ d, p, className = "", style, children }: Props) {
+function Item({ d, p, demo, className = "", style, children }: Props) {
   return (
-    <div data-item data-d={JSON.stringify(d)} data-p={JSON.stringify(p)} className={`desk-item ${className}`} style={style}>
+    <div data-item data-demo={demo} data-d={JSON.stringify(d)} data-p={JSON.stringify(p)} className={`desk-item ${className}`} style={style}>
       {children}
     </div>
   );
@@ -34,7 +34,7 @@ function Fold({ children, className }: { children: React.ReactNode; className: s
 }
 
 function Photo({ src, alt, caption, width, tape, tilt = -3, ratio = "5 / 4", at = "50% 50%", ...place }: {
-  src: string; alt: string; caption: string; width: number; tape: string; tilt?: number; ratio?: string; at?: string; d: Place; p: Place;
+  src: string; alt: string; caption: string; width: number; tape: string; tilt?: number; ratio?: string; at?: string; demo?: string; d: Place; p: Place;
 }) {
   return (
     <Item {...place} className="desk-photo" style={{ width, "--tape": tape, "--tilt": `${tilt}deg` } as React.CSSProperties}>
@@ -58,30 +58,13 @@ for (const ch of "AMAAN") {
 }
 const NAME_W = cursor + 0.2;
 
-// A glass of cutting chai, one character per pixel.
-const CHAI = [
-  "...ss..ss.....",
-  "....ss..ss....",
-  "...ss..ss.....",
-  ".kkkkkkkkkkkk.",
-  ".kffffffffffk.",
-  ".kcccccccccck.",
-  ".kchcchcchcck.",
-  ".kchcchcchcck.",
-  "..khcchcchck..",
-  "..khcchcchck..",
-  "..khcchcchck..",
-  "..khcchcchck..",
-  "..kddddddddk..",
-  "..kddddddddk..",
-  "..kkkkkkkkkk..",
-];
-const CHAI_INK: Record<string, string> = { s: "#8fa3c4", w: "#e4eefb", k: "#1d2433", f: "#f3d3a4", c: "#cf8142", h: "#e6a765", d: "#a75f2b" };
+// The sticker: </> in pixels.
+const CODE = ["...#....#.#...", "..#.....#..#..", ".#.....#....#.", "#......#.....#", ".#....#.....#.", "..#...#....#..", "...#..#...#..."];
 
 const ARROWS: { d: [number, number]; path: string }[] = [
-  { d: [430, 190], path: "M2 2c18 2 30 12 36 32M28 25l10 10 5-13" },
-  { d: [930, 192], path: "M44 2C26 4 13 14 8 34M1 23l6 12 11-9" },
-  { d: [380, 350], path: "M2 40C20 38 34 26 42 6M29 12L43 4l4 15" },
+  { d: [438, 170], path: "M2 2c18 2 30 12 36 32M28 25l10 10 5-13" },
+  { d: [904, 176], path: "M44 2C26 4 13 14 8 34M1 23l6 12 11-9" },
+  { d: [446, 268], path: "M2 40C20 38 34 26 42 6M29 12L43 4l4 15" },
 ];
 
 export function Desk() {
@@ -97,7 +80,7 @@ export function Desk() {
     const { signal } = abort;
 
     let scale = 1;
-    let base = 158;
+    let base = 128;
     let top = 10;
     // One moving thing: where it lives (home), where it is, and its spring.
     type Body = { el: HTMLElement; hx: number; hy: number; hr: number; s: number; x: number; y: number; r: number; vx: number; vy: number; vr: number; held: boolean; lean: number };
@@ -134,7 +117,7 @@ export function Desk() {
       stage.style.width = `${w}px`;
       stage.style.height = `${h}px`;
       stage.style.transform = `scale(${scale}) translate(-50%, -50%)`;
-      base = phone ? 92 : 158;
+      base = phone ? 92 : 128;
       for (const b of bodies) {
         const at = JSON.parse((phone ? b.el.dataset.p : b.el.dataset.d) ?? "null") as Place;
         b.el.hidden = !at;
@@ -227,28 +210,31 @@ export function Desk() {
       }, { signal });
     };
 
+    const grab = (b: Body) => {
+      b.held = true;
+      b.lean = 0;
+      b.vx = b.vy = 0;
+      b.el.style.zIndex = String(++top);
+      b.el.setAttribute("data-held", "");
+    };
+    const shift = (b: Body, dx: number, dy: number) => {
+      b.x += dx;
+      b.y += dy;
+      b.lean += calm ? 0 : dx * 0.5;
+    };
+    const drop = (b: Body) => {
+      b.held = false;
+      b.el.removeAttribute("data-held");
+      if (calm) Object.assign(b, { x: b.hx, y: b.hy, r: b.hr, vr: 0 });
+    };
+    const stretch = (dx: number, dy: number) => {
+      const grow = ((pin.cx ? dx : -dx) / name.offsetWidth + (pin.cy ? dy : -dy) / name.offsetHeight) / 2;
+      zoom = Math.max(0.4, Math.min(2.1, zoom + grow));
+      window.dispatchEvent(new CustomEvent(REACT_EVENT, { detail: zoom > 1.25 ? "starstruck" : zoom < 0.75 ? "surprised" : "sparkle" }));
+    };
+
     for (const b of bodies) {
-      drag(
-        b.el,
-        () => {
-          b.held = true;
-          b.lean = 0;
-          b.vx = b.vy = 0;
-          b.el.style.zIndex = String(++top);
-          b.el.setAttribute("data-held", "");
-        },
-        (dx, dy) => {
-          b.x += dx;
-          b.y += dy;
-          b.lean += calm ? 0 : dx * 0.5;
-        },
-        () => {
-          b.held = false;
-          b.el.removeAttribute("data-held");
-          if (calm) Object.assign(b, { x: b.hx, y: b.hy, r: b.hr, vr: 0 });
-        },
-        "button, [data-corner]",
-      );
+      drag(b.el, () => grab(b), (dx, dy) => shift(b, dx, dy), () => drop(b), "button, [data-corner]");
       // Fold whichever end is being touched.
       const fold = (e: PointerEvent) => {
         const r = b.el.getBoundingClientRect();
@@ -271,11 +257,7 @@ export function Desk() {
           zoomV = 0;
           name.style.zIndex = String(++top);
         },
-        (dx, dy) => {
-          const grow = ((cx ? dx : -dx) / name.offsetWidth + (cy ? dy : -dy) / name.offsetHeight) / 2;
-          zoom = Math.max(0.4, Math.min(2.1, zoom + grow));
-          window.dispatchEvent(new CustomEvent(REACT_EVENT, { detail: zoom > 1.25 ? "starstruck" : zoom < 0.75 ? "surprised" : "sparkle" }));
-        },
+        stretch,
         () => {
           stretching = false;
           if (calm) [zoom, zoomV] = [1, 0];
@@ -283,12 +265,101 @@ export function Desk() {
       );
     }
 
+    // Until someone touches the desk it shows what it can do, one thing at a time, while it is on screen.
+    let auto = !calm;
+    let onScreen = false;
+    let letGo: (() => void) | null = null; // undoes whatever the demo is holding
+    const takeOver = () => {
+      if (!auto) return;
+      auto = false;
+      letGo?.();
+      wake();
+    };
+    const demo = async () => {
+      const stopped = new Error("demo stopped");
+      const pause = async (ms: number) => {
+        await new Promise((r) => setTimeout(r, ms));
+        if (!auto) throw stopped;
+      };
+      const glide = async (dx: number, dy: number, ms: number, move: (dx: number, dy: number) => void) => {
+        const t0 = performance.now();
+        let done = 0;
+        while (done < 1) {
+          await new Promise(requestAnimationFrame);
+          if (!auto) throw stopped;
+          const k = Math.min(1, (performance.now() - t0) / ms);
+          const eased = k * k * (3 - 2 * k);
+          move(dx * (eased - done), dy * (eased - done));
+          done = eased;
+        }
+      };
+      const hold = async (undo: () => void, act: () => Promise<void>) => {
+        letGo = undo;
+        wake();
+        await act();
+        letGo = null;
+        undo();
+        wake();
+      };
+      const find = (key: string) => bodies.find((b) => b.el.dataset.demo === key && !b.el.hidden);
+      const lift = async (key: string, path: [number, number][], ms: number) => {
+        const b = find(key);
+        if (!b) return;
+        grab(b);
+        await hold(() => drop(b), async () => {
+          for (const [dx, dy] of path) await glide(dx, dy, ms, (x, y) => shift(b, x, y));
+        });
+        await pause(700);
+      };
+      const crease = async (key: string, side: "left" | "right") => {
+        const b = find(key);
+        if (!b) return;
+        b.el.setAttribute("data-fold", side);
+        await hold(() => b.el.removeAttribute("data-fold"), () => pause(700));
+        await pause(160);
+      };
+      const landed = () => {
+        const html = document.documentElement;
+        return onScreen && !document.hidden && (!html.hasAttribute("data-hero") || html.hasAttribute("data-hero-done"));
+      };
+
+      for (;;) {
+        do await pause(1200);
+        while (!landed());
+        pin = { cx: 1, cy: 1 };
+        stretching = true;
+        zoomV = 0;
+        await hold(() => { stretching = false; }, () => glide(name.offsetWidth * 0.23, name.offsetHeight * 0.23, 700, stretch));
+        await pause(900);
+        await crease("api", "right");
+        await crease("ai", "left");
+        await crease("role", "right");
+        await lift("bash", [[52, -46], [54, 26]], 460);
+        await crease("n1", "right");
+        await crease("n2", "right");
+        await crease("n3", "right");
+        await lift("code", [[36, -62]], 420);
+        await pause(5000);
+      }
+    };
+    // Capture: this runs before the item's own handlers, so the visitor starts from a clean desk.
+    const touched = (e: PointerEvent) => {
+      if ((e.target as Element).closest("[data-item], [data-name]")) takeOver();
+    };
+    box.addEventListener("pointerover", touched, { signal, capture: true });
+    box.addEventListener("pointerdown", touched, { signal, capture: true });
+    signal.addEventListener("abort", () => { auto = false; });
+    const seen = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }, { threshold: 0.6 });
+    seen.observe(box);
+    if (auto) demo().catch(() => {}); // ends by throwing once someone takes over
+
     layout();
     const watch = new ResizeObserver(layout);
     watch.observe(box);
     return () => {
       abort.abort();
       watch.disconnect();
+      seen.disconnect();
     };
   }, []);
 
@@ -303,29 +374,29 @@ export function Desk() {
           </svg>
         ))}
 
-        <Photo src="/desk/bash.webp" alt="Bash, a ticketing site, on its home page" caption="Bash, live now" width={262} tape="var(--pink)" ratio="1.5" d={[62, 150, -6]} p={[14, 88, -6, 0.45]} />
-        <Photo src="/desk/documind.webp" alt="DocuMind: an answer beside the PDF page it cites" caption="DocuMind cites the page" width={246} tape="var(--sky)" tilt={4} at="100% 40%" d={[1106, 128, 5]} p={[258, 74, 5, 0.45]} />
-        <Photo src="/desk/deus.webp" alt="Deus Clothing storefront" caption="Deus, paid freelance" width={214} tape="var(--mint)" tilt={-6} d={[56, 508, 4]} p={null} />
-        <Photo src="/desk/pune.webp" alt="Ink drawing of an old Pune street under an orange sun" caption="where this gets built" width={250} tape="var(--sun)" tilt={3} ratio="4 / 3" at="50% 100%" d={[1086, 494, -4]} p={[250, 604, -5, 0.5]} />
+        <Photo src="/desk/bash.webp" alt="Bash, a ticketing site, on its home page" caption="Bash, live now" demo="bash" width={236} tape="var(--pink)" ratio="1.5" d={[72, 372, -5]} p={[14, 88, -5, 0.47]} />
+        <Photo src="/desk/documind.webp" alt="A PDF page in DocuMind with the cited passage highlighted" caption="DocuMind cites the page" width={204} tape="var(--sky)" tilt={4} ratio="1.08" d={[1092, 104, 5]} p={[274, 80, 5, 0.48]} />
+        <Photo src="/desk/pune.webp" alt="Ink drawing of an old Pune street under an orange sun" caption="where this gets built" width={204} tape="var(--sun)" tilt={3} ratio="1.08" at="50% 100%" d={[1032, 506, -4]} p={[272, 602, -4, 0.48]} />
 
-        <Item d={[322, 140, -3]} p={null}><Fold className="desk-label desk-pixel bg-[var(--mint)]">APIs + databases</Fold></Item>
-        <Item d={[918, 142, 3]} p={null}><Fold className="desk-label desk-pixel bg-[var(--sun)]">AI search + RAG</Fold></Item>
-        <Item d={[176, 408, -5]} p={[22, 332, -4, 0.8]}><Fold className="desk-label desk-hand bg-[var(--sun)]">full-stack developer</Fold></Item>
-        <Item d={[980, 372, 4]} p={[266, 326, 4, 0.8]}><Fold className="desk-label desk-hand bg-[var(--mint)]">Pune, India</Fold></Item>
+        <Item demo="api" d={[398, 132, -3]} p={null}><Fold className="desk-label desk-pixel bg-[var(--mint)]">APIs + databases</Fold></Item>
+        <Item demo="ai" d={[908, 138, 3]} p={null}><Fold className="desk-label desk-pixel bg-[var(--sun)]">AI search + RAG</Fold></Item>
+        <Item demo="role" d={[272, 318, -4]} p={[24, 322, -4, 0.85]}><Fold className="desk-label desk-hand bg-[var(--sun)]">full-stack developer</Fold></Item>
+        <Item d={[932, 316, 4]} p={[268, 320, 4, 0.85]}><Fold className="desk-label desk-hand bg-[var(--mint)]">Pune, India</Fold></Item>
 
-        <Item d={[424, 716, -3]} p={[14, 600, -4, 0.72]}><Fold className="desk-note bg-[var(--sky)]"><b>95%</b><span>right passage found, up from 74%</span></Fold></Item>
-        <Item d={[617, 728, 2]} p={[130, 634, 3, 0.72]}><Fold className="desk-note bg-[var(--sun)]"><b>88 s</b><span>to let in 1,000 guests in a load test</span></Fold></Item>
-        <Item d={[810, 714, -2]} p={null}><Fold className="desk-note bg-[var(--pink)]"><b>346</b><span>tests run on every pull request</span></Fold></Item>
+        <Item demo="n1" d={[458, 704, -3]} p={[16, 604, -3, 0.85]}><Fold className="desk-note bg-[var(--sky)]"><b>95%</b><span>right passage found, up from 74%</span></Fold></Item>
+        <Item demo="n2" d={[630, 722, 2]} p={[142, 624, 2, 0.85]}><Fold className="desk-note bg-[var(--sun)]"><b>88 s</b><span>to let in 1,000 guests in a load test</span></Fold></Item>
+        <Item demo="n3" d={[802, 702, -2]} p={null}><Fold className="desk-note bg-[var(--pink)]"><b>346</b><span>tests run on every pull request</span></Fold></Item>
 
-        <Item d={[296, 508, -8]} p={null} className="desk-sticker">
-          <svg viewBox="0 0 14 15" width={105} height={112} shapeRendering="crispEdges" role="img" aria-label="Pixel glass of cutting chai">
-            {CHAI.flatMap((row, y) => [...row].map((c, x) => CHAI_INK[c] && <rect key={`${x}-${y}`} x={x} y={y} width={1.02} height={1.02} fill={CHAI_INK[c]} />))}
+        <Item demo="code" d={[318, 632, -8]} p={null}>
+          <svg viewBox="0 0 20 15" width={76} height={58} shapeRendering="crispEdges" role="img" aria-label="Code sticker" className="block">
+            <path d="M1 0h18v1h1v13h-1v1H1v-1H0V1h1z" fill="var(--signal)" />
+            {CODE.flatMap((row, y) => [...row].map((c, x) => c === "#" && <rect key={`${x}-${y}`} x={x + 3} y={y + 4} width={1.04} height={1.04} fill="#fff" />))}
           </svg>
         </Item>
         <p className="desk-hand desk-hint">go on, move things</p>
-        <svg aria-hidden viewBox="0 0 48 44" className="desk-arrow desk-hint-arrow"><path d="M42 42C40 24 28 12 8 9M19 1L6 8l11 11" /></svg>
+        <svg aria-hidden viewBox="0 0 48 44" className="desk-arrow desk-hint-arrow"><path d="M4 42C16 40 26 30 30 10M20 18L31 8l8 12" /></svg>
 
-        <div data-name data-d="[440,236,0]" data-p="[27,224,0]" className="desk-name">
+        <div data-name data-d="[490,216,0]" data-p="[39,214,0]" className="desk-name">
           <svg role="img" aria-label="Amaan" viewBox={`0 0 ${NAME_W} 8.1`} preserveAspectRatio="none" shapeRendering="crispEdges">
             {blocks.map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width={1.02} height={1.02} />)}
           </svg>
@@ -333,7 +404,7 @@ export function Desk() {
           {["0,0", "1,0", "0,1", "1,1"].map((c) => (
             <i key={c} data-corner={c} style={{ left: `${+c[0] * 100}%`, top: `${+c[2] * 100}%`, cursor: c[0] === c[2] ? "nwse-resize" : "nesw-resize" }} />
           ))}
-          <span data-size className="desk-size">font-size: 158px</span>
+          <span data-size className="desk-size">font-size: 128px</span>
         </div>
 
         <div className="desk-copy">

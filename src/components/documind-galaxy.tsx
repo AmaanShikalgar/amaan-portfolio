@@ -97,20 +97,20 @@ export function DocuMindGalaxy() {
       // The question: a ring that faces the camera, plus threads to the five passages it keeps.
       const qMarker = new THREE.Mesh(
         new THREE.RingGeometry(0.045, 0.06, 40),
-        new THREE.MeshBasicMaterial({ color: "#2a55d4", side: THREE.DoubleSide, transparent: true }),
+        new THREE.MeshBasicMaterial({ color: "#2f5be0", side: THREE.DoubleSide, transparent: true }),
       );
-      const qDot = new THREE.Mesh(new THREE.CircleGeometry(0.02, 24), new THREE.MeshBasicMaterial({ color: "#2a55d4" }));
+      const qDot = new THREE.Mesh(new THREE.CircleGeometry(0.02, 24), new THREE.MeshBasicMaterial({ color: "#2f5be0" }));
       scene.add(qMarker, qDot);
       const lineGeo = new THREE.BufferGeometry();
       lineGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(5 * 2 * 3), 3));
       const lines = new THREE.LineSegments(
         lineGeo,
-        new THREE.LineBasicMaterial({ color: "#2a55d4", transparent: true, opacity: 0.55 }),
+        new THREE.LineBasicMaterial({ color: "#2f5be0", transparent: true, opacity: 0.55 }),
       );
       scene.add(lines);
 
       const ink = new THREE.Color("#161513");
-      const signal = new THREE.Color("#2a55d4");
+      const signal = new THREE.Color("#2f5be0");
       let target = { size: new Float32Array(n), alpha: new Float32Array(n), col: new Float32Array(n * 3) };
 
       const select = (k: number) => {

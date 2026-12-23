@@ -246,7 +246,7 @@ function Picture({ project }: { project: Project }) {
       width={project.image.w}
       height={project.image.h}
       alt={project.image.alt}
-      sizes="(min-width: 1024px) 760px, 100vw"
+      sizes="(min-width: 1320px) 1240px, 100vw"
       className="block h-auto w-full transition duration-700 group-hover:scale-[1.015]"
     />
   );
