@@ -397,7 +397,7 @@ export function Desk() {
         while (!landed());
         await carry("n2", 62, -58, 620);
         await pull(0, 0.5, -0.24, 0, 480);
-        await carry("documind", -212, 74, 900, 320);
+        await carry("me", -212, 74, 900, 320);
         await pull(1, 1, 0.36, 0.36, 760);
         await ripple([["api", "right"], ["ai", "right"], ["role", "right"], ["place", "right"]]);
         await wiggle("code");
@@ -440,7 +440,7 @@ export function Desk() {
         ))}
 
         <Photo src="/desk/bash.webp" alt="Bash, a ticketing site, on its home page" caption="Bash, live now" demo="bash" edge={-1} width={236} tape="var(--pink)" ratio="1.5" d={[54, 372, -5]} p={[14, 88, -5, 0.47]} />
-        <Photo src="/desk/documind.webp" alt="A PDF page in DocuMind with the cited passage highlighted" caption="DocuMind cites the page" demo="documind" edge={1} width={204} tape="var(--sky)" tilt={4} ratio="1.08" d={[1092, 104, 5]} p={[274, 80, 5, 0.48]} />
+        <Photo src="/desk/me.webp" alt="Amaan sitting on a rock ledge outside old rock-cut caves, looking away" caption="that's me" demo="me" edge={1} width={204} tape="var(--sky)" tilt={4} ratio="1.08" d={[1092, 104, 5]} p={[274, 80, 5, 0.48]} />
         <Photo src="/desk/pune.webp" alt="Ink drawing of an old Pune street under an orange sun" caption="where this gets built" demo="pune" edge={1} width={204} tape="var(--sun)" tilt={3} ratio="1.08" at="50% 100%" d={[1032, 506, -4]} p={[272, 602, -4, 0.48]} />
 
         <Item demo="api" d={[398, 132, -3]} p={null}><Fold className="desk-label desk-pixel bg-[var(--mint)]">APIs + databases</Fold></Item>
