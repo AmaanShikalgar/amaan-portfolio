@@ -8,6 +8,8 @@ export const profile = {
   email: "amaanshikalgar2003@gmail.com",
   github: "https://github.com/AmaanShikalgar",
   linkedin: "https://www.linkedin.com/in/amaan-shikalgar",
+  instagram: "https://www.instagram.com/amaxn_shikalgar",
+  x: "https://x.com/AmaanShikalgar1",
   resume: "/resume.pdf",
 };
 
