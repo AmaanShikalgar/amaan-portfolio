@@ -220,6 +220,7 @@ export async function runStage(
   canvas: HTMLCanvasElement,
   progress: () => number,
   onProgress: (p: number) => void,
+  startAt: () => number,
 ): Promise<StageHandle> {
   const [img] = await Promise.all([loadImage((window as Window & { __heroImg?: string }).__heroImg ?? heroImageUrl()), fontsReady()]);
 
@@ -373,6 +374,8 @@ export async function runStage(
     const rt = new THREE.WebGLRenderTarget(rw, rh);
     rt.texture.colorSpace = THREE.SRGBColorSpace;
     pose(T.touch);
+    // They are hidden once the particles take over; a resize after that must still sample the paint.
+    adam.visible = machines.visible = plaster.visible = true;
     spark.material.opacity = 0; // sample the paint, not the spark
     renderer.setRenderTarget(rt);
     renderer.clear();
@@ -501,7 +504,8 @@ export async function runStage(
   window.addEventListener("resize", onResize);
 
   // --- Loop: ease towards the scroll position, and sleep once settled past the end.
-  let shown = progress();
+  let shown = startAt();
+  let last = 0;
   let raf = 0;
   let running = false;
   const start = performance.now();
@@ -509,8 +513,12 @@ export async function runStage(
     const target = progress();
     // Trail the scroll, and cap how far one frame can move so a hard trackpad fling still plays
     // through the touch and the scatter instead of skipping past them.
-    const step = (target - shown) * 0.06;
-    shown += Math.sign(step) * Math.min(Math.abs(step), 0.008);
+    // Timed by the clock, so it plays at the same speed on 60 and 144 Hz screens.
+    const now = performance.now();
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    const step = (target - shown) * (1 - Math.exp(-3.7 * dt));
+    shown += Math.sign(step) * Math.min(Math.abs(step), 0.38 * dt);
     if (Math.abs(target - shown) < 0.0005) shown = target;
     const p = shown;
     const t = (performance.now() - start) / 1000;
@@ -542,6 +550,7 @@ export async function runStage(
   const wake = () => {
     if (running) return;
     running = true;
+    last = performance.now();
     raf = requestAnimationFrame(frame);
   };
   window.addEventListener("scroll", wake, { passive: true });

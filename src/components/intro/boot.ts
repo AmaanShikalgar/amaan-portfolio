@@ -22,5 +22,6 @@ var v=q.get("intro");
 if(v==="cover"||v==="painting"){document.documentElement.setAttribute("data-intro",v);return;}
 if(v==="off"||q.get("hero")==="off"||location.hash)return;
 document.documentElement.setAttribute("data-hero","on");
+["wheel","touchmove"].forEach(function(t){addEventListener(t,function(){window.__scrolled=true},{once:true,passive:true})});
 ${pickImage}
 }catch(e){}})();`;

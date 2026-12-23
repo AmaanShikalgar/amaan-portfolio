@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/anek-latin/wdth.css";
 import "@fontsource/pixelify-sans/500.css";
 import "@fontsource/nanum-pen-script/400.css";
+import "@fontsource/instrument-serif/400-italic.css";
 import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 import { introBootScript } from "@/components/intro/boot";

@@ -26,6 +26,7 @@
   --color-signal: var(--signal);
   --font-serif: "Anek Latin Variable", ui-sans-serif, system-ui, sans-serif; /* display */
   --font-pixel: "Pixelify Sans", ui-monospace, monospace;
+  --font-plate: "Instrument Serif", ui-serif, Georgia, serif; /* the painting's labels */
   --font-hand: "Nanum Pen Script", "Comic Sans MS", cursive;
   --font-sans: "Anek Latin Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
@@ -314,6 +315,10 @@ html[data-intro] body {
   .scroll-hero {
     height: max(620vh, 7000px);
   }
+}
+/* Keeps the page from shifting sideways while the opening briefly holds the scroll. */
+html[data-hero] {
+  scrollbar-gutter: stable;
 }
 html[data-hero] .scroll-hero {
   display: block;
