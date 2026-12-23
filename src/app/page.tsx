@@ -269,6 +269,12 @@ export default function Home() {
                 <a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="opacity-85 transition hover:opacity-100">
                   <svg viewBox="0 0 24 24" className="size-6 fill-current"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z" /></svg>
                 </a>
+                <a href={profile.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" className="opacity-85 transition hover:opacity-100">
+                  <svg viewBox="0 0 24 24" className="size-6 fill-none stroke-current" strokeWidth={1.8}><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="17.4" cy="6.6" r="1.2" className="fill-current stroke-none" /></svg>
+                </a>
+                <a href={profile.x} target="_blank" rel="noreferrer" aria-label="X" className="opacity-85 transition hover:opacity-100">
+                  <svg viewBox="0 0 24 24" className="size-6 fill-current"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23Zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64Z" /></svg>
+                </a>
                 <a href={`mailto:${profile.email}`} aria-label="Email" className="opacity-85 transition hover:opacity-100">
                   <svg viewBox="0 0 24 24" className="size-6 fill-none stroke-current" strokeWidth={1.8}><rect x="2.5" y="4.5" width="19" height="15" rx="2" /><path d="m3 6 9 7 9-7" /></svg>
                 </a>
@@ -289,6 +295,8 @@ export default function Home() {
                 <ul className="space-y-3 text-paper/75">
                   <li><a href={profile.github} target="_blank" rel="noreferrer" className="transition hover:text-paper" data-print-url="github.com/AmaanShikalgar">GitHub</a></li>
                   <li><a href={profile.linkedin} target="_blank" rel="noreferrer" className="transition hover:text-paper" data-print-url="linkedin.com/in/amaan-shikalgar">LinkedIn</a></li>
+                  <li className="no-print"><a href={profile.instagram} target="_blank" rel="noreferrer" className="transition hover:text-paper">Instagram</a></li>
+                  <li className="no-print"><a href={profile.x} target="_blank" rel="noreferrer" className="transition hover:text-paper">X (Twitter)</a></li>
                   <li className="no-print"><a href={profile.resume} target="_blank" rel="noreferrer" className="transition hover:text-paper">Resume (PDF)</a></li>
                   <li className="no-print"><PrintButton className="transition hover:text-paper" /></li>
                 </ul>
