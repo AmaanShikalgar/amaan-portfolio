@@ -117,7 +117,7 @@ body {
   .notebook,
   .desk::before {
     background:
-      linear-gradient(#ecd9dc, #ecd9dc) max(12px, calc(50% - 626px)) 0 / 1px 100% no-repeat,
+      linear-gradient(#ecd9dc, #ecd9dc) clamp(8px, 1.8vw, 34px) 0 / 1px 100% no-repeat,
       linear-gradient(transparent 31px, #e4e5e0 31px) 0 var(--lines, 0px) / 100% 32px,
       var(--paper);
   }
@@ -536,14 +536,14 @@ html[data-hero]:not([data-hero-done]) #top .reveal {
 }
 .desk-hint {
   position: absolute;
-  left: 188px;
+  left: calc(188px - var(--spread, 0px));
   top: 752px;
   font-size: 25px;
   line-height: 1;
   color: var(--ink-2);
 }
 .desk-hint-arrow {
-  left: 300px;
+  left: calc(300px - var(--spread, 0px));
   top: 704px;
 }
 .desk-name {
@@ -582,6 +582,9 @@ html[data-hero]:not([data-hero-done]) #top .reveal {
   height: 10px;
   background: #fff;
   border: 1.5px solid var(--signal);
+}
+.desk-name i[data-active]::after {
+  background: var(--signal);
 }
 .desk-size {
   position: absolute;

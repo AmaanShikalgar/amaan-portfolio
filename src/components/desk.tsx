@@ -11,11 +11,11 @@ const STAGE = { wide: [1400, 880], phone: [390, 760] } as const;
 const PHONE = 768;
 
 type Place = [x: number, y: number, rotate: number, scale?: number] | null;
-type Props = { d: Place; p: Place; demo?: string; className?: string; style?: React.CSSProperties; children: React.ReactNode };
+type Props = { d: Place; p: Place; demo?: string; edge?: -1 | 1; className?: string; style?: React.CSSProperties; children: React.ReactNode };
 
-function Item({ d, p, demo, className = "", style, children }: Props) {
+function Item({ d, p, demo, edge, className = "", style, children }: Props) {
   return (
-    <div data-item data-demo={demo} data-d={JSON.stringify(d)} data-p={JSON.stringify(p)} className={`desk-item ${className}`} style={style}>
+    <div data-item data-demo={demo} data-edge={edge} data-d={JSON.stringify(d)} data-p={JSON.stringify(p)} className={`desk-item ${className}`} style={style}>
       {children}
     </div>
   );
@@ -34,7 +34,7 @@ function Fold({ children, className }: { children: React.ReactNode; className: s
 }
 
 function Photo({ src, alt, caption, width, tape, tilt = -3, ratio = "5 / 4", at = "50% 50%", ...place }: {
-  src: string; alt: string; caption: string; width: number; tape: string; tilt?: number; ratio?: string; at?: string; demo?: string; d: Place; p: Place;
+  src: string; alt: string; caption: string; width: number; tape: string; tilt?: number; ratio?: string; at?: string; demo?: string; edge?: -1 | 1; d: Place; p: Place;
 }) {
   return (
     <Item {...place} className="desk-photo" style={{ width, "--tape": tape, "--tilt": `${tilt}deg` } as React.CSSProperties}>
@@ -60,6 +60,15 @@ const NAME_W = cursor + 0.2;
 
 // The sticker: </> in pixels.
 const CODE = ["...#....#.#...", "..#.....#..#..", ".#.....#....#.", "#......#.....#", ".#....#.....#.", "..#...#....#..", "...#..#...#..."];
+
+const HANDLES = [
+  [0, 0, "nwse-resize"],
+  [1, 0, "nesw-resize"],
+  [0, 0.5, "ew-resize"],
+  [1, 0.5, "ew-resize"],
+  [0, 1, "nesw-resize"],
+  [1, 1, "nwse-resize"],
+] as const;
 
 const ARROWS: { d: [number, number]; path: string }[] = [
   { d: [438, 170], path: "M2 2c18 2 30 12 36 32M28 25l10 10 5-13" },
@@ -90,6 +99,11 @@ export function Desk() {
     const nameBody = bodies.find((b) => b.el === name)!;
     let zoom = 1;
     let zoomV = 0;
+    // Pulling a side handle only makes the name wider.
+    let wide = 1;
+    let wideV = 0;
+    let nameW = 420;
+    let phone = false;
     let stretching = false;
     // While stretching, the opposite corner stays put: offset of the name's top left from its home.
     let pin = { cx: 1, cy: 1 };
@@ -98,22 +112,28 @@ export function Desk() {
       const z = b === nameBody ? zoom : b.s;
       let { x, y } = b;
       if (b === nameBody) {
-        x += (1 - pin.cx) * name.offsetWidth * (1 - zoom);
+        x += (1 - pin.cx) * nameW * (1 - wide * zoom);
         y += (1 - pin.cy) * name.offsetHeight * (1 - zoom);
       }
       b.el.style.transform = `translate(${x}px, ${y}px) rotate(${b.r}deg) scale(${z})`;
     };
     const showSize = () => {
       name.style.setProperty("--zoom", String(zoom));
-      name.toggleAttribute("data-stretched", zoom !== 1);
+      name.style.width = wide === 1 ? "" : `${nameW * wide}px`;
+      name.toggleAttribute("data-stretched", zoom !== 1 || wide !== 1);
       size.textContent = `font-size: ${Math.round(base * zoom)}px`;
     };
 
     const layout = () => {
-      const phone = box.clientWidth < PHONE;
+      phone = box.clientWidth < PHONE;
       const [w, h] = STAGE[phone ? "phone" : "wide"];
       scale = Math.min(box.clientWidth / w, box.clientHeight / h, phone ? 9 : 1.3);
       box.toggleAttribute("data-phone", phone);
+      // Screens wider than the stage: the photos move out towards the edges to use the room.
+      const spread = phone ? 0 : Math.min(190, Math.max(0, (box.clientWidth / scale - w) / 2)) * 0.8;
+      stage.style.setProperty("--spread", `${spread}px`);
+      name.style.width = "";
+      nameW = name.offsetWidth;
       stage.style.width = `${w}px`;
       stage.style.height = `${h}px`;
       stage.style.transform = `scale(${scale}) translate(-50%, -50%)`;
@@ -124,7 +144,7 @@ export function Desk() {
         if (!at) continue;
         b.s = at[3] ?? 1;
         // Places are top-left corners, but things shrink about their middle.
-        b.hx = at[0] - (b.el.offsetWidth * (1 - b.s)) / 2;
+        b.hx = at[0] + Number(b.el.dataset.edge ?? 0) * spread - (b.el.offsetWidth * (1 - b.s)) / 2;
         b.hy = at[1] - (b.el.offsetHeight * (1 - b.s)) / 2;
         b.hr = at[2];
         Object.assign(b, { x: b.hx, y: b.hy, r: b.hr, vx: 0, vy: 0, vr: 0 });
@@ -160,6 +180,8 @@ export function Desk() {
         if (!stretching) {
           zoomV = (zoomV + (1 - zoom) * 0.02) * 0.88;
           zoom += zoomV;
+          wideV = (wideV + (1 - wide) * 0.02) * 0.88;
+          wide += wideV;
         }
       }
       for (const b of bodies) {
@@ -169,8 +191,8 @@ export function Desk() {
         else busy = true;
         place(b);
       }
-      if (stretching || Math.abs(1 - zoom) + Math.abs(zoomV) > 0.0008) busy = true;
-      else [zoom, zoomV] = [1, 0];
+      if (stretching || Math.abs(1 - zoom) + Math.abs(zoomV) + Math.abs(1 - wide) + Math.abs(wideV) > 0.0008) busy = true;
+      else [zoom, zoomV, wide, wideV] = [1, 0, 1, 0];
       place(nameBody);
       showSize();
       if (busy) requestAnimationFrame(tick);
@@ -233,6 +255,11 @@ export function Desk() {
       window.dispatchEvent(new CustomEvent(REACT_EVENT, { detail: zoom > 1.25 ? "starstruck" : zoom < 0.75 ? "surprised" : "sparkle" }));
     };
 
+    const widen = (dx: number) => {
+      wide = Math.max(0.6, Math.min(1.7, wide + (pin.cx ? dx : -dx) / nameW));
+      window.dispatchEvent(new CustomEvent(REACT_EVENT, { detail: "surprised" }));
+    };
+
     for (const b of bodies) {
       drag(b.el, () => grab(b), (dx, dy) => shift(b, dx, dy), () => drop(b), "button, [data-corner]");
       // Fold whichever end is being touched.
@@ -254,13 +281,13 @@ export function Desk() {
         () => {
           pin = { cx, cy };
           stretching = true;
-          zoomV = 0;
+          zoomV = wideV = 0;
           name.style.zIndex = String(++top);
         },
-        stretch,
+        cy === 0.5 ? widen : stretch,
         () => {
           stretching = false;
-          if (calm) [zoom, zoomV] = [1, 0];
+          if (calm) [zoom, wide] = [1, 1];
         },
       );
     }
@@ -302,21 +329,63 @@ export function Desk() {
         wake();
       };
       const find = (key: string) => bodies.find((b) => b.el.dataset.demo === key && !b.el.hidden);
-      const lift = async (key: string, path: [number, number][], ms: number) => {
+      // Phones have less room to sweep through.
+      const reach = () => (phone ? 0.3 : 1);
+      // Pick something up, carry it, hold it there a moment, let go.
+      const carry = async (key: string, dx: number, dy: number, ms: number, rest = 220) => {
         const b = find(key);
         if (!b) return;
         grab(b);
         await hold(() => drop(b), async () => {
-          for (const [dx, dy] of path) await glide(dx, dy, ms, (x, y) => shift(b, x, y));
+          await glide(dx * 0.35 * reach(), dy * 1.2 * reach(), ms * 0.45, (x, y) => shift(b, x, y));
+          await glide(dx * 0.65 * reach(), dy * -0.2 * reach(), ms * 0.55, (x, y) => shift(b, x, y));
+          await pause(rest);
         });
-        await pause(700);
+        await pause(620);
       };
-      const crease = async (key: string, side: "left" | "right") => {
+      // Fold several things in a quick ripple.
+      const ripple = async (keys: [string, "left" | "right"][]) => {
+        const them = keys.flatMap(([key, side]) => {
+          const b = find(key);
+          return b ? [{ el: b.el, side }] : [];
+        });
+        await hold(() => them.forEach(({ el }) => el.removeAttribute("data-fold")), async () => {
+          for (const { el, side } of them) {
+            el.setAttribute("data-fold", side);
+            await pause(150);
+          }
+          await pause(330);
+          for (const { el } of them) {
+            el.removeAttribute("data-fold");
+            await pause(130);
+          }
+        });
+        await pause(420);
+      };
+      const pull = async (cx: number, cy: number, dx: number, dy: number, ms: number) => {
+        const handle = name.querySelector(`[data-corner="${cx},${cy}"]`);
+        pin = { cx, cy };
+        stretching = true;
+        zoomV = wideV = 0;
+        handle?.setAttribute("data-active", "");
+        await hold(
+          () => {
+            stretching = false;
+            handle?.removeAttribute("data-active");
+          },
+          async () => {
+            await glide(dx * nameW * reach(), dy * name.offsetHeight * reach(), ms, cy === 0.5 ? widen : stretch);
+            await pause(160);
+          },
+        );
+        await pause(820);
+      };
+      const wiggle = async (key: string) => {
         const b = find(key);
         if (!b) return;
-        b.el.setAttribute("data-fold", side);
-        await hold(() => b.el.removeAttribute("data-fold"), () => pause(700));
-        await pause(160);
+        b.vr = 4.2;
+        wake();
+        await pause(650);
       };
       const landed = () => {
         const html = document.documentElement;
@@ -324,22 +393,18 @@ export function Desk() {
       };
 
       for (;;) {
-        do await pause(1200);
+        do await pause(500);
         while (!landed());
-        pin = { cx: 1, cy: 1 };
-        stretching = true;
-        zoomV = 0;
-        await hold(() => { stretching = false; }, () => glide(name.offsetWidth * 0.23, name.offsetHeight * 0.23, 700, stretch));
-        await pause(900);
-        await crease("api", "right");
-        await crease("ai", "left");
-        await crease("role", "right");
-        await lift("bash", [[52, -46], [54, 26]], 460);
-        await crease("n1", "right");
-        await crease("n2", "right");
-        await crease("n3", "right");
-        await lift("code", [[36, -62]], 420);
-        await pause(5000);
+        await carry("n2", 62, -58, 620);
+        await pull(0, 0.5, -0.24, 0, 480);
+        await carry("documind", -212, 74, 900, 320);
+        await pull(1, 1, 0.36, 0.36, 760);
+        await ripple([["api", "right"], ["ai", "right"], ["role", "right"], ["place", "right"]]);
+        await wiggle("code");
+        await carry("bash", 176, -52, 820, 260);
+        await ripple([["n1", "right"], ["n2", "right"], ["n3", "right"]]);
+        await carry("pune", -150, -46, 820, 260);
+        await carry("code", 46, -70, 480, 120);
       }
     };
     // Capture: this runs before the item's own handlers, so the visitor starts from a clean desk.
@@ -374,20 +439,20 @@ export function Desk() {
           </svg>
         ))}
 
-        <Photo src="/desk/bash.webp" alt="Bash, a ticketing site, on its home page" caption="Bash, live now" demo="bash" width={236} tape="var(--pink)" ratio="1.5" d={[72, 372, -5]} p={[14, 88, -5, 0.47]} />
-        <Photo src="/desk/documind.webp" alt="A PDF page in DocuMind with the cited passage highlighted" caption="DocuMind cites the page" width={204} tape="var(--sky)" tilt={4} ratio="1.08" d={[1092, 104, 5]} p={[274, 80, 5, 0.48]} />
-        <Photo src="/desk/pune.webp" alt="Ink drawing of an old Pune street under an orange sun" caption="where this gets built" width={204} tape="var(--sun)" tilt={3} ratio="1.08" at="50% 100%" d={[1032, 506, -4]} p={[272, 602, -4, 0.48]} />
+        <Photo src="/desk/bash.webp" alt="Bash, a ticketing site, on its home page" caption="Bash, live now" demo="bash" edge={-1} width={236} tape="var(--pink)" ratio="1.5" d={[54, 372, -5]} p={[14, 88, -5, 0.47]} />
+        <Photo src="/desk/documind.webp" alt="A PDF page in DocuMind with the cited passage highlighted" caption="DocuMind cites the page" demo="documind" edge={1} width={204} tape="var(--sky)" tilt={4} ratio="1.08" d={[1092, 104, 5]} p={[274, 80, 5, 0.48]} />
+        <Photo src="/desk/pune.webp" alt="Ink drawing of an old Pune street under an orange sun" caption="where this gets built" demo="pune" edge={1} width={204} tape="var(--sun)" tilt={3} ratio="1.08" at="50% 100%" d={[1032, 506, -4]} p={[272, 602, -4, 0.48]} />
 
         <Item demo="api" d={[398, 132, -3]} p={null}><Fold className="desk-label desk-pixel bg-[var(--mint)]">APIs + databases</Fold></Item>
         <Item demo="ai" d={[908, 138, 3]} p={null}><Fold className="desk-label desk-pixel bg-[var(--sun)]">AI search + RAG</Fold></Item>
         <Item demo="role" d={[272, 318, -4]} p={[24, 322, -4, 0.85]}><Fold className="desk-label desk-hand bg-[var(--sun)]">full-stack developer</Fold></Item>
-        <Item d={[932, 316, 4]} p={[268, 320, 4, 0.85]}><Fold className="desk-label desk-hand bg-[var(--mint)]">Pune, India</Fold></Item>
+        <Item demo="place" d={[932, 316, 4]} p={[268, 320, 4, 0.85]}><Fold className="desk-label desk-hand bg-[var(--mint)]">Pune, India</Fold></Item>
 
         <Item demo="n1" d={[458, 704, -3]} p={[16, 604, -3, 0.85]}><Fold className="desk-note bg-[var(--sky)]"><b>95%</b><span>right passage found, up from 74%</span></Fold></Item>
         <Item demo="n2" d={[630, 722, 2]} p={[142, 624, 2, 0.85]}><Fold className="desk-note bg-[var(--sun)]"><b>88 s</b><span>to let in 1,000 guests in a load test</span></Fold></Item>
         <Item demo="n3" d={[802, 702, -2]} p={null}><Fold className="desk-note bg-[var(--pink)]"><b>346</b><span>tests run on every pull request</span></Fold></Item>
 
-        <Item demo="code" d={[318, 632, -8]} p={null}>
+        <Item demo="code" edge={-1} d={[318, 632, -8]} p={null}>
           <svg viewBox="0 0 20 15" width={76} height={58} shapeRendering="crispEdges" role="img" aria-label="Code sticker" className="block">
             <path d="M1 0h18v1h1v13h-1v1H1v-1H0V1h1z" fill="var(--signal)" />
             {CODE.flatMap((row, y) => [...row].map((c, x) => c === "#" && <rect key={`${x}-${y}`} x={x + 3} y={y + 4} width={1.04} height={1.04} fill="#fff" />))}
@@ -401,8 +466,8 @@ export function Desk() {
             {blocks.map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width={1.02} height={1.02} />)}
           </svg>
           <div className="desk-mascot"><HeroMascot /></div>
-          {["0,0", "1,0", "0,1", "1,1"].map((c) => (
-            <i key={c} data-corner={c} style={{ left: `${+c[0] * 100}%`, top: `${+c[2] * 100}%`, cursor: c[0] === c[2] ? "nwse-resize" : "nesw-resize" }} />
+          {HANDLES.map(([x, y, cursor]) => (
+            <i key={`${x},${y}`} data-corner={`${x},${y}`} style={{ left: `${x * 100}%`, top: `${y * 100}%`, cursor }} />
           ))}
           <span data-size className="desk-size">font-size: 128px</span>
         </div>
