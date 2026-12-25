@@ -410,9 +410,19 @@ html[data-hero]:not([data-hero-done]) #top .reveal {
 .desk-pixel {
   font-family: var(--font-pixel);
 }
+/* Photos use box-shadow: with a drop-shadow filter, Chrome sometimes skipped painting the caption of a tilted one. */
+.desk-photo,
+.desk-photo[data-held] {
+  filter: none;
+}
 .desk-photo {
   background: #fff;
   padding: 9px 9px 0;
+  box-shadow: 0 1px 2px rgb(23 24 27 / 0.08), 0 8px 28px rgb(23 24 27 / 0.08);
+  transition: box-shadow 0.2s;
+}
+.desk-photo[data-held] {
+  box-shadow: 0 16px 28px rgb(23 24 27 / 0.26);
 }
 .desk-photo img {
   display: block;
