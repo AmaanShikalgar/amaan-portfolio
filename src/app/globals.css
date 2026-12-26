@@ -316,6 +316,49 @@ html[data-intro] body {
     height: max(620vh, 7000px);
   }
 }
+/* The still painting behind the opening's first moments: a tiny copy inlined here, then the full picture once
+   it has arrived. Same place and same cut as the canvas (sizes come from the boot script), which then fades in over it. */
+.hero-poster {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #d5cebf;
+  transition: opacity 0.35s, visibility 0s 0.35s;
+}
+html[data-hero-painted] .hero-poster {
+  opacity: 0;
+  visibility: hidden;
+}
+.hero-poster i {
+  position: absolute;
+  left: var(--poster-x, 0);
+  top: var(--poster-y, 0);
+  width: var(--poster-w, 100%);
+  height: var(--poster-h, 100%);
+  background: url(data:image/webp;base64,UklGRvwEAABXRUJQVlA4IPAEAADwFgCdASpuADIAPslSnEunpKKhs3h9EPAZCUAYZX0aQiF5+HfT5kRC7TNoWdfLl007RSOpM7d8Zhoyv3iiJH0jbp6ETPoVQrw01egpv+J3qKeT1VEi79QA4BiURGId/AFothT9jNIT/EdZ8lh22JQ+UWk9HU7zCW3Iog6zY7QrsqniZYIIcD/J6kPYrKfeu1yKrmZixSB7v/9aSNAnWyCl8E+M7qLqMO09PHOG8L/lU5WtcrhKgLVJbqYqEh2GsCAA/vZEJ3ZRh3MLWQfvyPrgCeLiFe5h6ENapvtFntlzv9Cssic9Oeq6Ha4ReohybK8apyG3U1f2EHt2rl23FsjyHkPyG/4vYzjoa6V9wWaFq5f0Pq0LGC4/WGCrp17D0R1LYXSEs0u/qwarzQEyfcGzeViBjeBtbaW2jF8u6PENew0t8snp1FIlmhOCYU9XrYERDbjJFYXMyI8Glo6+Td2TRQy7teI+tSFE70gygS+4DnbcSIoDbA88lB65zPqy46G69TlnnB2PLn8Jias6Zawe8ZF3TP5KmFAFrgqn/9WjSxx7CY0JxJtivqFzfthG9Ep49DOwc55tWYWD2m7BKz2cRq2LwbTumwheunOUCoenfO0WU7ahdArqu7x0bBcRo8bQgyYGoAyWNeTxUpr8DbQeEwn3idAjbSj2Ag1LmwuwwVSdVzY0CXFlmqvRMUGyMa84Aydn57q4pKZRBBiC+yzXlYtEcZ7td92g66lbMuSxFsI/Yf4u6NnCDrilaXJzR8UKeJ0SiXCgVQ++jWJ++G+HffIztIGu+tzJOGQpKD47WD/NMIxqtKxyUEzvD/QBX3UOkn0O9cUE+1pY4gJIKPPRZznUN9iaq1VbK/Let+A3u0YXqV32Q9ApByh4SjSiIzWTAGK5nWhIGvTpawP1kLe+mBoxiIuvt85z6Ssz0yxJhbiiUST7F5+ROWrbScfB+kyuLmi2gT/4XsR+IGltZlTTgZiqW463yJTGjhTWEsdgZiSLS3ItjJesCr4M6oEikG7nvZz+gvZgdu8owZVsKwzxKHG7YnS+H99D+WxGsFPoZ/09rFJcI5lJOdQju+F+PGlEQB10SA5b6mArapxSKqRPjT6gXyTEEPWp17RBYw43K6SB7fGkIIiuZJWG7gUCSUmC336bP2Aw8cBYMpmK30bWozssIJrjS6gpFc8CJLSt7HW+MkfMAlEKYumJUgC3H/MTUawvVPSTgVTraFkcB+7YRHJIKSU7+mlgCGzggMz7FN+7N1qAkmpyX/cCC6IrgA0nW2mm+JCfUyUSToUo+VboniaIYoR2a+lQSiSip0IdDSUdGEbJ0is85O4rAu6fy1yZu1Et6fchxnpONmPZyfGW8O/PCaPPlplTiK+p8fwnnnGHDaKFJkQ7T69ZX60S1VJvnVXGj71bh4xu8eXTYgRUikClxoT4eSEgiZkOuMZ095nSM7bA1ujkY6rLIlaa60nuxVO2gLu2gu1p7wctdnEd+K88nfsfcy5COienZ4UEu+xE+bf0G69AtabyKCdiPQU67W3A6iE2SpxO8YqMCEUNaxDrrHccPKILV7mB3trMHTTTuq+xPRBsNVcHFF5mxdgQDuYNHh9UjzLANg4s358FsfhIsZMnoD052xmFX+I/SKEJcCrGmXKgbGPhxjMHn85fJRtyfxX1OMCH8AAAAAAA) 0 0 / 100% 100%;
+  filter: blur(7px);
+  transform: translateX(calc(-1 * var(--poster-apart, 0%)));
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='1.2'/%3E%3C/filter%3E%3Cpolygon filter='url%28%23b%29' points='-20%2C-20 37.65%2C-20 37.65%2C44.6 58%2C100 65.3%2C120 -20%2C120'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+html[data-hero-sharp] .hero-poster i {
+  background-image: var(--poster-img);
+  filter: none;
+}
+.hero-poster i + i {
+  transform: translateX(var(--poster-apart, 0%));
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='1.2'/%3E%3C/filter%3E%3Cpolygon filter='url%28%23b%29' points='120%2C-20 37.65%2C-20 37.65%2C44.6 58%2C100 65.3%2C120 120%2C120'/%3E%3C/svg%3E");
+}
+html[data-hero-tall] .hero-poster {
+  --melt: linear-gradient(transparent, #000 6%, #000 93%, transparent);
+}
+html[data-hero-tall] .hero-poster i {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='1.2'/%3E%3C/filter%3E%3Cpolygon filter='url%28%23b%29' points='-20%2C-20 37.65%2C-20 37.65%2C44.6 58%2C100 65.3%2C120 -20%2C120'/%3E%3C/svg%3E"), var(--melt);
+  mask-size: 100% 100%;
+  mask-composite: intersect;
+}
+html[data-hero-tall] .hero-poster i + i {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='1.2'/%3E%3C/filter%3E%3Cpolygon filter='url%28%23b%29' points='120%2C-20 37.65%2C-20 37.65%2C44.6 58%2C100 65.3%2C120 120%2C120'/%3E%3C/svg%3E"), var(--melt);
+}
 /* Keeps the page from shifting sideways while the opening briefly holds the scroll. */
 html[data-hero] {
   scrollbar-gutter: stable;

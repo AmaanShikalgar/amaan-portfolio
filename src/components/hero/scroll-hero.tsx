@@ -13,13 +13,11 @@ export function ScrollHero() {
   const pin = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const ui = useRef<HTMLDivElement>(null);
-  const credit = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     const root = document.documentElement;
     const variant = root.getAttribute("data-hero");
     if (!variant || !section.current || !canvas.current) return;
-    if (credit.current) credit.current.textContent = CREDIT;
 
     // ?p=0.5 freezes the opening at that point of the scroll (for screenshots and tuning).
     const frozen = Number(new URLSearchParams(location.search).get("p"));
@@ -123,6 +121,7 @@ export function ScrollHero() {
         const span = (p: number, a: number, b: number) => Math.min(1, Math.max(0, (p - a) / (b - a)));
         const onProgress = (p: number) => {
           shown = p;
+          if (!loaded) requestAnimationFrame(() => root.setAttribute("data-hero-painted", ""));
           loaded = true;
           // Its ruled lines move with the page, so they meet the desk's own lines as it fades.
           const desk = document.getElementById("top")!.getBoundingClientRect().top;
@@ -158,11 +157,16 @@ export function ScrollHero() {
     <div ref={section} className="scroll-hero no-print" aria-hidden="true">
       <div ref={pin} className="pointer-events-none sticky top-0 z-40 h-[100lvh] w-full overflow-hidden">
         <canvas ref={canvas} className="pointer-events-none absolute inset-0 notebook block h-full w-full" />
+        {/* The painting, still: there from the first paint, until the canvas has drawn the same picture. */}
+        <div className="hero-poster">
+          <i />
+          <i />
+        </div>
         <div ref={ui} className="pointer-events-none absolute inset-0">
           {/* The credit: a dark museum label, top left. */}
           <div className="absolute left-4 top-4 max-w-[min(30ch,calc(100vw-2rem))] bg-ink px-4 py-3 text-paper shadow-xl md:left-8 md:top-8 md:px-5 md:py-4">
             <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-paper/60 md:text-[11px]">Plate I</p>
-            <p ref={credit} className="mt-1 font-plate text-lg italic leading-snug md:text-2xl" />
+            <p className="mt-1 font-plate text-lg italic leading-snug md:text-2xl">{CREDIT}</p>
           </div>
           {/* The scroll cue: big italic serif in ink, with a line drawing downward under it. */}
           <div className="absolute inset-x-0 bottom-6 flex flex-col items-center text-ink md:bottom-8">
