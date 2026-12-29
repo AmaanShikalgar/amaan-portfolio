@@ -69,7 +69,7 @@
  },
  {
   "section": "Brainly",
-  "text": "Brainly second brain app: React and TypeScript interface with 20+ reusable components, dark/light theming and embeds from 4 content platforms; 10+ Express REST endpoints with JWT, bcrypt and Zod validation, Open Graph scraping and role-based authorization on MongoDB."
+  "text": "Brainly second brain app: React and TypeScript interface with 20+ reusable components, dark/light theming and embeds from 4 content platforms; 9 Express REST endpoints with JWT, bcrypt and Zod validation, Open Graph scraping and ownership checks on MongoDB."
  },
  {
   "section": "StockFlow",
