@@ -133,7 +133,7 @@ export const projects: Project[] = [
       },
       {
         label: "Resilience",
-        text: "Messages live in Postgres, so a restart or redeploy loses nothing. The client reconnects with backoff and disables the input while offline, so nothing fails silently.",
+        text: "Messages live in Postgres, so a restart or redeploy loses nothing. The client retries every two seconds and disables the input while offline, so nothing fails silently.",
       },
       {
         label: "Details",
@@ -159,7 +159,7 @@ export const projects: Project[] = [
       },
       {
         label: "Backend",
-        text: "Ten-plus Express endpoints with JWT, bcrypt and Zod validation; deleting checks ownership. A brain can be made public through a unique hash link.",
+        text: "Nine Express endpoints, six of them behind JWT, with bcrypt and Zod validation; deleting checks ownership. A brain can be made public through a unique hash link.",
       },
     ],
     stack: ["React", "TypeScript", "Express", "MongoDB", "JWT", "Zod"],

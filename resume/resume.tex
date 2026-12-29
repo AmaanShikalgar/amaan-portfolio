@@ -55,59 +55,59 @@
   {\LARGE\bfseries Amaan Shikalgar}\\[2pt]
   {\small\ifdefined\withphone \withphone{} \textbar{} \fi
   \href{mailto:amaanshikalgar2003@gmail.com}{amaanshikalgar2003@gmail.com} \textbar{}
-  \href{https://amaan-shikalgar.vercel.app}{amaan-shikalgar.vercel.app} \textbar{}
+  \href{https://amaan-shikalgar.vercel.app}{amaan-shikalgar.vercel.app} \ifdefined\withphone\\\else\textbar{} \fi
   \href{https://www.linkedin.com/in/amaan-shikalgar}{linkedin.com/in/amaan-shikalgar} \textbar{}
   \href{https://github.com/AmaanShikalgar}{github.com/AmaanShikalgar}}
 \end{center}
 \vspace{-9pt}
 
 \section{Summary}
-Software engineer and 2025 Computer Engineering graduate, interning at CloudHub B.V. on a multi-tenant production app (Python, Flask, PostgreSQL, JWT, RBAC, row-level security). Freelance, I built Bash, a live ticketing platform, alone from design to launch; I also build and measure my own systems, like a RAG engine taken from 74\% to 95\% retrieval accuracy.
+Software engineer and 2025 Computer Engineering graduate, interning at CloudHub B.V. on a multi-tenant production app (\textbf{Python, Flask, PostgreSQL, JWT, RBAC, row-level security}). As a freelancer, I designed and shipped Bash, a live ticketing platform, solo; I measure my own projects too, like a RAG engine improved from \textbf{74\% to 95\% retrieval accuracy}.
 
 \section{Experience}
 \role{Associate Software Engineer Intern}{Jul 2026 -- Present}{CloudHub B.V., Remote, Netherlands}
 \begin{itemize}
-  \item Integrating the Wound AI and Skin AI modules into the multi-tenant app behind its access controls; demoed to clients over 2 releases.
-  \item Built farm and dairy features in Python, Flask and PostgreSQL, including a Milk Schedule and an eligibility-gated Milking Yes/No action so operators can only record eligible animals; validated on 5+ operator accounts.
-  \item Worked on 3 access-control layers: JWT for sign-in, RBAC for role permissions, and PostgreSQL row-level security so a query can't return another tenant's rows even if an app check is missed.
-  \item Triaged 40+ defects across 10+ modules, tracing each through app, API and database layers to a documented root cause.
+  \item Integrating \textbf{Wound AI and Skin AI} modules behind the app's access controls; demoed to clients over 2 releases.
+  \item Developed farm and dairy features in \textbf{Python, Flask and PostgreSQL}, including a Milk Schedule and an eligibility-gated Milking Yes/No action so operators can only record eligible animals; validated on \textbf{5+ operator accounts}.
+  \item Contributed to 3 access-control layers: \textbf{JWT} for sign-in, \textbf{RBAC} for role permissions, and \textbf{PostgreSQL row-level security} so a query can't return another tenant's rows even if an app check is missed.
+  \item Triaged \textbf{40+ defects} across 10+ modules, tracing each through app, API and database layers to a documented root cause.
 \end{itemize}
 
 \role{Full-Stack Developer (Freelance)}{Mar 2026 -- Jun 2026}{Hivelane Ventures Pvt.\ Ltd., Bash (\href{https://bashlive.in}{bashlive.in}, live)}
 \begin{itemize}
-  \item Built Bash, a ticketing platform, alone from design to launch on Next.js, MongoDB and Razorpay; 6 events listed in 3 days.
-  \item Built QR check-in on database writes that only succeed once, so a ticket can't enter twice; in a load test 10 gates admitted 1,000 guests in 88\,s with no double entries.
-  \item Built sign-in for 5 roles with rotating refresh tokens, replay detection and emailed codes for staff, so a removed or signed-out account loses access at once.
-  \item Moved hosting from Vercel's free plan, which would run out, to DigitalOcean with health-checked deploys that roll back on failure; 346 tests run on every PR, with 89\% line coverage of tested server code.
+  \item Launched the platform alone, design to production, on \textbf{Next.js, MongoDB and Razorpay}; \textbf{6 events listed in 3 days}.
+  \item Engineered \textbf{QR check-in} around database writes that only succeed once, so a ticket can't enter twice; in a load test 10 gates admitted \textbf{1,000 guests in 88\,s} with no double entries.
+  \item Implemented sign-in for 5 roles with \textbf{rotating refresh tokens, replay detection} and emailed codes for staff, so a removed or signed-out account loses access at once.
+  \item Migrated hosting from Vercel's free plan, which would run out, to \textbf{DigitalOcean} with health-checked deploys that roll back on failure; \textbf{346 tests} run on every PR, with \textbf{89\% line coverage} of tested server code.
 \end{itemize}
 
 \role{Full-Stack Developer (Freelance)}{Jan 2026}{Deus Clothing, E-commerce Storefront (\href{https://deus-nu.vercel.app}{deus-nu.vercel.app}, live)}
 \begin{itemize}
-  \item Built a headless storefront on Next.js 15, React 19 and Shopify's GraphQL API, so the brand keeps Shopify checkout while owning the front end; the cart runs through 1 server action handling 4 mutations.
-  \item Pre-processed product images with a sharp pipeline; measured 1.09\,s LCP, 0.00 CLS and 8\,ms INP on Vercel, all rated good.
+  \item Created a headless storefront on \textbf{Next.js 15, React 19 and Shopify's GraphQL API}, so the brand keeps Shopify checkout while owning the front end; the cart runs through 1 server action handling 4 mutations.
+  \item Pre-processed product images with sharp; measured \textbf{1.09\,s LCP, 0.00 CLS and 8\,ms INP} on Vercel, all rated good.
 \end{itemize}
 
 \role{Software Engineer Intern}{Feb 2024 -- May 2024}{Sayu Softtech (OPC) Pvt.\ Ltd., Ahmednagar, India}
 \begin{itemize}
-  \item Delivered UI and server-side changes for 2 client projects (JavaScript, SQL) in a 4-person team, closing 20+ bugs.
+  \item Delivered UI and server-side changes for 2 client projects (\textbf{JavaScript, SQL}) in a 4-person team, closing \textbf{20+ bugs}.
 \end{itemize}
 
 \section{Projects}
 \project{DocuMind AI v2}{Python, FastAPI, FAISS, React}{github.com/AmaanShikalgar/DocuMindAI}{Apr 2026 -- Present}
 \begin{itemize}
-  \item Raised retrieval hit rate from 74\% to 95\% by replacing fixed 500-character chunks and embedding-only search, which missed exact terms, with heading-aware chunking, BM25 + FAISS hybrid search fused by RRF, and TinyBERT reranking; every change was scored on the same 48 questions over 3 PDFs across 12 configurations.
-  \item Shipped a Dockerised FastAPI server with p50/p95 latency logging, and a browser engine (transformers.js + ONNX) that keeps PDFs on-device at 95\% parity.
+  \item Raised retrieval hit rate from \textbf{74\% to 95\%} by replacing fixed 500-character chunks and embedding-only search, which missed exact terms, with heading-aware chunking, \textbf{BM25 + FAISS hybrid search} fused by RRF, and \textbf{TinyBERT reranking}; every change was scored on the same 48 questions over 3 PDFs across 12 configurations.
+  \item Shipped a \textbf{Dockerised FastAPI server} with p50/p95 latency logging, and a browser engine (\textbf{transformers.js + ONNX}) that keeps PDFs on-device at \textbf{95\% parity}.
 \end{itemize}
 
 \project{SyncChat}{TypeScript, Node.js, WebSockets, PostgreSQL}{github.com/AmaanShikalgar/SyncChat}{Jul 2026}
 \begin{itemize}
-  \item Authenticated each WebSocket once with a JWT, so the server, not the client, decides who sent a message; edit and delete rights are enforced server-side.
-  \item Stored messages in PostgreSQL so restarts lose nothing; the client reconnects with backoff and blocks input while offline.
+  \item Authenticated each \textbf{WebSocket} once, at connection, with a \textbf{JWT}, so the server, not the client, names the sender across all \textbf{8 message types}; only authors can edit or delete their messages.
+  \item Persisted chats, rooms and members in \textbf{4 PostgreSQL tables} so restarts lose nothing; a \textbf{30\,s heartbeat} drops dead connections, and clients retry every 2\,s with input blocked while offline.
 \end{itemize}
 
 \project{Brainly}{TypeScript, React, Express, MongoDB}{github.com/AmaanShikalgar/BRAINLY}{Jul 2026}
 \begin{itemize}
-  \item Built 10+ Express endpoints with JWT, bcrypt, Zod and ownership checks; links become embeds or scraped previews.
+  \item Built \textbf{9 Express endpoints}, 6 of them behind \textbf{JWT}, with \textbf{bcrypt} hashing and \textbf{Zod} checks; saved links become embeds.
 \end{itemize}
 
 \section{Education}
