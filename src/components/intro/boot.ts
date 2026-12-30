@@ -2,7 +2,7 @@
 //
 // Default: the scroll opening (../hero/scroll-hero.tsx). ?hero=off skips it.
 // ?intro=cover or ?intro=painting plays one of the older timed openings instead; ?intro=off skips everything.
-// Nothing plays over a link to a section (#work, #contact...), or for anyone who prefers reduced motion.
+// Only the main page has an opening. Nothing plays over a link to a section (#work, #contact...), or for anyone who prefers reduced motion.
 //
 // When the scroll opening plays, this also starts downloading its painting straight away (rather than
 // after the JS chunks), at the width it will actually be drawn: see heroImageUrl in ../hero/stage.ts.
@@ -25,6 +25,7 @@ l.onload=function(){document.documentElement.setAttribute("data-hero-sharp","")}
 document.head.appendChild(l);`;
 
 export const introBootScript = `(function(){try{
+if(location.pathname!=="/")return;
 if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
 var q=new URLSearchParams(location.search);
 var v=q.get("intro");

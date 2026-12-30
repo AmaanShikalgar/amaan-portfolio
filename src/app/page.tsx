@@ -7,6 +7,7 @@ import { EvalChart } from "@/components/eval-chart";
 import { Guestbook } from "@/components/guestbook";
 import { Header } from "@/components/header";
 import { Desk } from "@/components/desk";
+import { OffDutyButton } from "@/components/off-duty/button";
 import { PrintButton, PrintCover } from "@/components/print-edition";
 import { CardDeck } from "@/components/card-deck";
 import { ProjectBlock } from "@/components/project";
@@ -30,6 +31,7 @@ export default function Home() {
     <>
       <PrintCover />
       <Header />
+      <OffDutyButton />
       <ScrollHero />
       <main id="top" className="mx-auto max-w-[1320px] px-5 md:px-10">
         {/* Intro */}
