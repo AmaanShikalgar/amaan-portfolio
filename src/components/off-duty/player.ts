@@ -124,11 +124,12 @@ const FORWARD = 0.5;
 
 export async function createPlayer(host: HTMLElement, covers: Cover[], firstGenre: number, events: Events, still: boolean): Promise<Player> {
   const room = (name: string) => loadImage(`/off-duty/room/${name}.webp`);
-  const [images, [tableWood, deckWood, crateWood, plaster]] = await Promise.all([
-    Promise.all(covers.map((c) => loadImage(c.src))),
+  // Only the first kind of music has to be here before the page opens. The rest follow.
+  const [firstCovers, [tableWood, deckWood, crateWood, plaster]] = await Promise.all([
+    Promise.all(covers.map((c) => (c.genre === firstGenre ? loadImage(c.src) : null))),
     Promise.all(["table", "deck", "crate", "plaster"].map(room)),
   ]);
-  const colours = images.map(coverColour);
+  const colours = covers.map(() => new THREE.Color("#8a4a22"));
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.toneMapping = THREE.NeutralToneMapping; // keeps the covers' own colours
@@ -148,9 +149,9 @@ export async function createPlayer(host: HTMLElement, covers: Cover[], firstGenr
 
   // ---- helpers
   const textures: THREE.Texture[] = [];
-  const texture = (source: HTMLImageElement | HTMLCanvasElement, colour = true) => {
-    const t = new THREE.Texture(source);
-    t.needsUpdate = true;
+  const texture = (source: HTMLImageElement | HTMLCanvasElement | null, colour = true) => {
+    const t = new THREE.Texture(source ?? undefined);
+    if (source) t.needsUpdate = true;
     if (colour) t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 16;
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -207,12 +208,24 @@ export async function createPlayer(host: HTMLElement, covers: Cover[], firstGenr
   const card = material("#e9e4da", 0.8);
   const cardBack = material("#26221f", 0.7);
   const sleeves = covers.map(({ genre }, i) => {
-    const map = texture(images[i]);
+    const map = texture(firstCovers[i]);
     const front = material("#fff", 0.8, 0, { map, specularIntensity: 0.12 });
     const mesh = add(sleeveShape, [card, card, card, card, front, cardBack], [0, 0, 0], crate);
     mesh.visible = false;
     // where it is in the crate, how far it is pulled out for playing, and how far above the crate it still is
     return { mesh, map, genre, slot: 0, hover: 0, pose: { out: 0, away: 9 } };
+  });
+  covers.forEach(({ src }, i) => {
+    const ready = firstCovers[i];
+    if (ready) return colours[i].copy(coverColour(ready));
+    loadImage(src)
+      .then((image) => {
+        sleeves[i].map.image = image;
+        sleeves[i].map.needsUpdate = true;
+        colours[i].copy(coverColour(image));
+        if (i === current) moodTo.copy(colours[i]);
+      })
+      .catch(console.error);
   });
   covers.forEach((c, i) => (sleeves[i].slot = covers.slice(0, i).filter((o) => o.genre === c.genre).length));
   const indexOf = new Map<THREE.Object3D, number>(sleeves.map((s, i) => [s.mesh, i]));
