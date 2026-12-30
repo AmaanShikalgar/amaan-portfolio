@@ -4,6 +4,7 @@ import { ContributionGraph } from "@/components/contributions";
 import { DocuMindGalaxy } from "@/components/documind-galaxy";
 import { DocuMindWalkthrough } from "@/components/documind-walkthrough";
 import { EvalChart } from "@/components/eval-chart";
+import { FooterCrowd } from "@/components/footer-crowd";
 import { Guestbook } from "@/components/guestbook";
 import { Header } from "@/components/header";
 import { Desk } from "@/components/desk";
@@ -314,18 +315,7 @@ export default function Home() {
             <p>© {new Date().getFullYear()} {profile.name}</p>
           </div>
         </div>
-        <picture className="no-print -mt-2 block md:-mt-[3vw]">
-          <source media="(min-width: 768px)" srcSet="/footer/landscape-1728.webp" />
-          <img
-            src="/footer/landscape-1080.webp"
-            alt=""
-            width={1728}
-            height={576}
-            loading="lazy"
-            decoding="async"
-            className="block h-auto min-h-[280px] w-full object-cover object-[56%_100%]"
-          />
-        </picture>
+        <FooterCrowd />
       </footer>
     </>
   );
