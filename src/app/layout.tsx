@@ -42,7 +42,7 @@ const jsonLd = {
 const description =
   "Full-stack engineer in Pune. I build web apps end to end, and the tools that make them useful.";
 
-const OG_ALT = "Amaan, full-stack developer in Pune: his name in big pixel letters, with photos and sticky notes around it.";
+const OG_ALT = "Amaan Shikalgar, full-stack developer in Pune. The name Amaan in big pixel letters, with photos and sticky notes around it.";
 
 export const metadata: Metadata = {
   title: "Amaan Shikalgar — Full-stack & AI engineer",
