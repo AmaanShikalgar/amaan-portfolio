@@ -113,8 +113,8 @@ function timeline() {
 
 // Everything is in units of 10 cm: a record is 3 across. Two arrangements: side by side, and stacked for phones.
 type Three = [number, number, number];
-const WIDE = { fov: 30, aspect: 1.6, camera: [-0.1, 7.5, 13.8] as Three, look: [0.05, 1.72, 0] as Three, crate: [-3.5, 0.35, 0.2] as Three, deck: [1.75, 0.55, -0.12] as Three, lamp: [5.6, -1.5, 0.12] as Three, lampSize: 1, lampPower: 78, wall: -3.6, rise: 2.3, slide: [3.25, 0] };
-const TALL = { fov: 36, aspect: 0.462, camera: [0.1, 11.3, 17.2] as Three, look: [0.1, 0.35, 0] as Three, crate: [-0.7, -2.3, 0.08] as Three, deck: [0.12, 2.75, -0.05] as Three, lamp: [2.5, -3.3, 1.2] as Three, lampSize: 0.68, lampPower: 52, wall: -5.6, rise: 0.6, slide: [0, 2.6] };
+const WIDE = { fov: 30, aspect: 1.6, camera: [-0.1, 7.5, 13.8] as Three, look: [0.05, 1.72, 0] as Three, crate: [-3.5, 0.35, 0.2] as Three, deck: [1.75, 0.55, -0.12] as Three, lamp: [5.6, -1.5, 0.12] as Three, lampSize: 1, lampPower: 95, wall: -3.6, rise: 2.3, slide: [3.25, 0] };
+const TALL = { fov: 36, aspect: 0.462, camera: [0.1, 11.3, 17.2] as Three, look: [0.1, 0.35, 0] as Three, crate: [-0.7, -2.3, 0.08] as Three, deck: [0.12, 2.75, -0.05] as Three, lamp: [2.5, -3.3, 1.2] as Three, lampSize: 0.68, lampPower: 80, wall: -5.6, rise: 0.6, slide: [0, 2.6] };
 const SLEEVE = 3.12;
 const SPINDLE = -0.5; // where the middle of the platter is on the deck
 const ON_PLATTER = 0.83;
@@ -131,8 +131,8 @@ export async function createPlayer(host: HTMLElement, covers: Cover[], firstGenr
   const colours = images.map(coverColour);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMapping = THREE.NeutralToneMapping; // keeps the covers' own colours
+  renderer.toneMappingExposure = 1.2;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false; // redrawn only while something moves
@@ -143,7 +143,7 @@ export async function createPlayer(host: HTMLElement, covers: Cover[], firstGenr
   const pmrem = new THREE.PMREMGenerator(renderer);
   const soft = pmrem.fromScene(new RoomEnvironment(), 0.03);
   scene.environment = soft.texture;
-  scene.environmentIntensity = 0.07;
+  scene.environmentIntensity = 0.12;
   const camera = new THREE.PerspectiveCamera(30, 1, 1, 80);
 
   // ---- helpers
@@ -152,7 +152,7 @@ export async function createPlayer(host: HTMLElement, covers: Cover[], firstGenr
     const t = new THREE.Texture(source);
     t.needsUpdate = true;
     if (colour) t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 8;
+    t.anisotropy = 16;
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     textures.push(t);
     return t;
@@ -177,11 +177,11 @@ export async function createPlayer(host: HTMLElement, covers: Cover[], firstGenr
   // ---- the room
   const tableMap = texture(tableWood);
   tableMap.repeat.set(1.6, 2);
-  const table = add(block(26, 0.5, 17, 0.06), material("#fff", 0.36, 0, { map: tableMap, clearcoat: 0.25, clearcoatRoughness: 0.35 }), [0, -0.25, 0]);
+  const table = add(block(26, 0.5, 17, 0.06), material("#fff", 0.55, 0, { map: tableMap, specularIntensity: 0.5 }), [0, -0.25, 0]);
   table.castShadow = false;
   const bumps = texture(plaster, false);
   bumps.repeat.set(5, 2.5);
-  const wall = add(new THREE.PlaneGeometry(44, 22), material("#5b4a48", 0.95, 0, { bumpMap: bumps, bumpScale: 2 }), [0, 8, 0]);
+  const wall = add(new THREE.PlaneGeometry(44, 22), material("#5b4a48", 0.95, 0, { bumpMap: bumps, bumpScale: 0.7 }), [0, 8, 0]);
   wall.castShadow = false;
 
   // ---- the crate
@@ -208,7 +208,7 @@ export async function createPlayer(host: HTMLElement, covers: Cover[], firstGenr
   const cardBack = material("#26221f", 0.7);
   const sleeves = covers.map(({ genre }, i) => {
     const map = texture(images[i]);
-    const front = material("#fff", 0.5, 0, { map, clearcoat: 0.25, clearcoatRoughness: 0.35 });
+    const front = material("#fff", 0.8, 0, { map, specularIntensity: 0.12 });
     const mesh = add(sleeveShape, [card, card, card, card, front, cardBack], [0, 0, 0], crate);
     mesh.visible = false;
     // where it is in the crate, how far it is pulled out for playing, and how far above the crate it still is
@@ -236,7 +236,7 @@ export async function createPlayer(host: HTMLElement, covers: Cover[], firstGenr
 
   const pivot = group(deck);
   pivot.position.set(1.72, 0, -1.1);
-  add(cylinder(0.36, 0.38, 0.14), steel, [0, 0.69, 0], pivot);
+  add(cylinder(0.36, 0.38, 0.14), steel, [0, 0.69, 0], pivot).receiveShadow = false;
   add(cylinder(0.17, 0.19, 0.42, 48), black, [0, 0.96, 0], pivot);
   const arm = group(pivot);
   const reach = 2.325;
@@ -349,16 +349,16 @@ export async function createPlayer(host: HTMLElement, covers: Cover[], firstGenr
   for (const [at, a] of [[0, 0.55], [0.18, 0.3], [0.45, 0.09], [0.75, 0.02], [1, 0]]) fade.addColorStop(at, `rgba(255,176,96,${a})`);
   hg.fillStyle = fade;
   hg.fillRect(0, 0, 128, 128);
-  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture(haze), blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true, opacity: 0.6 }));
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture(haze), blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true, opacity: 0.16 }));
   halo.position.set(0, -0.8, 0);
-  halo.scale.setScalar(5.4);
+  halo.scale.setScalar(4);
   shade.add(halo);
 
   // ---- light
   const spot = (colour: string, power: number, angle: number, blur: number, shadows = true) => {
     const l = new THREE.SpotLight(colour, power, 0, angle, 0.8, 2);
     l.castShadow = shadows;
-    l.shadow.mapSize.set(1024, 1024);
+    l.shadow.mapSize.set(2048, 2048);
     l.shadow.radius = blur;
     l.shadow.bias = -0.0006;
     l.shadow.normalBias = 0.03;
@@ -366,19 +366,19 @@ export async function createPlayer(host: HTMLElement, covers: Cover[], firstGenr
     scene.add(l, l.target);
     return l;
   };
-  const key = spot("#ffc48a", 240, 0.55, 7);
+  const key = spot("#fff0e0", 330, 0.55, 2.2);
   key.position.set(3.5, 8.5, -1.5);
   key.target.position.set(0.6, 0.6, 0.6);
-  const onCrate = spot("#ffd9b4", 520, 0.3, 6);
+  const onCrate = spot("#fff6ec", 400, 0.3, 2.2);
   const cool = spot("#5d78ff", 150, 0.7, 1, false);
   cool.position.set(-6, 7, 5);
   cool.target.position.set(-1, 0.5, 0);
-  const bulb = spot("#ffb872", 78, 1.22, 4);
+  const bulb = spot("#ffd9b0", 78, 1.22, 2.5);
   bulb.penumbra = 0.25;
   bulb.shadow.mapSize.set(2048, 2048);
   bulb.shadow.camera.near = 0.35;
   // the colours of whatever is playing, on the wall
-  const mood = new THREE.PointLight("#e01440", 34, 0, 2);
+  const mood = new THREE.PointLight("#e01440", 26, 0, 2);
   const mood2 = new THREE.PointLight("#e01440", 0, 0, 2);
   scene.add(mood, mood2);
   const moodFrom = new THREE.Color("#e01440");
@@ -542,14 +542,14 @@ export async function createPlayer(host: HTMLElement, covers: Cover[], firstGenr
   // ---- layout
   const eye = new THREE.Vector3();
   const look = new THREE.Vector3();
-  let quality = 1;
+  let quality = 1; // only slow devices go below 1, and never below what their screen can show clearly
   const resize = () => {
     const w = host.clientWidth;
     const h = host.clientHeight;
     if (!w || !h) return;
     const tall = w / h < 0.9;
     L = tall ? TALL : WIDE;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * quality);
+    renderer.setPixelRatio(Math.min(3, Math.max(1.5, devicePixelRatio * (devicePixelRatio < 2 ? 1.5 : 1))) * quality);
     renderer.setSize(w, h);
     const back = Math.max(1, L.aspect / (w / h)); // step back until the whole scene fits across
     look.set(...L.look);
@@ -660,21 +660,30 @@ export async function createPlayer(host: HTMLElement, covers: Cover[], firstGenr
   // ---- every frame
   let last = 0;
   let turn = 0;
-  let slow = 0;
   let seen = 0;
+  let pace = 0;
+  let slowest = 0;
+  let settled = false;
   renderer.setAnimationLoop((ms: number) => {
     const gap = last ? (ms - last) / 1000 : 0;
     const dt = Math.min(0.1, gap);
     last = ms;
-    // Phones and laptops that can't keep up draw fewer pixels.
-    if (gap > 0 && gap < 0.2 && ++seen > 40) {
-      slow += gap > 0.024 ? 1 : -0.6;
-      slow = Math.max(0, slow);
-      if (slow > 30 && quality > 0.5) {
-        quality *= 0.8;
-        slow = 0;
-        seen = 0;
-        resize();
+    // A device that can't keep up draws fewer pixels. If that doesn't make it faster, something else sets the pace
+    // (battery saver runs at 30 frames a second), so it goes back to full sharpness and stays there.
+    if (!settled && gap > 0 && gap < 0.2 && ++seen > 40) {
+      pace += gap;
+      if (seen === 100) {
+        const average = pace / 60;
+        const before = quality;
+        if (slowest && average > slowest * 0.88) {
+          quality = 1;
+          settled = true;
+        } else if (average > 0.024 && quality === 1) {
+          slowest = average;
+          quality = 0.67;
+        } else slowest = 0;
+        seen = pace = 0;
+        if (quality !== before) resize();
       }
     }
     const moving = time.busy;
