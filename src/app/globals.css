@@ -285,26 +285,140 @@ mark {
   break-after: page;
 }
 
-/* ---------- Off duty button (a record in the corner) ---------- */
-.off-duty-record {
-  filter: drop-shadow(0 4px 9px rgb(23 24 27 / 0.35));
+/* ---------- Off duty: the record sleeve in the corner of the main page ---------- */
+.off-duty-sleeve {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 40;
+  width: 4.25rem;
+  aspect-ratio: 1;
 }
-.off-duty-record::before {
-  content: "";
-  display: block;
+.off-duty-sleeve > :is(img, .record) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
+  transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.25, 1.15);
+}
+.off-duty-sleeve > img {
+  transform: rotate(5deg);
+  box-shadow: 0 8px 20px rgb(23 24 27 / 0.33), 0 0 0 1px rgb(0 0 0 / 0.12);
+}
+.off-duty-sleeve > .record { transform: translateX(-24%) rotate(5deg); }
+.off-duty-sleeve > .record::before {
+  content: "";
+  position: absolute;
+  inset: 2%;
   border-radius: 50%;
   background:
-    radial-gradient(circle, #f4efe6 0 4%, #e8622c 5% 35%, transparent 36%),
+    radial-gradient(circle, #f4efe6 0 2.5%, #e8622c 3% 34%, transparent 35%),
     conic-gradient(from 25deg, transparent 0 8%, rgb(255 236 214 / 0.34) 13%, transparent 19% 58%, rgb(255 236 214 / 0.26) 63%, transparent 69%),
     repeating-radial-gradient(circle, #0c0c0e 0 1.5px, #1f1f22 2px 3px);
-  animation: off-duty-spin 4s linear infinite;
+  animation: off-duty-spin 2.4s linear infinite paused;
+}
+.off-duty-sleeve > .note {
+  position: absolute;
+  right: -0.25rem;
+  bottom: calc(100% + 1.4rem);
+  width: max-content;
+  padding: 0.5rem 1.1rem 0.4rem;
+  font: 1.9rem/1 var(--font-hand);
+  background: var(--sun);
+  transform: rotate(-4deg) translateY(12px);
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.35s 0.1s;
+}
+.off-duty-sleeve:is(:hover, :focus-visible) > .note { opacity: 1; transform: rotate(-4deg); }
+.off-duty-sleeve:is(:hover, :focus-visible) > .record { transform: translateX(-65%) rotate(5deg); }
+.off-duty-sleeve:is(:hover, :focus-visible) > .record::before { animation-play-state: running; }
+.off-duty-sleeve:is(:hover, :focus-visible) > img { transform: rotate(-2deg) translateY(-6px); }
+/* Touch screens have no hover, so the note shows itself once. */
+@media (hover: none) {
+  .off-duty-sleeve > .note { font-size: 1.6rem; animation: off-duty-peek 5s 3s both; }
+}
+@keyframes off-duty-peek {
+  0%, 100% { opacity: 0; transform: rotate(-4deg) translateY(12px); }
+  10%, 90% { opacity: 1; transform: rotate(-4deg); }
+}
+@media (min-width: 768px) {
+  .off-duty-sleeve { width: 6.5rem; right: 2rem; bottom: 1.75rem; }
 }
 @keyframes off-duty-spin {
   to { transform: rotate(360deg); }
 }
+
+/* ---------- Off duty: the record player page ---------- */
+.off-duty {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #efece4;
+  color: var(--ink);
+  transition: color 0.4s;
+}
+.off-duty[data-dark] { color: #fff; }
+.off-duty :is(a, button) { cursor: pointer; }
+.off-duty :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+.off-duty-stage { position: absolute; inset: 0; touch-action: manipulation; transition: transform 0.8s cubic-bezier(0.6, 0, 0.2, 1); }
+.off-duty-stage canvas { display: block; animation: off-duty-fade 0.5s both; }
+@keyframes off-duty-fade { from { opacity: 0; } }
+.off-duty-flood { position: absolute; inset: 0; animation: off-duty-flood 1.15s cubic-bezier(0.5, 0, 0.2, 1) both; }
+@keyframes off-duty-flood {
+  from { clip-path: circle(0 at var(--x) var(--y)); }
+  to { clip-path: circle(150vmax at var(--x) var(--y)); }
+}
+.off-duty-still { position: absolute; left: 50%; top: 46%; width: min(60vw, 50vh); translate: -50% -50%; }
+.off-duty-top {
+  position: absolute;
+  inset: 1.6rem 2.75rem auto;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1.2rem;
+  font-weight: 550;
+}
+.off-duty-top nav { display: flex; gap: 1.75rem; animation: off-duty-fade 0.5s both; }
+.off-duty-top button { padding: 0.25rem 0; opacity: 0.72; }
+.off-duty-top button[aria-pressed="true"] { opacity: 1; box-shadow: 0 2px; }
+.off-duty-ask { position: absolute; left: 5.4vw; top: 50%; translate: 0 -52%; transition: opacity 0.4s, transform 0.4s; }
+.off-duty-ask h2 { margin-bottom: 0.9rem; font-size: 1.55rem; font-weight: 500; line-height: 1.2; }
+.off-duty-ask button {
+  display: block;
+  font-size: clamp(3.5rem, min(7.2vw, 14vh), 7rem);
+  font-weight: 750;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s;
+}
+@media (hover: hover) {
+  .off-duty-ask:has(button:hover) button:not(:hover) { opacity: 0.28; }
+  .off-duty-ask button:hover { transform: translateX(16px); }
+}
+.off-duty[data-on] .off-duty-ask { opacity: 0; transform: translateX(-60px); pointer-events: none; }
+.off-duty-now { position: absolute; left: 1.25rem; top: 78%; opacity: 0; transform: translateY(10px); transition: opacity 0.35s, transform 0.5s; pointer-events: none; }
+.off-duty-now[data-in] { opacity: 1; transform: none; pointer-events: auto; }
+.off-duty-now h2 { font-size: clamp(1.7rem, 2.9vw, 2.9rem); font-weight: 750; line-height: 1; letter-spacing: -0.025em; text-wrap: balance; }
+.off-duty-now p { margin-top: 0.4rem; font-size: 1.1rem; line-height: 1.3; }
+.off-duty-now div { display: flex; gap: 1.25rem; margin-top: 0.6rem; font-size: 1.05rem; font-weight: 600; }
+.off-duty-now div > * { padding: 0.2rem 0; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+@media (max-aspect-ratio: 9 / 10) {
+  .off-duty:not([data-on]) .off-duty-stage { transform: translateY(-19vh); }
+  .off-duty-top { inset: 1.1rem 1.25rem auto; flex-wrap: wrap; row-gap: 0.5rem; font-size: 1.05rem; }
+  .off-duty-top nav { width: 100%; justify-content: space-between; gap: 0; }
+  .off-duty-ask { left: 1.4rem; top: auto; bottom: 4vh; translate: 0; }
+  .off-duty-ask h2 { margin-bottom: 0.5rem; font-size: 1.3rem; }
+  .off-duty-ask button { font-size: 15.5vw; }
+  .off-duty-now h2 { font-size: 1.7rem; }
+  .off-duty-now p { margin-top: 0.2rem; font-size: 1rem; }
+  .off-duty-now div { margin-top: 0.3rem; font-size: 1rem; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .off-duty-record::before { animation: none; }
+  .off-duty-sleeve > .record::before { animation: none; }
+  .off-duty-flood, .off-duty-stage canvas { animation-duration: 0.01s; }
+  .off-duty *, .off-duty-sleeve > * { transition-duration: 0.01s !important; }
 }
 
 /* ---------- Opening animation ---------- */

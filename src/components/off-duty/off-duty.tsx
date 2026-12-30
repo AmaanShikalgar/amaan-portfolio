@@ -1,179 +1,186 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { games, genres } from "@/lib/off-duty";
-import type { Scene } from "./scene";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { genres } from "@/lib/off-duty";
+import type { Backdrop, Player, TitleBox } from "./player";
 
 const albums = genres.flatMap((g, genre) => g.albums.map((a) => ({ ...a, genre })));
+const cover = (slug: string) => `/off-duty/albums/${slug}.webp`;
 
-const chip = (on: boolean) =>
-  `rounded-lg border px-3 pb-1.5 pt-2 text-[15px] font-semibold leading-snug transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:px-4 md:text-[17px] ${
-    on ? "border-[#f4efe6] bg-[#f4efe6] text-[#17130f]" : "border-[#fff0dc]/20 bg-[#14100d]/65 hover:bg-[#14100d]/90"
-  }`;
-
-/** The shelf page. The 3D scene does the showing; this holds the labels, links and controls around it. */
+/** The record player: pick a kind of music, and one of my records goes on. */
 export function OffDuty() {
-  const host = useRef<HTMLDivElement>(null);
-  const scene = useRef<Scene | null>(null);
-  const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
-  const [progress, setProgress] = useState(0);
-  const [album, setAlbum] = useState(0);
-  const [game, setGame] = useState(1);
-  const [half, setHalf] = useState<0 | 1>(0);
+  const stage = useRef<HTMLDivElement>(null);
+  const audio = useRef<HTMLAudioElement>(null);
+  const player = useRef<Player | null>(null);
+  const drop = useRef(0); // the timer until the needle lands
+  const showTitle = useRef(0);
+  const now = useRef(-1);
+  const isPlaying = useRef(false);
+
+  const [current, setCurrent] = useState(-1);
+  const [playing, setPlaying] = useState(false);
+  const [titled, setTitled] = useState(false);
+  const [plain, setPlain] = useState(false); // no WebGL: a still cover instead of the player
+  const [floods, setFloods] = useState<(Backdrop & { id: number })[]>([]);
+  const [box, setBox] = useState<TitleBox | null>(null);
+
+  const setOn = useCallback((on: boolean) => {
+    isPlaying.current = on;
+    setPlaying(on);
+    player.current?.setPlaying(on);
+  }, []);
+
+  const sound = useCallback(() => {
+    const a = audio.current;
+    if (!a || !isPlaying.current) return;
+    a.muted = false;
+    a.play().catch((e: Error) => {
+      if (e.name !== "AbortError") setOn(false); // blocked or offline: show Play, so it can be tried again
+    });
+  }, [setOn]);
+
+  const putOn = useCallback(
+    (i: number) => {
+      const a = audio.current!;
+      clearTimeout(drop.current);
+      clearTimeout(showTitle.current);
+      now.current = i;
+      isPlaying.current = true;
+      setCurrent(i);
+      setPlaying(true);
+      setTitled(false);
+      // Browsers only allow sound started by a tap, so it starts here, silent, until the needle lands.
+      a.src = albums[i].preview;
+      a.muted = true;
+      a.play().catch(() => {});
+      const wait = (player.current?.putOn(i) ?? 0) * 1000;
+      showTitle.current = window.setTimeout(() => setTitled(true), Math.max(0, wait - 1300));
+      drop.current = window.setTimeout(() => {
+        a.currentTime = 0;
+        sound();
+      }, wait);
+    },
+    [sound],
+  );
+
+  const next = useCallback(() => {
+    const row = albums.map((_, i) => i).filter((i) => albums[i].genre === albums[now.current].genre);
+    putOn(row[(row.indexOf(now.current) + 1) % row.length]);
+  }, [putOn]);
+
+  const pick = (genre: number) => {
+    const row = albums.map((_, i) => i).filter((i) => albums[i].genre === genre && i !== now.current);
+    putOn(row[Math.floor(Math.random() * row.length)]);
+  };
+
+  const toggle = useCallback(() => {
+    clearTimeout(drop.current);
+    if (isPlaying.current) {
+      audio.current!.pause();
+      setOn(false);
+    } else {
+      setOn(true);
+      audio.current!.muted = true;
+      audio.current!.play().catch(() => {});
+      drop.current = window.setTimeout(sound, player.current ? 900 : 0);
+    }
+  }, [setOn, sound]);
 
   useEffect(() => {
     let gone = false;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    import("./scene")
-      .then((m) => {
-        if (gone || !host.current) return null;
-        setGame(m.FIRST_GAME);
-        return m.startScene(
-          host.current,
-          { progress: (p) => !gone && setProgress(p), album: setAlbum, game: setGame },
+    let id = 0;
+    import("./player")
+      .then(({ createPlayer }) => {
+        if (gone) return null;
+        return createPlayer(
+          stage.current!,
+          albums.map((a) => ({ src: cover(a.slug), genre: a.genre })),
+          {
+            backdrop: (b) => setFloods((f) => [...f.slice(-1), { ...b, id: id++ }]),
+            titleBox: setBox,
+            chooseRecord: putOn,
+            toggle,
+          },
           still,
         );
       })
-      .then((s) => {
-        if (!s) return;
-        if (gone) return s.dispose();
-        scene.current = s;
-        setStatus("ready");
+      .then((p) => {
+        if (!p) return;
+        if (gone) return p.dispose();
+        player.current = p;
+        // someone was quicker than the download: put their record on now
+        if (now.current >= 0) putOn(now.current);
       })
       .catch((e) => {
         console.error(e);
-        if (!gone) setStatus("failed"); // no WebGL: show the plain shelf instead
+        if (!gone) setPlain(true);
       });
+    const a = audio.current!;
     return () => {
       gone = true;
-      scene.current?.dispose();
-      scene.current = null;
+      clearTimeout(drop.current);
+      clearTimeout(showTitle.current);
+      a.pause();
+      player.current?.dispose();
+      player.current = null;
     };
-  }, []);
+  }, [putOn, toggle]);
 
-  if (status === "failed") return <PlainShelf />;
+  const album = current >= 0 ? albums[current] : null;
+  const dark = floods.at(-1)?.dark ?? false;
 
-  const a = albums[album];
-  const g = games[game];
   return (
-    <main className="fixed inset-0 overflow-hidden bg-[#15120f] text-[#f4efe6]">
-      <h1 className="sr-only">Off duty: the records and games on my shelf</h1>
-      <div ref={host} aria-hidden className="absolute inset-0 touch-manipulation [&>canvas]:block" />
-
-      {status === "loading" && (
-        <div className="absolute inset-0 grid place-items-center">
-          <div className="w-56 text-center text-xl" role="status">
-            Stacking the shelf
-            <div className="mt-4 h-1 overflow-hidden rounded-full bg-white/15">
-              <div className="h-full origin-left bg-[#f4efe6] transition-transform" style={{ transform: `scaleX(${progress})` }} />
-            </div>
-          </div>
-        </div>
+    <main className="off-duty" data-on={album ? "" : undefined} data-dark={dark ? "" : undefined}>
+      <h1 className="sr-only">Off duty: what I listen to</h1>
+      <div aria-hidden>
+        {floods.map((f) => (
+          <i key={f.id} className="off-duty-flood" style={{ background: f.colour, "--x": `${f.x}px`, "--y": `${f.y}px` } as React.CSSProperties} />
+        ))}
+      </div>
+      {plain && album && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={cover(album.slug)} alt="" className="off-duty-still" />
       )}
+      <div ref={stage} aria-hidden className="off-duty-stage" />
 
-      <header className="pointer-events-none absolute inset-x-5 top-4 flex items-start justify-between gap-5 text-[15px] md:inset-x-10 md:top-6 md:text-[17px] [&_a]:pointer-events-auto">
+      <header className="off-duty-top">
         {/* #top lands on the page itself instead of replaying the opening */}
-        <a href="/#top" className="link shrink-0 py-1">
-          ← Amaan Shikalgar
-        </a>
-        {status === "ready" && (
-          <div className="min-w-0 text-right" aria-live="polite">
-            <p className={`truncate py-1 ${half === 1 ? "portrait:hidden" : ""}`}>
-              <span className="opacity-75 portrait:hidden [@media(max-height:500px)]:hidden">On the record player: </span>
-              <a href={a.link} target="_blank" rel="noreferrer" className="link font-bold">
-                {a.title}, {a.artist}
-              </a>
-            </p>
-            <p className={`truncate py-1 ${half === 0 ? "portrait:hidden" : ""}`}>
-              <span className="opacity-75 portrait:hidden [@media(max-height:500px)]:hidden">On the TV: </span>
-              <a href={g.link} target="_blank" rel="noreferrer" className="link font-bold">
+        <a href="/#top">← Amaan Shikalgar</a>
+        {album && (
+          <nav aria-label="Kinds of music">
+            {genres.map((g, i) => (
+              <button key={g.name} aria-pressed={album.genre === i} onClick={() => pick(i)}>
                 {g.name}
-              </a>
-            </p>
-          </div>
+              </button>
+            ))}
+          </nav>
         )}
       </header>
 
-      {status === "ready" && (
-        <div className="absolute inset-x-3 bottom-[max(1rem,env(safe-area-inset-bottom))] flex flex-col items-center gap-2 md:bottom-6">
-          <div className="hidden gap-1.5 portrait:flex">
-            {(["Music", "Games"] as const).map((label, i) => (
-              <button
-                key={label}
-                aria-pressed={half === i}
-                className={chip(half === i)}
-                onClick={() => {
-                  setHalf(i as 0 | 1);
-                  scene.current?.view(i as 0 | 1);
-                }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <div className={`flex flex-wrap justify-center gap-1.5 ${half === 1 ? "portrait:invisible" : ""}`}>
-            {genres.map((genre, i) => (
-              <button key={genre.name} aria-pressed={a.genre === i} className={chip(a.genre === i)} onClick={() => scene.current?.pick(i)}>
-                {genre.name}
-              </button>
-            ))}
-          </div>
+      <div className="off-duty-ask" inert={!!album}>
+        <h2>What do you want to hear?</h2>
+        {genres.map((g, i) => (
+          <button key={g.name} onClick={() => pick(i)}>
+            {g.name}
+          </button>
+        ))}
+      </div>
 
-          {/* The same shelf for keyboards and screen readers: moving focus pulls the item out. */}
-          <ul className="sr-only" aria-label="Records">
-            {albums.map((x, i) => (
-              <li key={x.slug}>
-                <button onFocus={() => scene.current?.putOn(i)} onClick={() => scene.current?.putOn(i)}>
-                  {x.title}, {x.artist}
-                </button>
-              </li>
-            ))}
-          </ul>
-          <ul className="sr-only" aria-label="Games">
-            {games.map((x, i) => (
-              <li key={x.slug}>
-                <button onFocus={() => scene.current?.play(i)} onClick={() => scene.current?.play(i)}>
-                  {x.name}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </main>
-  );
-}
-
-function PlainShelf() {
-  const cover = "block w-full rounded-sm";
-  return (
-    <main className="min-h-screen bg-[#15120f] px-5 py-8 text-[#f4efe6] md:px-10">
-      <a href="/#top" className="link">
-        ← Amaan Shikalgar
-      </a>
-      <h1 className="mt-12 text-5xl font-semibold">Off duty</h1>
-      {genres.map((genre) => (
-        <section key={genre.name} className="mt-12">
-          <h2 className="mb-4 text-2xl font-semibold">{genre.name}</h2>
-          <div className="grid grid-cols-3 gap-3 md:grid-cols-8">
-            {genre.albums.map((x) => (
-              <a key={x.slug} href={x.link} target="_blank" rel="noreferrer">
-                <img src={`/off-duty/albums/${x.slug}.webp`} alt={`${x.title}, ${x.artist}`} loading="lazy" className={cover} />
-              </a>
-            ))}
+      {album && (
+        <section className="off-duty-now" data-in={titled ? "" : undefined} style={plain ? undefined : (box ?? undefined)} aria-live="polite">
+          <h2>{titled && album.song}</h2>
+          <p>{titled && `${album.artist}, ${album.title}`}</p>
+          <div>
+            <button onClick={toggle}>{playing ? "Pause" : "Play"}</button>
+            <button onClick={next}>Next record</button>
+            <a href={album.link} target="_blank" rel="noreferrer">
+              Full album
+            </a>
           </div>
         </section>
-      ))}
-      <section className="mt-12">
-        <h2 className="mb-4 text-2xl font-semibold">Games</h2>
-        <div className="grid grid-cols-3 gap-3 md:grid-cols-8">
-          {games.map((x) => (
-            <a key={x.slug} href={x.link} target="_blank" rel="noreferrer">
-              <img src={`/off-duty/games/${x.slug}-cover.webp`} alt={x.name} loading="lazy" className={cover} />
-            </a>
-          ))}
-        </div>
-      </section>
+      )}
+      <audio ref={audio} preload="auto" onEnded={next} />
     </main>
   );
 }
