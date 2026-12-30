@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 // The scroll opening. A tall section pins a full-screen WebGL stage while you scroll through it; the page
-// itself sits under the last screen of it and shows through as the stage fades. Shown only when the boot
+// itself is pinned under the end of it, fades in there, and stays put for a few more scrolls (.desk-hold). Shown only when the boot
 // script sets data-hero on <html> (see ../intro/boot.ts). Three.js loads only then.
 
 const CREDIT = "After Michelangelo, The Creation of Adam (c. 1512), reimagined with machines.";
@@ -22,7 +22,8 @@ export function ScrollHero() {
     // ?p=0.5 freezes the opening at that point of the scroll (for screenshots and tuning).
     const frozen = Number(new URLSearchParams(location.search).get("p"));
     // Where the opening ends: the desk exactly fills the screen.
-    const end = () => section.current!.offsetTop + section.current!.offsetHeight - pin.current!.offsetHeight;
+    const stayPx = parseFloat(getComputedStyle(root).getPropertyValue("--stay"));
+    const end = () => section.current!.offsetTop + section.current!.offsetHeight - stayPx - pin.current!.offsetHeight;
     const progress = () => {
       if (frozen > 0) return Math.min(frozen, 1);
       const from = section.current!.offsetTop;
@@ -78,7 +79,43 @@ export function ScrollHero() {
       };
       check();
     };
+
+    // After that the desk stays pinned for a stretch of scroll (--stay in globals.css) and one scroll can use up
+    // only a third of it: three quick swipes or flicks, or about five slow ones, and the page moves on.
+    // A scroll is one touch, or wheel movement without a pause; long ones count again every 0.6s. The one that frees
+    // the page moves it by half a screen at most, so a hard fling can't throw it far past the desk.
+    const third = stayPx / 3 + 1;
+    let limit = Infinity;
+    let since = 0;
+    let finger = false;
+    let calm = 0;
+    let lastWheel = 0;
+    let was = window.scrollY; // where the page last was: a wheel event already counts its own movement in scrollY
+    const nextScroll = (at: number) => {
+      since = at;
+      const y = was;
+      const free = end() + stayPx; // from here on the page moves
+      if (y > free - 2) limit = Infinity;
+      else {
+        limit = Math.max(y, end()) + third;
+        if (limit >= free) limit = free + window.innerHeight / 2;
+      }
+    };
+    const stay = () => {
+      if (holding || jumping || window.scrollY <= limit) return;
+      if (!finger) {
+        // Stops a swipe's momentum. The scroll can start again a moment later.
+        root.style.overflow = "hidden";
+        window.clearTimeout(calm);
+        calm = window.setTimeout(() => { if (!holding) root.style.overflow = ""; }, 90);
+      }
+      window.scrollTo({ top: limit, behavior: "instant" });
+      was = limit;
+    };
+
     const onScroll = () => {
+      stay();
+      was = window.scrollY;
       if (!scrolled || jumping || shown > 0.97 || window.scrollY <= end() + 1) return;
       if (holding) window.scrollTo({ top: end(), behavior: "instant" });
       else hold();
@@ -90,6 +127,7 @@ export function ScrollHero() {
     const jump = (e: Event) => {
       if (!(e.target as Element).closest?.('a[href^="#"]')) return;
       jumping = true;
+      limit = Infinity;
       if (holding) release();
     };
     if (!frozen) {
@@ -98,6 +136,10 @@ export function ScrollHero() {
         "wheel",
         (e) => {
           byHand();
+          // The event's own time, so a busy moment doesn't split one flick into several.
+          const at = e.timeStamp;
+          if (at - lastWheel > 200 || at - since > 600) nextScroll(at);
+          lastWheel = at;
           lastMove = performance.now();
           if (holding && e.deltaY < 0) release();
         },
@@ -111,7 +153,9 @@ export function ScrollHero() {
         },
         { passive: true, signal },
       );
-      window.addEventListener("keydown", (e) => { if (e.key !== "Enter" && e.key !== "Tab") byHand(); }, { signal });
+      window.addEventListener("touchstart", (e) => { finger = true; nextScroll(e.timeStamp); }, { passive: true, signal });
+      for (const t of ["touchend", "touchcancel"]) window.addEventListener(t, () => { finger = false; }, { passive: true, signal });
+      window.addEventListener("keydown", (e) => { if (e.key !== "Enter" && e.key !== "Tab") byHand(); limit = Infinity; }, { signal });
       document.addEventListener("click", jump, { signal, capture: true });
       onScroll();
     }
@@ -129,11 +173,11 @@ export function ScrollHero() {
           root.style.setProperty("--hero-nav", span(p, T.navA, T.navB).toFixed(3));
           root.style.setProperty("--hero-logo", span(p, T.landA, T.landB).toFixed(3));
           root.toggleAttribute("data-hero-nav", p > T.navA + 0.05);
-          if (canvas.current) canvas.current.style.opacity = String(1 - span(p, T.fadeA, T.fadeB));
-          if (ui.current) ui.current.style.opacity = String(1 - span(p, 0.0, 0.07));
+          root.toggleAttribute("data-hero-open", p > T.open); // the page fades in, on the clock rather than the scroll
+          if (ui.current) ui.current.style.opacity = String(1 - span(p, 0, 0.08));
           if (!done && p > T.landA) {
             done = true;
-            root.setAttribute("data-hero-done", ""); // lets the headline's reveal play
+            root.setAttribute("data-hero-done", ""); // the desk is on show: it may start moving
           }
         };
         const h = await runStage(canvas.current!, progress, onProgress, () => shown);
@@ -147,6 +191,7 @@ export function ScrollHero() {
 
     return () => {
       disposed = true;
+      window.clearTimeout(calm);
       release();
       abort.abort();
       handle?.dispose();
@@ -156,7 +201,7 @@ export function ScrollHero() {
   return (
     <div ref={section} className="scroll-hero no-print" aria-hidden="true">
       <div ref={pin} className="pointer-events-none sticky top-0 z-40 h-[100lvh] w-full overflow-hidden">
-        <canvas ref={canvas} className="pointer-events-none absolute inset-0 notebook block h-full w-full" />
+        <canvas ref={canvas} className="hero-canvas pointer-events-none absolute inset-0 notebook block h-full w-full" />
         {/* The painting, still: there from the first paint, until the canvas has drawn the same picture. */}
         <div className="hero-poster">
           <i className="sky" />

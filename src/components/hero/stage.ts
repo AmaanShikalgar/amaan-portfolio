@@ -5,7 +5,7 @@ import { SERIF, fontsReady, span } from "../intro/shared";
 // up plays it in reverse:
 //   Amaan and the robot start apart  →  scrolling brings their hands almost together  →  the painting
 //   blasts into particles  →  they fly straight to the nav bar and become the name there  →  the page
-//   shows through.
+//   fades in where it stands.
 
 // The painting is three pieces, each 1536 × 1024 painting pixels in full and cropped to what it holds:
 // the sky, then the robot, then Amaan. `x`, `y`, `w`, `h` say where the crop sits in the painting.
@@ -30,19 +30,18 @@ export function heroImageWidth() {
 
 // Scroll timeline.
 export const T = {
-  touch: 0.34, // the two hands all but meet
-  swapA: 0.35, // particles take over from the painting
-  swapB: 0.362,
-  burstA: 0.353, // the painting blasts apart
-  burstB: 0.54,
-  flyA: 0.44, // the particles fly to the nav bar
-  flyB: 0.9,
-  navA: 0.5, // the nav bar fades in, waiting for its name
-  navB: 0.6,
-  landA: 0.83, // the real name takes over from the particles
-  landB: 0.87,
-  fadeA: 0.81, // the stage fades and the page shows through
-  fadeB: 1,
+  touch: 0.38, // the two hands all but meet
+  swapA: 0.39, // particles take over from the painting
+  swapB: 0.403,
+  burstA: 0.393, // the painting blasts apart
+  burstB: 0.6,
+  flyA: 0.49, // the particles fly to the nav bar
+  flyB: 1,
+  navA: 0.555, // the nav bar fades in, waiting for its name
+  navB: 0.67,
+  landA: 0.925, // the real name takes over from the particles
+  landB: 0.965,
+  open: 0.965, // the page fades in where it stands (.hero-canvas in globals.css)
 };
 
 export type StageHandle = { dispose: () => void };
@@ -346,7 +345,7 @@ export async function runStage(
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     const step = (target - shown) * (1 - Math.exp(-3.7 * dt));
-    shown += Math.sign(step) * Math.min(Math.abs(step), 0.38 * dt);
+    shown += Math.sign(step) * Math.min(Math.abs(step), 0.42 * dt);
     if (Math.abs(target - shown) < 0.0005) shown = target;
     const p = shown;
     const t = (performance.now() - start) / 1000;

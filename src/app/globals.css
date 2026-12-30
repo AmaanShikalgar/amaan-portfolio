@@ -442,14 +442,19 @@ html[data-intro] body {
 }
 
 /* Scroll opening (components/hero). The page sits under its last screen and shows through. */
+:root {
+  --opening: 566vh;
+  --lead: calc((var(--opening) - 100vh) * 0.3); /* how early the page is in place, hidden, under the opening */
+  --stay: 450px; /* how long it stays pinned afterwards */
+}
 .scroll-hero {
   display: none;
-  height: 620vh;
+  height: calc(var(--opening) + var(--stay)); /* it stays over the pinned page until the fade is done */
 }
-/* Laptops and desktops: at least ~7000px of scroll, so short laptop screens don't rush through it. */
+/* Laptops and desktops: at least ~6300px of scroll, so short laptop screens don't rush through it. */
 @media (min-width: 768px) {
-  .scroll-hero {
-    height: max(620vh, 7000px);
+  :root {
+    --opening: max(566vh, 6370px);
   }
 }
 /* The still painting behind the opening's first moments: a tiny blurred copy inlined here, then the three pieces
@@ -501,8 +506,29 @@ html[data-hero] {
 html[data-hero] .scroll-hero {
   display: block;
 }
+/* The page is pinned in place before the opening ends, so it fades in there instead of scrolling up. */
 html[data-hero] #top {
-  margin-top: -100vh;
+  margin-top: calc(-100vh - var(--lead) - var(--stay));
+  scroll-margin-top: calc(-5rem - var(--lead)); /* "Back to top" lands on the page, not in the opening */
+}
+html[data-hero] .desk-hold > .reveal {
+  position: sticky;
+  top: 0;
+  animation: none;
+}
+html[data-hero] .desk-hold::after {
+  content: "";
+  display: block;
+  height: calc(var(--lead) + var(--stay));
+}
+html[data-hero]:not([data-hero-open]) .desk-hold {
+  pointer-events: none;
+}
+.hero-canvas {
+  transition: opacity 0.8s cubic-bezier(0.3, 0, 0.3, 1);
+}
+html[data-hero-open] .hero-canvas {
+  opacity: 0;
 }
 html[data-hero] header {
   opacity: var(--hero-nav, 0);
@@ -511,11 +537,11 @@ html[data-hero]:not([data-hero-nav]) header {
   pointer-events: none;
 }
 /* No frosted bar until the name has landed: it would blur the particles forming it behind. */
-html[data-hero]:not([data-hero-done]) header,
-html[data-hero]:not([data-hero-done]) header * {
+html[data-hero]:not([data-hero-open]) header,
+html[data-hero]:not([data-hero-open]) header * {
   backdrop-filter: none;
 }
-html[data-hero]:not([data-hero-done]) header {
+html[data-hero]:not([data-hero-open]) header {
   background: none;
   border-color: transparent;
 }
@@ -523,7 +549,6 @@ html[data-hero] header a[href="#top"] {
   opacity: var(--hero-logo, 0);
 }
 html[data-hero]:not([data-hero-done]) #top .reveal {
-  animation: none;
   opacity: 0;
 }
 @media print {
@@ -532,6 +557,9 @@ html[data-hero]:not([data-hero-done]) #top .reveal {
   }
   html[data-hero] #top {
     margin-top: 0;
+  }
+  .desk-hold::after {
+    display: none !important;
   }
 }
 
