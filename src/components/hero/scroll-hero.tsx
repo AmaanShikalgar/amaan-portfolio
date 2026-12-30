@@ -159,24 +159,27 @@ export function ScrollHero() {
         <canvas ref={canvas} className="pointer-events-none absolute inset-0 notebook block h-full w-full" />
         {/* The painting, still: there from the first paint, until the canvas has drawn the same picture. */}
         <div className="hero-poster">
-          <i />
-          <i />
+          <i className="sky" />
+          <i className="robot" />
+          <i className="man" />
         </div>
         <div ref={ui} className="pointer-events-none absolute inset-0">
-          {/* The credit: a dark museum label, top left. */}
-          <div className="absolute left-4 top-4 max-w-[min(30ch,calc(100vw-2rem))] bg-ink px-4 py-3 text-paper shadow-xl md:left-8 md:top-8 md:px-5 md:py-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-paper/60 md:text-[11px]">Plate I</p>
-            <p className="mt-1 font-plate text-lg italic leading-snug md:text-2xl">{CREDIT}</p>
+          {/* A little shade at the bottom, so the cue reads over the clouds and the cloth. */}
+          <div className="absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-[#142634]/75 to-transparent" />
+          {/* The credit, top left. */}
+          <div className="absolute left-4 top-4 max-w-[min(34ch,calc(100vw-2rem))] text-paper [text-shadow:0_1px_16px_#0f2433,0_0_5px_#0f2433aa] md:left-8 md:top-8">
+            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-paper/80 md:text-[11px]">Plate I</p>
+            <p className="mt-1 font-plate text-base italic leading-snug md:text-xl">{CREDIT}</p>
           </div>
-          {/* The scroll cue: big italic serif in ink, with a line drawing downward under it. */}
-          <div className="absolute inset-x-0 bottom-6 flex flex-col items-center text-ink md:bottom-8">
-            <span className="font-plate text-6xl italic leading-none tracking-[-0.02em] drop-shadow-[0_1px_12px_rgba(242,239,232,0.9)] md:text-8xl">
+          {/* The scroll cue: big italic serif, with a line drawing downward under it. */}
+          <div className="absolute inset-x-0 bottom-6 flex flex-col items-center text-paper [text-shadow:0_2px_26px_#0f2433cc] md:bottom-8">
+            <span className="font-plate text-6xl italic leading-none tracking-[-0.02em] md:text-8xl">
               Scroll
             </span>
-            <span className="mt-2 font-mono text-[11px] uppercase tracking-[0.25em] text-ink drop-shadow-[0_1px_6px_rgba(242,239,232,1)] md:text-xs">
+            <span className="mt-2 font-mono text-[11px] uppercase tracking-[0.25em] md:text-xs">
               to bring them together
             </span>
-            <span className="scroll-line mt-3 block h-14 w-px bg-ink md:h-20" />
+            <span className="scroll-line mt-3 block h-14 w-px bg-paper md:h-20" />
           </div>
         </div>
       </div>
