@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     description,
     type: "website",
     url: "/off-duty",
-    images: [{ url: "/og.jpg", width: 1200, height: 630, type: "image/jpeg" }],
+    images: [{ url: "/og-desk.jpg", width: 1200, height: 630, type: "image/jpeg" }],
   },
 };
 

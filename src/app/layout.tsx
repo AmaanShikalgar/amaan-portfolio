@@ -21,7 +21,7 @@ const jsonLd = {
       "@id": `${SITE}/#person`,
       name: profile.name,
       url: SITE,
-      image: `${SITE}/og.jpg`,
+      image: `${SITE}/og-desk.jpg`,
       jobTitle: "Full-stack engineer",
       worksFor: { "@type": "Organization", name: "CloudHub B.V." },
       address: { "@type": "PostalAddress", addressLocality: "Pune", addressRegion: "Maharashtra", addressCountry: "IN" },
@@ -42,7 +42,7 @@ const jsonLd = {
 const description =
   "Full-stack engineer in Pune. I build web apps end to end, and the tools that make them useful.";
 
-const OG_ALT = "Amaan Shikalgar, full-stack developer. The Creation of Adam, reimagined with machines.";
+const OG_ALT = "Amaan, full-stack developer in Pune: his name in big pixel letters, with photos and sticky notes around it.";
 
 export const metadata: Metadata = {
   title: "Amaan Shikalgar — Full-stack & AI engineer",
@@ -52,15 +52,15 @@ export const metadata: Metadata = {
   authors: [{ name: profile.name, url: SITE }],
   // Google Search Console ownership check. Keep it, or the site drops out of Search Console.
   verification: { google: "A0Jia8o5K0mg08RN8QDmGp7y1ZWnt76SbcgMf-uaHKc" },
-  // A static JPEG (~145 KB): WhatsApp drops preview images over ~300 KB, and the generated PNG was 1.5 MB.
+  // A static JPEG (~125 KB): WhatsApp drops preview images over ~300 KB, and the generated PNG was 1.5 MB.
   openGraph: {
     title: "Amaan Shikalgar — Full-stack & AI engineer",
     description,
     type: "website",
     url: "/",
-    images: [{ url: "/og.jpg", width: 1200, height: 630, type: "image/jpeg", alt: OG_ALT }],
+    images: [{ url: "/og-desk.jpg", width: 1200, height: 630, type: "image/jpeg", alt: OG_ALT }],
   },
-  twitter: { card: "summary_large_image", images: [{ url: "/og.jpg", alt: OG_ALT }] },
+  twitter: { card: "summary_large_image", images: [{ url: "/og-desk.jpg", alt: OG_ALT }] },
 };
 
 export const viewport: Viewport = {
