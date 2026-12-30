@@ -309,13 +309,14 @@ export default function Home() {
               </div>
             </nav>
           </div>
-
-          <div className="mt-16 flex flex-col justify-between gap-2 border-t border-paper/25 pt-6 text-sm text-paper/75 md:mt-20 md:flex-row">
+        </div>
+        <FooterCrowd />
+        <div className="border-t border-paper/25">
+          <div className="mx-auto flex max-w-[1320px] flex-col justify-between gap-1 py-6 pl-5 pr-28 text-sm text-paper/75 md:flex-row md:pl-10 md:pr-48 min-[100rem]:pr-10">
             <p>Designed and built by {profile.name}. Set in Anek Latin and Pixelify Sans.</p>
             <p>© {new Date().getFullYear()} {profile.name}</p>
           </div>
         </div>
-        <FooterCrowd />
       </footer>
     </>
   );
