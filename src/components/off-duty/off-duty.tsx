@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { genres } from "@/lib/off-duty";
-import type { Backdrop, Player, TitleBox } from "./player";
+import type { Player, TitleBox } from "./player";
 
 const albums = genres.flatMap((g, genre) => g.albums.map((a) => ({ ...a, genre })));
 const cover = (slug: string) => `/off-duty/albums/${slug}.webp`;
@@ -21,7 +21,6 @@ export function OffDuty() {
   const [playing, setPlaying] = useState(false);
   const [titled, setTitled] = useState(false);
   const [plain, setPlain] = useState(false); // no WebGL: a still cover instead of the player
-  const [floods, setFloods] = useState<(Backdrop & { id: number })[]>([]);
   const [box, setBox] = useState<TitleBox | null>(null);
 
   const setOn = useCallback((on: boolean) => {
@@ -54,7 +53,7 @@ export function OffDuty() {
       a.muted = true;
       a.play().catch(() => {});
       const wait = (player.current?.putOn(i) ?? 0) * 1000;
-      showTitle.current = window.setTimeout(() => setTitled(true), Math.max(0, wait - 1300));
+      showTitle.current = window.setTimeout(() => setTitled(true), Math.max(0, wait - 900));
       drop.current = window.setTimeout(() => {
         a.currentTime = 0;
         sound();
@@ -89,15 +88,14 @@ export function OffDuty() {
   useEffect(() => {
     let gone = false;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let id = 0;
     import("./player")
       .then(({ createPlayer }) => {
         if (gone) return null;
         return createPlayer(
           stage.current!,
           albums.map((a) => ({ src: cover(a.slug), genre: a.genre })),
+          0,
           {
-            backdrop: (b) => setFloods((f) => [...f.slice(-1), { ...b, id: id++ }]),
             titleBox: setBox,
             chooseRecord: putOn,
             toggle,
@@ -128,16 +126,11 @@ export function OffDuty() {
   }, [putOn, toggle]);
 
   const album = current >= 0 ? albums[current] : null;
-  const dark = floods.at(-1)?.dark ?? false;
+  const place = box && ({ left: box.left, top: box.top, width: box.width, bottom: "auto", "--scale": box.scale } as React.CSSProperties);
 
   return (
-    <main className="off-duty" data-on={album ? "" : undefined} data-dark={dark ? "" : undefined}>
+    <main className="off-duty">
       <h1 className="sr-only">Off duty: what I listen to</h1>
-      <div aria-hidden>
-        {floods.map((f) => (
-          <i key={f.id} className="off-duty-flood" style={{ background: f.colour, "--x": `${f.x}px`, "--y": `${f.y}px` } as React.CSSProperties} />
-        ))}
-      </div>
       {plain && album && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={cover(album.slug)} alt="" className="off-duty-still" />
@@ -147,29 +140,18 @@ export function OffDuty() {
       <header className="off-duty-top">
         {/* #top lands on the page itself instead of replaying the opening */}
         <a href="/#top">← Amaan Shikalgar</a>
-        {album && (
-          <nav aria-label="Kinds of music">
-            {genres.map((g, i) => (
-              <button key={g.name} aria-pressed={album.genre === i} onClick={() => pick(i)}>
-                {g.name}
-              </button>
-            ))}
-          </nav>
-        )}
+        <nav aria-label="Kinds of music">
+          {genres.map((g, i) => (
+            <button key={g.name} aria-pressed={(album?.genre ?? 0) === i} onClick={() => pick(i)}>
+              {g.name}
+            </button>
+          ))}
+        </nav>
       </header>
 
-      <div className="off-duty-ask" inert={!!album}>
-        <h2>What do you want to hear?</h2>
-        {genres.map((g, i) => (
-          <button key={g.name} onClick={() => pick(i)}>
-            {g.name}
-          </button>
-        ))}
-      </div>
-
-      {album && (
-        <section className="off-duty-now" data-in={titled ? "" : undefined} style={plain ? undefined : (box ?? undefined)} aria-live="polite">
-          <h2>{titled && album.song}</h2>
+      {album ? (
+        <section key="now" className="off-duty-now" data-in={titled ? "" : undefined} style={place ?? undefined} aria-live="polite">
+          <h2 data-long={album.song.length > 18 ? "very" : album.song.length > 10 ? "" : undefined}>{titled && album.song}</h2>
           <p>{titled && `${album.artist}, ${album.title}`}</p>
           <div>
             <button onClick={toggle}>{playing ? "Pause" : "Play"}</button>
@@ -178,6 +160,11 @@ export function OffDuty() {
               Full album
             </a>
           </div>
+        </section>
+      ) : (
+        <section key="ask" className="off-duty-now" data-in style={place ?? undefined}>
+          <h2 data-long="">Pick a record</h2>
+          <p>Flip through the crate and tap one to play it.</p>
         </section>
       )}
       <audio ref={audio} preload="auto" onEnded={next} />
