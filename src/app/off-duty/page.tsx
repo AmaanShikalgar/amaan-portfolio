@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { OffDuty } from "@/components/off-duty/off-duty";
 
 const title = "Off duty — Amaan Shikalgar";
-const description = "The records and games on Amaan's shelf.";
+const description = "What Amaan listens to. Pick a kind of music and a record goes on.";
 
 export const metadata: Metadata = {
   title,
