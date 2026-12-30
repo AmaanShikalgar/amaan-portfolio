@@ -52,6 +52,12 @@ function load(name: string) {
   return file;
 }
 
+/** Everything the crowd needs, fetched while the visitor is still at the top. */
+function loadAll() {
+  const people = LANES.flatMap((lane) => lane.people.map((name) => `${name}-${lane.tint}`));
+  for (const name of new Set(["me", ...people, ...PASSERS])) load(name).catch(() => {});
+}
+
 /** Resampled once to its exact size on screen, so lines stay sharp and each frame is a plain copy. */
 async function resample(image: HTMLImageElement, height: number): Promise<CanvasImageSource & { width: number; height: number }> {
   const resizeHeight = Math.round(height / 2) * 2;
@@ -213,7 +219,11 @@ export function FooterCrowd() {
       if (scene?.width === width && scene.ratio === ratio && canvas.height === Math.round(height * ratio)) return;
       const mine = ++job;
       const next = await build(width, height, ratio).catch(() => undefined);
-      if (!next || mine !== job) return;
+      if (mine !== job) return;
+      if (!next) {
+        settle = window.setTimeout(rebuild, 3000);
+        return;
+      }
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       scene = next;
@@ -239,6 +249,12 @@ export function FooterCrowd() {
       clearTimeout(settle);
       settle = window.setTimeout(rebuild, 150);
     });
+    let early = 0;
+    const ahead = () => {
+      early = window.setTimeout(loadAll, 300);
+    };
+    if (document.readyState === "complete") ahead();
+    else window.addEventListener("load", ahead, { once: true });
     approach.observe(canvas);
     watch.observe(canvas);
     resize.observe(canvas);
@@ -247,6 +263,8 @@ export function FooterCrowd() {
       job++;
       cancelAnimationFrame(frame);
       clearTimeout(settle);
+      clearTimeout(early);
+      window.removeEventListener("load", ahead);
       approach.disconnect();
       watch.disconnect();
       resize.disconnect();
