@@ -8,12 +8,12 @@ const SIZE: Record<string, number> = { girl: 0.96, old: 1, saree: 0.97, boy: 0.9
 
 /** Back to front. Sizes, lifts and gaps are fractions of a person's height; speed is heights per second, minus walks left. */
 const LANES = [
-  { tint: "b", height: 0.7, lift: 0.215, speed: 0.08, gap: 0.3, people: RIGHTWARD },
-  { tint: "b", height: 0.74, lift: 0.185, speed: -0.11, gap: 0.32, people: LEFTWARD },
-  { tint: "m", height: 0.84, lift: 0.115, speed: 0.16, gap: 0.42, people: RIGHTWARD },
-  { tint: "m", height: 0.88, lift: 0.09, speed: -0.19, gap: 0.46, people: LEFTWARD },
-  { tint: "f", height: 0.97, lift: 0.03, speed: 0.26, gap: 0.66, people: RIGHTWARD },
-  { tint: "f", height: 1, lift: 0, speed: -0.34, gap: 0.86, people: LEFTWARD },
+  { tint: "b", height: 0.7, lift: 0.215, speed: 0.6, gap: 0.3, people: RIGHTWARD },
+  { tint: "b", height: 0.74, lift: 0.185, speed: -0.68, gap: 0.32, people: LEFTWARD },
+  { tint: "m", height: 0.84, lift: 0.115, speed: 1.05, gap: 0.42, people: RIGHTWARD },
+  { tint: "m", height: 0.88, lift: 0.09, speed: -1.15, gap: 0.46, people: LEFTWARD },
+  { tint: "f", height: 0.97, lift: 0.03, speed: 1.5, gap: 0.66, people: RIGHTWARD },
+  { tint: "f", height: 1, lift: 0, speed: -1.38, gap: 0.86, people: LEFTWARD },
 ];
 
 type Sprite = { bitmap: CanvasImageSource; w: number; h: number; y: number };
@@ -108,12 +108,12 @@ function draw(context: CanvasRenderingContext2D, scene: Scene, time: number) {
     const x = ((((walker.x + walker.speed * time) % walker.loop) + walker.loop) % walker.loop) - unit * 0.75;
     if (x > width || x + walker.w < 0) continue;
     const facing = Math.sign(walker.speed);
-    const step = time * 8.5 + walker.phase;
+    const step = time * 9 + walker.phase;
     put(walker, x, Math.abs(Math.sin(step)) * unit * 0.011, Math.sin(step * 2) * 0.0096 * facing, facing);
   }
   put(me, (width - me.w) / 2);
   // now and then somebody hurries past, right up against the glass
-  const pass = ((time + 3) % 9) / 1.7;
+  const pass = ((time + 3) % 5) / 1.2;
   if (pass < 1) put(passer, width - (width + passer.w) * pass, 0, 0, -1);
 }
 
@@ -138,7 +138,7 @@ export function FooterCrowd() {
     const tick = (now: number) => {
       frame = 0;
       if (!scene) return;
-      time += Math.min((now - last) / 1000, 0.05);
+      time += Math.min((now - last) / 1000, 0.1);
       last = now;
       draw(context, scene, time);
       run();
