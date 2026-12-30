@@ -1,50 +1,52 @@
 import * as THREE from "three";
-import { SERIF, easeInOut, fontsReady, span } from "../intro/shared";
+import { SERIF, fontsReady, span } from "../intro/shared";
 
 // The scroll-driven opening. Everything is a function of scroll progress p (0 → 1), so scrolling back
 // up plays it in reverse:
-//   Adam and the machines start far apart  →  scrolling brings their hands together  →  a spark at the
-//   touch  →  the paint bursts into particles  →  they gather into the name  →  the name holds, then
-//   shrinks into the nav bar  →  the page shows through.
+//   Amaan and the robot start apart  →  scrolling brings their hands almost together  →  the painting
+//   blasts into particles  →  they fly straight to the nav bar and become the name there  →  the page
+//   fades in where it stands.
 
-// Big screens get the 3200px upscale; phones the lighter 1483px original.
-// The painting comes in three WebP widths. Pick the smallest that covers how wide it is drawn:
-// on tall screens the band is 1.8 screens wide; elsewhere it covers the screen (image aspect ~2.21).
-// The boot script (../intro/boot.ts) makes the same choice early and preloads it as window.__heroImg.
-export function heroImageUrl() {
+// The painting is three pieces, each 1536 × 1024 painting pixels in full and cropped to what it holds:
+// the sky, then the robot, then Amaan. `x`, `y`, `w`, `h` say where the crop sits in the painting.
+const PIECES = {
+  sky: { x: 0, y: 0, w: 1536, h: 1024 },
+  robot: { x: 793, y: 5, w: 743, h: 892 },
+  man: { x: 0, y: 277, w: 887, h: 747 },
+} as const;
+type Piece = keyof typeof PIECES;
+const ORDER: Piece[] = ["sky", "robot", "man"];
+// The point each piece is placed by: the two fingertips, and the gap between them for the sky.
+const ANCHOR = { sky: [783, 420], robot: [793, 413], man: [767, 430] } as const;
+
+// Each piece comes in three widths. The boot script (../intro/boot.ts) makes the same choice early,
+// preloads them and leaves the width in window.__heroWidth.
+export function heroImageWidth() {
   const w = window.innerWidth;
   const h = window.innerHeight;
-  const need = (w / h < 0.9 ? 1.8 * w : Math.max(w, 2.21 * h)) * Math.min(window.devicePixelRatio || 1, 2);
-  return `/hero/creation-machines-${need <= 1800 ? 1600 : need <= 2600 ? 2400 : 3200}.webp`;
+  const need = 1536 * Math.max(w / 1536, h / 1024) * 1.2 * Math.min(window.devicePixelRatio || 1, 2);
+  return need <= 1800 ? 1536 : need <= 2600 || w < 700 ? 2304 : 3072;
 }
-const IMG_ASPECT = 1483 / 672;
-const TOUCH = { u: 0.378, v: 0.446 }; // the gap between the two fingertips, as a fraction of the image
-
-// The painting is cut in two along this line: straight down to the hands, then slanting right so the
-// hill under Adam stays on his side.
-const SPLIT = { top: 0.3765, bottom: 0.58 };
 
 // Scroll timeline.
 export const T = {
-  touch: 0.26, // the two hands meet
-  swapA: 0.265, // particles take over from the painting, at the spark
-  swapB: 0.285,
-  burstA: 0.27, // the paint bursts outward
-  burstB: 0.42,
-  formA: 0.38, // the particles gather into the name
-  formB: 0.6,
-  // 0.6 → 0.72: the name holds
-  navA: 0.72, // the nav bar fades in
-  navB: 0.85,
-  logoA: 0.72, // the name flies into the nav bar
-  logoB: 0.87,
-  landA: 0.85, // the real logo takes over from the particles
-  landB: 0.89,
-  fadeA: 0.87, // the stage fades and the page shows through
-  fadeB: 1,
+  touch: 0.38, // the two hands all but meet
+  swapA: 0.39, // particles take over from the painting
+  swapB: 0.403,
+  burstA: 0.393, // the painting blasts apart
+  burstB: 0.6,
+  flyA: 0.49, // the particles fly to the nav bar
+  flyB: 1,
+  navA: 0.555, // the nav bar fades in, waiting for its name
+  navB: 0.67,
+  landA: 0.925, // the real name takes over from the particles
+  landB: 0.965,
+  open: 0.965, // the page fades in where it stands (.hero-canvas in globals.css)
 };
 
 export type StageHandle = { dispose: () => void };
+
+const smooth = (x: number) => x * x * (3 - 2 * x);
 
 function loadImage(src: string) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
@@ -55,64 +57,15 @@ function loadImage(src: string) {
   });
 }
 
-const planeVert = /* glsl */ `
-varying vec2 vUv;
-void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-
-// One half of the painting: uSide -1 keeps Adam's side of the cut, +1 the machines' side.
-// The cut is sharp between the fingertips and softer above and below.
-const halfFrag = /* glsl */ `
-uniform sampler2D map;
-uniform float uSide;
-uniform float uFade;
-varying vec2 vUv;
-void main() {
-  float v = 1.0 - vUv.y;
-  float cut = ${SPLIT.top.toFixed(4)} + (${SPLIT.bottom.toFixed(4)} - ${SPLIT.top.toFixed(4)}) * max(0.0, (v - ${TOUCH.v.toFixed(4)}) / (1.0 - ${TOUCH.v.toFixed(4)}));
-  float soft = 0.0018 + 0.03 * smoothstep(0.02, 0.15, abs(v - ${TOUCH.v.toFixed(4)}));
-  float a = smoothstep(-soft, soft, (vUv.x - cut) * uSide);
-  // On tall screens the top and bottom edges melt into the plaster that fills the rest of the screen.
-  a *= mix(1.0, smoothstep(0.0, 0.07, vUv.y) * smoothstep(1.0, 0.94, vUv.y), uFade);
-  if (a <= 0.0) discard;
-  gl_FragColor = vec4(texture2D(map, vUv).rgb, a);
-  #include <colorspace_fragment>
-}`;
-
-// The bare plaster that shows between the two halves while they are apart: a patch of the painting's
-// own empty sky (above the hands, below the machines' heads), mirror-tiled at the painting's scale.
-const plasterVert = /* glsl */ `
-varying vec2 vWorld;
-void main() {
-  vec4 w = modelMatrix * vec4(position, 1.0);
-  vWorld = w.xy;
-  gl_Position = projectionMatrix * viewMatrix * w;
-}`;
-const plasterFrag = /* glsl */ `
-uniform sampler2D map;
-uniform vec2 uScale;
-varying vec2 vWorld;
-float mirror(float x) { float f = mod(x, 2.0); return f < 1.0 ? f : 2.0 - f; }
-void main() {
-  vec2 q = vWorld * uScale;
-  // Large tiles, pulled towards the average plaster colour so the mirrored repeats don't show.
-  vec2 uv = vec2(0.24 + 0.28 * mirror(q.x / 0.28 + 0.3), 0.76 + 0.22 * mirror(q.y / 0.22 + 0.6));
-  vec3 c = texture2D(map, uv).rgb;
-  vec3 avg = texture2D(map, vec2(0.38, 0.87), 6.0).rgb;
-  gl_FragColor = vec4(mix(avg, c, 0.45), 1.0);
-  #include <colorspace_fragment>
-}`;
-
 const pointVert = /* glsl */ `
 attribute vec3 aColor;
-attribute vec2 aName;
 attribute vec2 aLogo;
 attribute vec4 aRand;
-attribute float aRed;
 uniform float uBurst;
 uniform float uVmin;
 uniform vec2 uCenter;
-uniform float uForm;
-uniform float uLogo;
+uniform vec2 uScreen;
+uniform float uFly;
 uniform float uTime;
 uniform float uCell;
 uniform float uDot;
@@ -123,36 +76,36 @@ varying float vRound;
 varying float vAlpha;
 float eio(float x) { return x < 0.5 ? 4.0 * x * x * x : 1.0 - pow(-2.0 * x + 2.0, 3.0) / 2.0; }
 void main() {
-  // The burst: every speck is thrown away from the touch point, the nearest ones hardest.
+  // The blast: every piece of paint is thrown away from the hands, the nearest ones hardest.
   vec2 p0 = position.xy;
   vec2 away = p0 - uCenter;
   float dist = length(away);
   vec2 dirOut = dist > 0.001 ? away / dist : vec2(1.0, 0.0);
   float ang = (aRand.z - 0.5) * 1.2;
   dirOut = vec2(dirOut.x * cos(ang) - dirOut.y * sin(ang), dirOut.x * sin(ang) + dirOut.y * cos(ang));
-  float b = 1.0 - pow(1.0 - clamp((uBurst - aRand.w * 0.15) / 0.85, 0.0, 1.0), 3.0);
-  float throwLen = (uVmin * 0.12 + 0.45 * dist + uVmin * 0.18 * exp(-dist / (uVmin * 0.2))) * (0.5 + aRand.y);
+  float late = 0.22 * clamp(dist / uScreen.x, 0.0, 1.0) + aRand.w * 0.1; // it spreads outward from the hands
+  float b = 1.0 - pow(1.0 - clamp((uBurst - late) / (1.0 - late), 0.0, 1.0), 3.0);
+  float throwLen = (uVmin * 0.14 + 0.4 * dist + uVmin * 0.3 * exp(-dist / (uVmin * 0.25))) * (0.4 + 1.2 * aRand.y);
   vec2 drift = vec2(sin(uTime * 0.5 + aRand.x * 6.283), cos(uTime * 0.4 + aRand.z * 6.283)) * 10.0;
   vec2 p1 = p0 + dirOut * throwLen * b + drift * b;
 
-  // Then they gather into the name.
-  float e = clamp((uForm - aRand.x * 0.4) / 0.6, 0.0, 1.0);
+  // Then it streams into the name in the nav bar, nearest first, along one long curve.
+  float far = clamp(length(p0 - aLogo) / length(uScreen), 0.0, 1.0);
+  float wait = far * 0.42 + aRand.x * 0.16;
+  float e = clamp((uFly - wait) / (1.0 - 0.58), 0.0, 1.0);
   float ee = eio(e);
-  vec2 dir = aName - p1;
-  float arc = sin(3.14159 * e);
-  vec2 p = mix(p1, aName, ee);
-  p += vec2(-dir.y, dir.x) * (aRand.y - 0.5) * 0.45 * arc;
-  p += vec2(sin(uTime * 0.7 + aRand.z * 6.283), cos(uTime * 0.6 + aRand.w * 6.283)) * 22.0 * arc;
-  float l = eio(clamp((uLogo - aRand.y * 0.3) / 0.7, 0.0, 1.0));
-  p = mix(p, aLogo, l);
+  vec2 dir = aLogo - p1;
+  float arc = sin(3.14159 * ee);
+  vec2 p = mix(p1, aLogo, ee);
+  p += vec2(-dir.y, dir.x) * (0.24 + (aRand.y - 0.5) * 0.13) * arc;
+  p += vec2(sin(uTime * 0.7 + aRand.z * 6.283), cos(uTime * 0.6 + aRand.w * 6.283)) * 14.0 * arc;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 0.0, 1.0);
-  float size = mix(uCell * 1.06, max(uDot, uCell * 0.5), b);
-  size = mix(size, uDot, smoothstep(0.0, 0.5, e));
-  gl_PointSize = mix(size, 1.25, l) * uDpr;
-  vec3 ink = aRed > 0.5 ? vec3(0.184, 0.357, 0.878) : vec3(0.09, 0.094, 0.106);
-  vColor = mix(aColor, ink, smoothstep(0.45, 1.0, e));
-  vRound = max(smoothstep(0.0, 0.3, b), smoothstep(0.0, 0.25, e));
-  vAlpha = (1.0 - uLand) * (1.0 - aRed * smoothstep(0.0, 0.5, l));
+  float size = mix(uCell + 1.5, uDot * (0.7 + 1.6 * aRand.z * aRand.z), b);
+  gl_PointSize = mix(size, 1.1, smoothstep(0.72, 1.0, ee)) * uDpr;
+  // It keeps the painting's colours all the way, turning to ink only as it lands.
+  vColor = mix(aColor, vec3(0.09, 0.094, 0.106), smoothstep(0.965, 1.0, ee));
+  vRound = smoothstep(0.0, 0.3, b);
+  vAlpha = 1.0 - uLand;
 }`;
 
 const pointFrag = /* glsl */ `
@@ -167,53 +120,21 @@ void main() {
   gl_FragColor = vec4(vColor, vAlpha * uSwap);
 }`;
 
-function sparkTexture() {
-  const c = document.createElement("canvas");
-  c.width = c.height = 128;
-  const g = c.getContext("2d")!;
-  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  gr.addColorStop(0, "rgba(255,250,235,1)");
-  gr.addColorStop(0.15, "rgba(255,215,160,0.8)");
-  gr.addColorStop(0.45, "rgba(217,68,31,0.22)");
-  gr.addColorStop(1, "rgba(217,68,31,0)");
-  g.fillStyle = gr;
-  g.fillRect(0, 0, 128, 128);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
-// Sample text drawn in the site's serif into points (screen pixels).
-function textPoints(lines: string[], fontPx: number, cx: number, cy: number, lineGap: number, step: number) {
+// Sample a line of text drawn in the site's serif into points (screen pixels).
+function textPoints(text: string, fontPx: number, cx: number, cy: number) {
   const g = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
   g.font = `${fontPx}px ${SERIF}`;
-  const widths = lines.map((l) => g.measureText(l).width);
-  const w = Math.ceil(Math.max(...widths)) + 8;
-  const h = Math.ceil(fontPx * 1.25 + lineGap * (lines.length - 1));
+  const w = Math.ceil(g.measureText(text).width) + 8;
+  const h = Math.ceil(fontPx * 1.25);
   g.canvas.width = w;
   g.canvas.height = h;
   g.font = `${fontPx}px ${SERIF}`;
   g.textBaseline = "middle";
-  g.fillStyle = "#000";
-  let dot = { x: Infinity, y0: 0, y1: 0 };
-  lines.forEach((l, i) => {
-    const x = (w - widths[i]) / 2;
-    const y = h / 2 + (i - (lines.length - 1) / 2) * lineGap;
-    g.fillText(l, x, y);
-    if (l.endsWith(".")) dot = { x: x + g.measureText(l.slice(0, -1)).width, y0: y - fontPx / 2, y1: y + fontPx / 2 };
-  });
+  g.fillText(text, 4, h / 2);
   const data = g.getImageData(0, 0, w, h).data;
   const pts: number[] = [];
-  const red: number[] = [];
-  for (let y = 0; y < h; y += step) {
-    for (let x = 0; x < w; x += step) {
-      if (data[(Math.floor(y) * w + Math.floor(x)) * 4 + 3] > 128) {
-        pts.push(cx - w / 2 + x, cy - h / 2 + y);
-        red.push(x >= dot.x && y >= dot.y0 && y <= dot.y1 ? 1 : 0);
-      }
-    }
-  }
-  return { pts, red, n: red.length };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (data[(y * w + x) * 4 + 3] > 128) pts.push(cx - w / 2 + x + 0.5, cy - h / 2 + y + 0.5);
+  return pts;
 }
 
 export async function runStage(
@@ -222,7 +143,8 @@ export async function runStage(
   onProgress: (p: number) => void,
   startAt: () => number,
 ): Promise<StageHandle> {
-  const [img] = await Promise.all([loadImage((window as Window & { __heroImg?: string }).__heroImg ?? heroImageUrl()), fontsReady()]);
+  const width = (window as Window & { __heroWidth?: number }).__heroWidth ?? heroImageWidth();
+  const [images] = await Promise.all([Promise.all(ORDER.map((n) => loadImage(`/hero/morning-${n}-${n === "sky" ? Math.min(width, 2304) : width}.webp`))), fontsReady()]);
 
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -238,57 +160,26 @@ export async function runStage(
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.autoClear = false;
 
-  // --- The painting, seen by a perspective camera framed so the picture plane is 2 units tall.
+  // --- The painting: three flat pieces, one behind the other. Everything is placed in screen pixels.
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
-  camera.position.z = 1 / Math.tan(THREE.MathUtils.degToRad(15));
-
-  const tex = new THREE.Texture(img);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  tex.generateMipmaps = true;
-  tex.minFilter = THREE.LinearMipmapLinearFilter;
-  tex.needsUpdate = true;
-  const half = (side: number) => {
-    const m = new THREE.Mesh(
+  const camera = new THREE.OrthographicCamera(0, 1, 0, -1, -10, 10);
+  const pieces = ORDER.map((name, i) => {
+    const map = new THREE.Texture(images[i]);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.generateMipmaps = true;
+    map.minFilter = THREE.LinearMipmapLinearFilter;
+    map.needsUpdate = true;
+    const mesh = new THREE.Mesh(
       new THREE.PlaneGeometry(1, 1),
-      new THREE.ShaderMaterial({
-        vertexShader: planeVert,
-        fragmentShader: halfFrag,
-        transparent: true,
-        depthWrite: false,
-        uniforms: { map: { value: tex }, uSide: { value: side }, uFade: { value: 0 } },
-      }),
+      new THREE.MeshBasicMaterial({ map, transparent: true, depthTest: false, depthWrite: false }),
     );
-    m.renderOrder = 1;
-    scene.add(m);
-    return m;
-  };
-  const plaster = new THREE.Mesh(
-    new THREE.PlaneGeometry(1, 1),
-    new THREE.ShaderMaterial({
-      vertexShader: plasterVert,
-      fragmentShader: plasterFrag,
-      depthWrite: false,
-      uniforms: { map: { value: tex }, uScale: { value: new THREE.Vector2(1, 1) } },
-    }),
-  );
-  plaster.position.z = -0.01;
-  scene.add(plaster);
-  const adam = half(-1);
-  const machines = half(1);
+    mesh.renderOrder = i;
+    scene.add(mesh);
+    return { name, mesh, map };
+  });
 
-  // The spark where the fingertips meet.
-  const spark = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: sparkTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
-  );
-  spark.renderOrder = 2;
-  scene.add(spark);
-
-
-  // --- The particles, drawn in screen pixels by an orthographic camera.
+  // --- The particles.
   const pScene = new THREE.Scene();
-  const pCam = new THREE.OrthographicCamera(0, 1, 0, -1, -10, 10);
   const pMat = new THREE.ShaderMaterial({
     vertexShader: pointVert,
     fragmentShader: pointFrag,
@@ -299,8 +190,8 @@ export async function runStage(
       uBurst: { value: 0 },
       uVmin: { value: 800 },
       uCenter: { value: new THREE.Vector2() },
-      uForm: { value: 0 },
-      uLogo: { value: 0 },
+      uScreen: { value: new THREE.Vector2(1, 1) },
+      uFly: { value: 0 },
       uTime: { value: 0 },
       uCell: { value: 6 },
       uDot: { value: 2.5 },
@@ -311,72 +202,49 @@ export async function runStage(
   });
   let points: THREE.Points | null = null;
 
-  // --- Layout: where the picture sits, and where Adam's fingertip lands on screen.
   let vw = 1;
   let vh = 1;
-  let base = { x: 0, y: 0, w: 1, h: 1 };
-  const viewW = () => 2 * (vw / vh);
 
-  const tall = () => vw / vh < 0.9;
-  function layoutPlane() {
-    if (tall()) {
-      // Tall screens: filling the height would zoom in on the hands alone, so the painting runs across
-      // the middle, wide enough to show Adam's head and the machines' faces, and fades into plaster
-      // above and below.
-      const w = viewW() * 1.8;
-      base = { x: -(0.35 - 0.5) * w, y: 0.06, w, h: w / IMG_ASPECT };
-      return;
-    }
-    const halfW = viewW() / 2;
-    const w = Math.max(2 * IMG_ASPECT, viewW() * 1.02);
-    const lim = Math.max(0, w / 2 - halfW);
-    const x = Math.min(lim, Math.max(-lim, -(0.44 - 0.5) * w));
-    const h = w / IMG_ASPECT;
-    const ylim = Math.max(0, h / 2 - 1);
-    const y = Math.min(ylim, Math.max(-ylim, -(0.5 - TOUCH.v) * h + 0.04));
-    base = { x, y, w, h };
-  }
-
-  // Pose everything for progress p. Returns nothing; the scene is ready to render.
-  const touchWorld = new THREE.Vector2();
+  // Place the painting for progress p. (The boot script does the same sums for p = 0, for the still poster.)
+  const touch = new THREE.Vector2(); // the gap between the fingertips, on screen
   function pose(p: number) {
-    const meet = easeInOut(span(p, 0, T.touch));
-    // A slow push in towards the hands while they close the gap.
-    const z = 1 + 0.08 * meet;
-    const fx = base.x + (TOUCH.u - 0.5) * base.w;
-    const fy = base.y + (0.5 - TOUCH.v) * base.h;
-    const cx = fx + (base.x - fx) * z;
-    const cy = fy + (base.y - fy) * z;
-    // How far apart they start: a clear gap, with both hands still on screen.
-    const apart = (1 - meet) * viewW() * (tall() ? 0.1 : 0.13);
-    for (const [m, side] of [[adam, -1], [machines, 1]] as const) {
-      m.scale.set(base.w * z, base.h * z, 1);
-      m.position.set(cx + side * apart, cy, 0);
+    const k = smooth(span(p, 0, T.touch)); // how close the hands are
+    const z = smooth(span(p, T.touch * 0.2, T.touch)); // a slow push in
+    const cover = Math.max(vw / 1536, vh / 1024);
+    const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+    const put = (name: Piece, x: number, y: number, scale: number) => {
+      const { mesh } = pieces[ORDER.indexOf(name)];
+      const c = PIECES[name];
+      mesh.scale.set(c.w * scale, c.h * scale, 1);
+      mesh.position.set(x + (c.x + c.w / 2 - ANCHOR[name][0]) * scale, -(y + (c.y + c.h / 2 - ANCHOR[name][1]) * scale), 0);
+    };
+    if (vw / vh < 0.9) {
+      // Tall screens: the robot starts above and Amaan below, so both faces show.
+      touch.set(vw * 0.5, vh * 0.47);
+      const s = mix(vh / 1480, vh / 1040, k);
+      put("sky", touch.x, touch.y, cover * mix(1.12, 1.24, z));
+      put("robot", mix(vw * 0.23, touch.x + 9, k), mix(vh * 0.35, touch.y - 3, k), s);
+      put("man", mix(vw * 0.77, touch.x - 9, k), mix(vh * 0.62, touch.y + 3, k), s);
+    } else {
+      touch.set(vw * 0.51, vh * 0.43);
+      const s = cover * mix(1.03, 1.2, z);
+      const apart = (1 - k) * vw * 0.055;
+      put("sky", touch.x, touch.y, cover * mix(1.06, 1.13, z));
+      put("robot", touch.x + 11 + apart, touch.y - 4 - apart * 0.16, s);
+      put("man", touch.x - 11 - apart, touch.y + 4 + apart * 0.12, s);
     }
-    // The plaster fills the whole screen, so on tall screens the painting continues into it.
-    plaster.scale.set(viewW() * 1.2, 2.4, 1);
-    for (const m of [adam, machines]) (m.material as THREE.ShaderMaterial).uniforms.uFade.value = tall() ? 1 : 0;
-    (plaster.material as THREE.ShaderMaterial).uniforms.uScale.value.set(1 / (base.w * z), 1 / (base.h * z));
-    touchWorld.set(fx, fy);
-    const flash = Math.exp(-Math.pow((p - T.touch - 0.004) / 0.012, 2));
-    spark.position.set(fx, fy, 0.02);
-    spark.scale.setScalar(0.06 + 0.5 * flash);
-    spark.material.opacity = p < T.touch - 0.03 ? 0 : 0.15 + 0.85 * flash;
   }
 
   // Build the particles: one per cell of a grid over the screen, coloured by rendering the scene at the
   // moment of the swap and reading the pixels back.
   function buildParticles() {
-    const cols = vw < 700 ? 140 : 220;
+    const cols = vw < 700 ? 170 : 340;
     const rows = Math.round((cols * vh) / vw);
     const rw = cols * 2;
     const rh = rows * 2;
     const rt = new THREE.WebGLRenderTarget(rw, rh);
     rt.texture.colorSpace = THREE.SRGBColorSpace;
     pose(T.touch);
-    // They are hidden once the particles take over; a resize after that must still sample the paint.
-    adam.visible = machines.visible = plaster.visible = true;
-    spark.material.opacity = 0; // sample the paint, not the spark
     renderer.setRenderTarget(rt);
     renderer.clear();
     renderer.render(scene, camera);
@@ -385,78 +253,40 @@ export async function runStage(
     renderer.setRenderTarget(null);
     rt.dispose();
 
-    // The big name, centred; two lines on tall screens.
-    const twoLines = vw / vh < 0.9;
-    const lines = twoLines ? ["Amaan", "Shikalgar."] : ["Amaan Shikalgar."];
-    const probe = document.createElement("canvas").getContext("2d")!;
-    probe.font = `100px ${SERIF}`;
-    const w100 = Math.max(...lines.map((l) => probe.measureText(l).width));
-    const fontPx = Math.min((vw * (twoLines ? 0.84 : 0.8)) / w100, (vh * 0.3) / (twoLines ? 1.9 : 1)) * 100;
-    const step = Math.max(2, Math.round(fontPx / 70));
-    const big = textPoints(lines, fontPx, vw / 2, vh * 0.48, fontPx * 0.95, step);
-
     // The logo in the header, where the name ends up.
     const logo = document.querySelector<HTMLElement>('header a[href="#top"]');
     const r = logo?.getBoundingClientRect();
     const lf = logo ? parseFloat(getComputedStyle(logo).fontSize) : 20;
-    const small = textPoints(
-      ["Amaan Shikalgar"],
-      lf,
-      r ? r.left + r.width / 2 : 120,
-      r ? r.top + r.height / 2 : 28,
-      0,
-      1,
-    );
+    const name = textPoints("Amaan Shikalgar", lf, r ? r.left + r.width / 2 : 120, r ? r.top + r.height / 2 : 28);
 
-    // Only cells with paint in them (on tall screens the plate leaves paper above and below).
-    const painted: number[] = [];
-    for (let y = 0; y < rows; y++) {
-      for (let x = 0; x < cols; x++) {
-        const sx = x * 2;
-        const sy = (rows - 1 - y) * 2;
-        let a = 0;
-        for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) a += buf[((sy + dy) * rw + sx + dx) * 4 + 3];
-        if (a / 4 > 160) painted.push(y * cols + x);
-      }
-    }
-    const n = painted.length;
+    const n = cols * rows;
     const pos = new Float32Array(n * 3);
     const col = new Float32Array(n * 3);
-    const name = new Float32Array(n * 2);
     const logoT = new Float32Array(n * 2);
     const rand = new Float32Array(n * 4);
-    const red = new Float32Array(n);
     for (let k = 0; k < n; k++) {
-      {
-        const y = Math.floor(painted[k] / cols);
-        const x = painted[k] % cols;
-        pos[k * 3] = ((x + 0.5) / cols) * vw;
-        pos[k * 3 + 1] = -((y + 0.5) / rows) * vh;
-        // Average the 2×2 block (render target rows start at the bottom).
-        const sx = x * 2;
-        const sy = (rows - 1 - y) * 2;
-        for (let c = 0; c < 3; c++) {
-          let s = 0;
-          for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) s += buf[((sy + dy) * rw + sx + dx) * 4 + c];
-          col[k * 3 + c] = s / 4 / 255;
-        }
-        const j = Math.floor(Math.random() * big.n);
-        name[k * 2] = big.pts[j * 2] + (Math.random() - 0.5) * step;
-        name[k * 2 + 1] = -(big.pts[j * 2 + 1] + (Math.random() - 0.5) * step);
-        red[k] = big.red[j];
-        const m = Math.floor(Math.random() * small.n);
-        logoT[k * 2] = small.pts[m * 2];
-        logoT[k * 2 + 1] = -small.pts[m * 2 + 1];
-        for (let c = 0; c < 4; c++) rand[k * 4 + c] = Math.random();
+      const y = Math.floor(k / cols);
+      const x = k % cols;
+      pos[k * 3] = ((x + 0.5) / cols) * vw;
+      pos[k * 3 + 1] = -((y + 0.5) / rows) * vh;
+      // Average the 2×2 block (render target rows start at the bottom).
+      const sx = x * 2;
+      const sy = (rows - 1 - y) * 2;
+      for (let c = 0; c < 3; c++) {
+        let sum = 0;
+        for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) sum += buf[((sy + dy) * rw + sx + dx) * 4 + c];
+        col[k * 3 + c] = sum / 4 / 255;
       }
+      const m = Math.floor((Math.random() * name.length) / 2) * 2;
+      logoT[k * 2] = name[m];
+      logoT[k * 2 + 1] = -name[m + 1];
+      for (let c = 0; c < 4; c++) rand[k * 4 + c] = Math.random();
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     geo.setAttribute("aColor", new THREE.BufferAttribute(col, 3));
-    geo.setAttribute("aName", new THREE.BufferAttribute(name, 2));
     geo.setAttribute("aLogo", new THREE.BufferAttribute(logoT, 2));
     geo.setAttribute("aRand", new THREE.BufferAttribute(rand, 4));
-    geo.setAttribute("aRed", new THREE.BufferAttribute(red, 1));
     if (points) {
       points.geometry.dispose();
       pScene.remove(points);
@@ -466,21 +296,18 @@ export async function runStage(
     pScene.add(points);
     pMat.uniforms.uCell.value = vw / cols;
     pMat.uniforms.uVmin.value = Math.min(vw, vh);
-    pose(T.touch);
-    pMat.uniforms.uCenter.value.set((touchWorld.x / viewW() + 0.5) * vw, -((0.5 - touchWorld.y / 2) * vh));
-    pMat.uniforms.uDot.value = step * 1.15;
+    pMat.uniforms.uScreen.value.set(vw, vh);
+    pMat.uniforms.uCenter.value.set(touch.x, -touch.y);
+    pMat.uniforms.uDot.value = Math.max(2.2, vw / 480);
   }
 
   function resize() {
     vw = window.innerWidth;
     vh = window.innerHeight;
     renderer.setSize(vw, vh, false);
-    camera.aspect = vw / vh;
+    camera.right = vw;
+    camera.bottom = -vh;
     camera.updateProjectionMatrix();
-    pCam.right = vw;
-    pCam.bottom = -vh;
-    pCam.updateProjectionMatrix();
-    layoutPlane();
     buildParticles();
   }
   resize();
@@ -512,33 +339,30 @@ export async function runStage(
   const frame = () => {
     const target = progress();
     // Trail the scroll, and cap how far one frame can move so a hard trackpad fling still plays
-    // through the touch and the scatter instead of skipping past them.
+    // through the blast and the flight instead of skipping past them.
     // Timed by the clock, so it plays at the same speed on 60 and 144 Hz screens.
     const now = performance.now();
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     const step = (target - shown) * (1 - Math.exp(-3.7 * dt));
-    shown += Math.sign(step) * Math.min(Math.abs(step), 0.38 * dt);
+    shown += Math.sign(step) * Math.min(Math.abs(step), 0.42 * dt);
     if (Math.abs(target - shown) < 0.0005) shown = target;
     const p = shown;
     const t = (performance.now() - start) / 1000;
     onProgress(p);
 
     renderer.clear();
-    if (p < T.swapB + 0.03) {
+    if (p < T.swapB) {
       pose(p);
-      // Once the particles have taken over, keep only the fading spark.
-      adam.visible = machines.visible = plaster.visible = p <= T.swapB;
       renderer.render(scene, camera);
     }
     const u = pMat.uniforms;
     u.uSwap.value = span(p, T.swapA, T.swapB);
     u.uBurst.value = span(p, T.burstA, T.burstB);
-    u.uForm.value = span(p, T.formA, T.formB);
-    u.uLogo.value = span(p, T.logoA, T.logoB);
+    u.uFly.value = span(p, T.flyA, T.flyB);
     u.uLand.value = span(p, T.landA, T.landB);
     u.uTime.value = t;
-    if (u.uSwap.value > 0 && u.uLand.value < 1) renderer.render(pScene, pCam);
+    if (u.uSwap.value > 0 && u.uLand.value < 1) renderer.render(pScene, camera);
 
     // Keep animating until the eased value settles.
     if (shown === target) {
@@ -570,8 +394,7 @@ export async function runStage(
       });
       points?.geometry.dispose();
       pMat.dispose();
-      tex.dispose();
-      scene.environment?.dispose();
+      pieces.forEach(({ map }) => map.dispose());
       renderer.dispose();
     },
   };

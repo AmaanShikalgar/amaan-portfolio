@@ -103,6 +103,7 @@ export function Desk() {
     let wide = 1;
     let wideV = 0;
     let nameW = 420;
+    let nameH = 0;
     let phone = false;
     let stretching = false;
     // While stretching, the opposite corner stays put: offset of the name's top left from its home.
@@ -113,11 +114,14 @@ export function Desk() {
       let { x, y } = b;
       if (b === nameBody) {
         x += (1 - pin.cx) * nameW * (1 - wide * zoom);
-        y += (1 - pin.cy) * name.offsetHeight * (1 - zoom);
+        y += (1 - pin.cy) * nameH * (1 - zoom);
       }
       b.el.style.transform = `translate(${x}px, ${y}px) rotate(${b.r}deg) scale(${z})`;
     };
+    let [sizedZoom, sizedWide, sizedBase] = [0, 0, 0];
     const showSize = () => {
+      if (zoom === sizedZoom && wide === sizedWide && base === sizedBase) return;
+      [sizedZoom, sizedWide, sizedBase] = [zoom, wide, base];
       name.style.setProperty("--zoom", String(zoom));
       name.style.width = wide === 1 ? "" : `${nameW * wide}px`;
       name.toggleAttribute("data-stretched", zoom !== 1 || wide !== 1);
@@ -133,7 +137,9 @@ export function Desk() {
       const spread = phone ? 0 : Math.min(190, Math.max(0, (box.clientWidth / scale - w) / 2)) * 0.8;
       stage.style.setProperty("--spread", `${spread}px`);
       name.style.width = "";
+      sizedZoom = 0;
       nameW = name.offsetWidth;
+      nameH = name.offsetHeight; // kept, as reading it while things move makes the page lay itself out every frame
       stage.style.width = `${w}px`;
       stage.style.height = `${h}px`;
       stage.style.transform = `scale(${scale}) translate(-50%, -50%)`;
@@ -389,7 +395,7 @@ export function Desk() {
       };
       const landed = () => {
         const html = document.documentElement;
-        return onScreen && !document.hidden && (!html.hasAttribute("data-hero") || html.hasAttribute("data-hero-done"));
+        return onScreen && !document.hidden && (!html.hasAttribute("data-hero") || html.hasAttribute("data-hero-open"));
       };
 
       for (;;) {

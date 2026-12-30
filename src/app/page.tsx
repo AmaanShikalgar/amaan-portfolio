@@ -36,8 +36,11 @@ export default function Home() {
       <main id="top" className="mx-auto max-w-[1320px] px-5 md:px-10">
         {/* Intro */}
         <section>
-          <div className="reveal">
-            <Desk />
+          {/* After the opening, the desk stays pinned for a few scrolls (.desk-hold in globals.css). */}
+          <div className="desk-hold">
+            <div className="reveal">
+              <Desk />
+            </div>
           </div>
           <div className="grid gap-8 pb-24 pt-10 text-[17px] leading-7 md:grid-cols-3 md:gap-x-12 md:pb-32">
             {[
