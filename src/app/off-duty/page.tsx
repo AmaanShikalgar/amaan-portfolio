@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { preload } from "react-dom";
 import { OffDuty } from "@/components/off-duty/off-duty";
 
 const title = "Off duty — Amaan Shikalgar";
@@ -18,5 +19,7 @@ export const metadata: Metadata = {
 };
 
 export default function OffDutyPage() {
+  // the wood is the heaviest part of the room, so it starts loading with the page
+  for (const wood of ["table", "deck", "crate"]) preload(`/off-duty/room/${wood}.webp`, { as: "image" });
   return <OffDuty />;
 }

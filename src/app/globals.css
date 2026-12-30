@@ -354,21 +354,14 @@ mark {
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background: #efece4;
-  color: var(--ink);
-  transition: color 0.4s;
+  background: #120b09;
+  color: #ffe9d2;
 }
-.off-duty[data-dark] { color: #fff; }
 .off-duty :is(a, button) { cursor: pointer; }
 .off-duty :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
-.off-duty-stage { position: absolute; inset: 0; touch-action: manipulation; transition: transform 0.8s cubic-bezier(0.6, 0, 0.2, 1); }
-.off-duty-stage canvas { display: block; animation: off-duty-fade 0.5s both; }
+.off-duty-stage { position: absolute; inset: 0; }
+.off-duty-stage canvas { display: block; touch-action: none; user-select: none; animation: off-duty-fade 0.9s both; }
 @keyframes off-duty-fade { from { opacity: 0; } }
-.off-duty-flood { position: absolute; inset: 0; animation: off-duty-flood 1.15s cubic-bezier(0.5, 0, 0.2, 1) both; }
-@keyframes off-duty-flood {
-  from { clip-path: circle(0 at var(--x) var(--y)); }
-  to { clip-path: circle(150vmax at var(--x) var(--y)); }
-}
 .off-duty-still { position: absolute; left: 50%; top: 46%; width: min(60vw, 50vh); translate: -50% -50%; }
 .off-duty-top {
   position: absolute;
@@ -380,44 +373,32 @@ mark {
   font-size: 1.2rem;
   font-weight: 550;
 }
-.off-duty-top nav { display: flex; gap: 1.75rem; animation: off-duty-fade 0.5s both; }
-.off-duty-top button { padding: 0.25rem 0; opacity: 0.72; }
-.off-duty-top button[aria-pressed="true"] { opacity: 1; box-shadow: 0 2px; }
-.off-duty-ask { position: absolute; left: 5.4vw; top: 50%; translate: 0 -52%; transition: opacity 0.4s, transform 0.4s; }
-.off-duty-ask h2 { margin-bottom: 0.9rem; font-size: 1.55rem; font-weight: 500; line-height: 1.2; }
-.off-duty-ask button {
-  display: block;
-  font-size: clamp(3.5rem, min(7.2vw, 14vh), 7rem);
-  font-weight: 750;
-  line-height: 0.98;
-  letter-spacing: -0.035em;
-  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s;
-}
-@media (hover: hover) {
-  .off-duty-ask:has(button:hover) button:not(:hover) { opacity: 0.28; }
-  .off-duty-ask button:hover { transform: translateX(16px); }
-}
-.off-duty[data-on] .off-duty-ask { opacity: 0; transform: translateX(-60px); pointer-events: none; }
-.off-duty-now { position: absolute; left: 1.25rem; top: 78%; opacity: 0; transform: translateY(10px); transition: opacity 0.35s, transform 0.5s; pointer-events: none; }
-.off-duty-now[data-in] { opacity: 1; transform: none; pointer-events: auto; }
-.off-duty-now h2 { font-size: clamp(1.7rem, 2.9vw, 2.9rem); font-weight: 750; line-height: 1; letter-spacing: -0.025em; text-wrap: balance; }
-.off-duty-now p { margin-top: 0.4rem; font-size: 1.1rem; line-height: 1.3; }
+.off-duty-top nav { display: flex; gap: 1.75rem; }
+.off-duty-top button { padding: 0.25rem 0; opacity: 0.66; transition: opacity 0.2s; }
+.off-duty-top button:is([aria-pressed="true"], :hover) { opacity: 1; }
+.off-duty-top button[aria-pressed="true"] { box-shadow: 0 2px; }
+/* On the bare wall between the crate and the lamp. The scene says where that is, and at what size. */
+.off-duty-now { --scale: 1; position: absolute; left: 1.5rem; right: 1.5rem; bottom: 1.6rem; opacity: 0; transform: translateY(10px); transition: opacity 0.35s, transform 0.5s; pointer-events: none; }
+.off-duty-now[data-in] { opacity: 1; transform: none; }
+.off-duty-now[data-in] :is(a, button) { pointer-events: auto; }
+.off-duty-now h2 { font-size: calc(5.5rem * var(--scale)); font-weight: 750; line-height: 0.95; letter-spacing: -0.035em; text-wrap: balance; }
+.off-duty-now h2[data-long] { font-size: calc(4rem * var(--scale)); }
+.off-duty-now h2[data-long="very"] { font-size: calc(3rem * var(--scale)); }
+.off-duty-now p { margin-top: 0.6rem; font-size: max(1rem, calc(1.2rem * var(--scale))); line-height: 1.3; opacity: 0.85; }
 .off-duty-now div { display: flex; gap: 1.25rem; margin-top: 0.6rem; font-size: 1.05rem; font-weight: 600; }
 .off-duty-now div > * { padding: 0.2rem 0; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 @media (max-aspect-ratio: 9 / 10) {
-  .off-duty:not([data-on]) .off-duty-stage { transform: translateY(-19vh); }
-  .off-duty-top { inset: 1.1rem 1.25rem auto; flex-wrap: wrap; row-gap: 0.5rem; font-size: 1.05rem; }
+  .off-duty-top { inset: 1.1rem 1.5rem auto; flex-wrap: wrap; row-gap: 0.5rem; font-size: 1.05rem; }
   .off-duty-top nav { width: 100%; justify-content: space-between; gap: 0; }
-  .off-duty-ask { left: 1.4rem; top: auto; bottom: 4vh; translate: 0; }
-  .off-duty-ask h2 { margin-bottom: 0.5rem; font-size: 1.3rem; }
-  .off-duty-ask button { font-size: 15.5vw; }
-  .off-duty-now h2 { font-size: 1.7rem; }
-  .off-duty-now p { margin-top: 0.2rem; font-size: 1rem; }
-  .off-duty-now div { margin-top: 0.3rem; font-size: 1rem; }
+  .off-duty-now h2 { font-size: 3.4rem; }
+  .off-duty-now h2[data-long] { font-size: 2.6rem; }
+  .off-duty-now h2[data-long="very"] { font-size: 2rem; }
+  .off-duty-now p { margin-top: 0.3rem; font-size: 1rem; }
+  .off-duty-now div { margin-top: 0.3rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .off-duty-sleeve > .record::before { animation: none; }
-  .off-duty-flood, .off-duty-stage canvas { animation-duration: 0.01s; }
+  .off-duty-stage canvas { animation-duration: 0.01s; }
   .off-duty *, .off-duty-sleeve > * { transition-duration: 0.01s !important; }
 }
 
