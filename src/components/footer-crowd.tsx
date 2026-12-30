@@ -16,9 +16,28 @@ const LANES = [
   { tint: "f", height: 1, lift: 0, speed: -1.38, gap: 0.86, people: LEFTWARD },
 ];
 
-type Sprite = { bitmap: CanvasImageSource; w: number; h: number; y: number };
-type Walker = Sprite & { x: number; loop: number; speed: number; phase: number };
-type Scene = { walkers: Walker[]; me: Sprite; passer: Sprite; width: number; unit: number; ratio: number };
+/** Hurrying past right up against the glass, too close to be in focus. */
+const PASSERS = ["gym-x", "guitar-x", "saree-x", "photo-x"];
+const PASS_EVERY = 1.9;
+const PASS_TAKES = 1.15;
+
+/** Walker sheets hold the body on the left and the two legs, from this height down, stacked on the right. */
+const HIP = 0.48;
+/** Two legs stacked are a touch taller than the person. */
+const SHEET = 2 * (1 - HIP);
+/** How far each foot travels, in widths, to end up under the body. */
+const BACK_FOOT = 0.37;
+const FRONT_FOOT = -0.36;
+/** Ground covered by one step, in heights. */
+const STEP = 0.6;
+/** A saree only gives so much. */
+const SWING: Record<string, number> = { saree: 0.42 };
+/** The coat hangs behind the leading leg. */
+const LEG_OVER_BODY = new Set(["photo"]);
+
+type Sprite = { bitmap: CanvasImageSource & { width: number; height: number }; w: number; h: number; y: number };
+type Walker = Sprite & { x: number; loop: number; speed: number; phase: number; swing: number; over: boolean };
+type Scene = { walkers: Walker[]; me: Sprite; passers: Sprite[]; width: number; unit: number; ratio: number };
 
 const files = new Map<string, Promise<HTMLImageElement>>();
 function load(name: string) {
@@ -35,7 +54,7 @@ function load(name: string) {
 
 /** Resampled once to its exact size on screen, so lines stay sharp and each frame is a plain copy. */
 async function resample(image: HTMLImageElement, height: number): Promise<CanvasImageSource & { width: number; height: number }> {
-  const resizeHeight = Math.round(height);
+  const resizeHeight = Math.round(height / 2) * 2;
   const resizeWidth = Math.round((image.naturalWidth * resizeHeight) / image.naturalHeight);
   try {
     return await createImageBitmap(image, { resizeWidth, resizeHeight, resizeQuality: "high" });
@@ -79,10 +98,10 @@ async function build(width: number, height: number, ratio: number): Promise<Scen
     for (let i = 0; i < rounds * lane.people.length; i++) {
       const name = lane.people[i % lane.people.length];
       const at = x;
-      const phase = random(0, Math.PI * 2);
+      const phase = random(0, Math.PI);
       pending.push(
-        sprite(`${name}-${lane.tint}`, unit * lane.height * SIZE[name], ground - unit * lane.lift).then((s) => {
-          row[i] = { ...s, x: at, loop: 0, speed: lane.speed * unit, phase };
+        sprite(`${name}-${lane.tint}`, unit * lane.height * SIZE[name] * SHEET, ground - unit * lane.lift).then((s) => {
+          row[i] = { ...s, w: s.w / 2, h: s.h / SHEET, x: at, loop: 0, speed: lane.speed * unit, phase, swing: SWING[name] ?? 1, over: LEG_OVER_BODY.has(name) };
         }),
       );
       x += unit * lane.gap * random(0.72, 1.25);
@@ -91,30 +110,66 @@ async function build(width: number, height: number, ratio: number): Promise<Scen
     row.forEach((walker) => (walker.loop = x));
     return row;
   });
-  const [me, passer, ...rows] = await Promise.all([sprite("me", unit * 1.09, ground + unit * 0.03), sprite("blur", unit * 1.4, ground + unit * 0.33), ...lanes]);
-  return { walkers: (rows as Walker[][]).flat(), me, passer, width, unit, ratio };
+  const [me, passers, rows] = await Promise.all([
+    sprite("me", unit * 1.09, ground + unit * 0.03),
+    Promise.all(PASSERS.map((name) => sprite(name, unit * 1.4, ground + unit * 0.33))),
+    Promise.all(lanes),
+  ]);
+  return { walkers: rows.flat(), me, passers, width, unit, ratio };
 }
 
 function draw(context: CanvasRenderingContext2D, scene: Scene, time: number) {
-  const { walkers, me, passer, width, unit, ratio } = scene;
+  const { walkers, me, passers, width, unit, ratio } = scene;
   context.setTransform(1, 0, 0, 1, 0, 0);
   context.clearRect(0, 0, context.canvas.width, context.canvas.height);
-  const put = (s: Sprite, x: number, lift = 0, turn = 0, facing = 1) => {
-    context.setTransform(ratio * facing, 0, 0, ratio, (x + s.w / 2) * ratio, (s.y - lift) * ratio);
-    if (turn) context.rotate(turn);
-    context.drawImage(s.bitmap, -s.w / 2, -s.h, s.w, s.h);
-  };
+
   for (const walker of walkers) {
-    const x = ((((walker.x + walker.speed * time) % walker.loop) + walker.loop) % walker.loop) - unit * 0.75;
-    if (x > width || x + walker.w < 0) continue;
+    const { bitmap, w, h, swing } = walker;
+    const travelled = walker.speed * time;
+    const x = ((((walker.x + travelled) % walker.loop) + walker.loop) % walker.loop) - unit * 0.75;
+    if (x > width || x + w < 0) continue;
     const facing = Math.sign(walker.speed);
-    const step = time * 9 + walker.phase;
-    put(walker, x, Math.abs(Math.sin(step)) * unit * 0.011, Math.sin(step * 2) * 0.0096 * facing, facing);
+    // the stride opens and closes with the ground covered, so feet never skate
+    const stride = Math.sqrt(Math.cos((Math.PI * travelled) / (STEP * h) + walker.phase) ** 2 + 0.015);
+    const closed = (1 - Math.min(stride, 1)) * swing;
+    const left = (x + w / 2) * ratio;
+    const top = (walker.y - h * (1 + closed * 0.012)) * ratio;
+    const sheetW = bitmap.width / 2;
+    const legH = bitmap.height / 2;
+    const sheetH = bitmap.height / SHEET;
+    const hip = sheetH - legH;
+    const leg = (row: number, reach: number) => {
+      const lean = (reach * sheetW * closed) / legH;
+      context.setTransform(facing, 0, lean * facing, 1, left, top + hip);
+      context.drawImage(bitmap, sheetW, row * legH, sheetW, legH, -sheetW / 2, 0, sheetW, legH);
+    };
+    const body = () => {
+      context.setTransform(facing, 0, 0, 1, left, top);
+      context.drawImage(bitmap, 0, 0, sheetW, sheetH, -sheetW / 2, 0, sheetW, sheetH);
+    };
+    if (walker.over) {
+      leg(0, BACK_FOOT);
+      body();
+      leg(1, FRONT_FOOT);
+    } else {
+      leg(1, FRONT_FOOT);
+      leg(0, BACK_FOOT);
+      body();
+    }
   }
-  put(me, (width - me.w) / 2);
-  // now and then somebody hurries past, right up against the glass
-  const pass = ((time + 3) % 5) / 1.2;
-  if (pass < 1) put(passer, width - (width + passer.w) * pass, 0, 0, -1);
+
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  context.drawImage(me.bitmap, (width - me.w) / 2, me.y - me.h, me.w, me.h);
+
+  const turn = Math.floor(time / PASS_EVERY);
+  const pass = (time - turn * PASS_EVERY) / PASS_TAKES;
+  if (pass < 1) {
+    const passer = passers[turn % passers.length];
+    const facing = turn % 3 === 1 ? 1 : -1;
+    const x = facing > 0 ? (width + passer.w) * pass - passer.w : width - (width + passer.w) * pass;
+    context.setTransform(ratio * facing, 0, 0, ratio, (x + passer.w / 2) * ratio, passer.y * ratio);
+    context.drawImage(passer.bitmap, -passer.w / 2, -passer.h, passer.w, passer.h);
+  }
 }
 
 /** Everyone hurrying past in ink, and Amaan standing still in the middle. */
@@ -130,7 +185,7 @@ export function FooterCrowd() {
     let near = false;
     let visible = false;
     let frame = 0;
-    let time = 0;
+    let time = 1.5;
     let last = 0;
     let job = 0;
     let settle = 0;
