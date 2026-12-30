@@ -4,6 +4,7 @@ import { ContributionGraph } from "@/components/contributions";
 import { DocuMindGalaxy } from "@/components/documind-galaxy";
 import { DocuMindWalkthrough } from "@/components/documind-walkthrough";
 import { EvalChart } from "@/components/eval-chart";
+import { FooterCrowd } from "@/components/footer-crowd";
 import { Guestbook } from "@/components/guestbook";
 import { Header } from "@/components/header";
 import { Desk } from "@/components/desk";
@@ -308,24 +309,14 @@ export default function Home() {
               </div>
             </nav>
           </div>
-
-          <div className="mt-16 flex flex-col justify-between gap-2 border-t border-paper/25 pt-6 text-sm text-paper/75 md:mt-20 md:flex-row">
+        </div>
+        <FooterCrowd />
+        <div className="border-t border-paper/25">
+          <div className="mx-auto flex max-w-[1320px] flex-col justify-between gap-1 py-6 pl-5 pr-28 text-sm text-paper/75 md:flex-row md:pl-10 md:pr-48 min-[100rem]:pr-10">
             <p>Designed and built by {profile.name}. Set in Anek Latin and Pixelify Sans.</p>
             <p>© {new Date().getFullYear()} {profile.name}</p>
           </div>
         </div>
-        <picture className="no-print -mt-2 block md:-mt-[3vw]">
-          <source media="(min-width: 768px)" srcSet="/footer/landscape-1728.webp" />
-          <img
-            src="/footer/landscape-1080.webp"
-            alt=""
-            width={1728}
-            height={576}
-            loading="lazy"
-            decoding="async"
-            className="block h-auto min-h-[280px] w-full object-cover object-[56%_100%]"
-          />
-        </picture>
       </footer>
     </>
   );

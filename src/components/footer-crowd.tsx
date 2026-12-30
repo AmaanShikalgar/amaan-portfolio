@@ -1,0 +1,264 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
+const LEFTWARD = ["saree", "boy", "gym", "suit"];
+const RIGHTWARD = ["girl", "photo", "guitar", "old"];
+const SIZE: Record<string, number> = { girl: 0.96, old: 1, saree: 0.97, boy: 0.95, gym: 1.05, photo: 0.95, guitar: 1.02, suit: 1.03 };
+
+/** Back to front. Sizes, lifts and gaps are fractions of a person's height; speed is heights per second, minus walks left. */
+const LANES = [
+  { tint: "b", height: 0.7, lift: 0.215, speed: 0.6, gap: 0.3, people: RIGHTWARD },
+  { tint: "b", height: 0.74, lift: 0.185, speed: -0.68, gap: 0.32, people: LEFTWARD },
+  { tint: "m", height: 0.84, lift: 0.115, speed: 1.05, gap: 0.42, people: RIGHTWARD },
+  { tint: "m", height: 0.88, lift: 0.09, speed: -1.15, gap: 0.46, people: LEFTWARD },
+  { tint: "f", height: 0.97, lift: 0.03, speed: 1.5, gap: 0.66, people: RIGHTWARD },
+  { tint: "f", height: 1, lift: 0, speed: -1.38, gap: 0.86, people: LEFTWARD },
+];
+
+/** Hurrying past right up against the glass, too close to be in focus. */
+const PASSERS = ["gym-x", "guitar-x", "saree-x", "photo-x"];
+const PASS_EVERY = 1.9;
+const PASS_TAKES = 1.15;
+
+/** Walker sheets hold the body on the left and the two legs, from this height down, stacked on the right. */
+const HIP = 0.48;
+/** Two legs stacked are a touch taller than the person. */
+const SHEET = 2 * (1 - HIP);
+/** How far each foot travels, in widths, to end up under the body. */
+const BACK_FOOT = 0.37;
+const FRONT_FOOT = -0.36;
+/** Ground covered by one step, in heights. */
+const STEP = 0.6;
+/** A saree only gives so much. */
+const SWING: Record<string, number> = { saree: 0.42 };
+/** The coat hangs behind the leading leg. */
+const LEG_OVER_BODY = new Set(["photo"]);
+
+type Sprite = { bitmap: CanvasImageSource & { width: number; height: number }; w: number; h: number; y: number };
+type Walker = Sprite & { x: number; loop: number; speed: number; phase: number; swing: number; over: boolean };
+type Scene = { walkers: Walker[]; me: Sprite; passers: Sprite[]; width: number; unit: number; ratio: number };
+
+const files = new Map<string, Promise<HTMLImageElement>>();
+function load(name: string) {
+  let file = files.get(name);
+  if (!file) {
+    const image = new Image();
+    image.src = `/footer/crowd/${name}.webp`;
+    file = image.decode().then(() => image);
+    file.catch(() => files.delete(name));
+    files.set(name, file);
+  }
+  return file;
+}
+
+/** Resampled once to its exact size on screen, so lines stay sharp and each frame is a plain copy. */
+async function resample(image: HTMLImageElement, height: number): Promise<CanvasImageSource & { width: number; height: number }> {
+  const resizeHeight = Math.round(height / 2) * 2;
+  const resizeWidth = Math.round((image.naturalWidth * resizeHeight) / image.naturalHeight);
+  try {
+    return await createImageBitmap(image, { resizeWidth, resizeHeight, resizeQuality: "high" });
+  } catch {
+    const canvas = document.createElement("canvas");
+    canvas.width = resizeWidth;
+    canvas.height = resizeHeight;
+    const context = canvas.getContext("2d")!;
+    context.imageSmoothingQuality = "high";
+    context.drawImage(image, 0, 0, resizeWidth, resizeHeight);
+    return canvas;
+  }
+}
+
+async function build(width: number, height: number, ratio: number): Promise<Scene> {
+  let seed = 7;
+  const random = (low: number, high: number) => {
+    seed = (seed * 16807) % 2147483647;
+    return low + ((high - low) * seed) / 2147483647;
+  };
+  const unit = height * 0.88;
+  const ground = height * 0.955;
+  const cache = new Map<string, Promise<Sprite>>();
+  const sprite = (name: string, tall: number, y: number) => {
+    let made = cache.get(name + tall);
+    if (!made) {
+      made = load(name)
+        .then((image) => resample(image, tall * ratio))
+        .then((bitmap) => ({ bitmap, w: bitmap.width / ratio, h: bitmap.height / ratio, y }));
+      cache.set(name + tall, made);
+    }
+    return made;
+  };
+
+  const lanes = LANES.map(async (lane) => {
+    const row: Walker[] = [];
+    let x = 0;
+    // enough people to cover the width, always in whole rounds so nobody follows themselves
+    const rounds = Math.max(2, Math.ceil((width / unit + 1.5) / (lane.gap * 0.98 * lane.people.length)));
+    const pending: Promise<void>[] = [];
+    for (let i = 0; i < rounds * lane.people.length; i++) {
+      const name = lane.people[i % lane.people.length];
+      const at = x;
+      const phase = random(0, Math.PI);
+      pending.push(
+        sprite(`${name}-${lane.tint}`, unit * lane.height * SIZE[name] * SHEET, ground - unit * lane.lift).then((s) => {
+          row[i] = { ...s, w: s.w / 2, h: s.h / SHEET, x: at, loop: 0, speed: lane.speed * unit, phase, swing: SWING[name] ?? 1, over: LEG_OVER_BODY.has(name) };
+        }),
+      );
+      x += unit * lane.gap * random(0.72, 1.25);
+    }
+    await Promise.all(pending);
+    row.forEach((walker) => (walker.loop = x));
+    return row;
+  });
+  const [me, passers, rows] = await Promise.all([
+    sprite("me", unit * 1.09, ground + unit * 0.03),
+    Promise.all(PASSERS.map((name) => sprite(name, unit * 1.4, ground + unit * 0.33))),
+    Promise.all(lanes),
+  ]);
+  return { walkers: rows.flat(), me, passers, width, unit, ratio };
+}
+
+function draw(context: CanvasRenderingContext2D, scene: Scene, time: number) {
+  const { walkers, me, passers, width, unit, ratio } = scene;
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.clearRect(0, 0, context.canvas.width, context.canvas.height);
+
+  for (const walker of walkers) {
+    const { bitmap, w, h, swing } = walker;
+    const travelled = walker.speed * time;
+    const x = ((((walker.x + travelled) % walker.loop) + walker.loop) % walker.loop) - unit * 0.75;
+    if (x > width || x + w < 0) continue;
+    const facing = Math.sign(walker.speed);
+    // the stride opens and closes with the ground covered, so feet never skate
+    const stride = Math.sqrt(Math.cos((Math.PI * travelled) / (STEP * h) + walker.phase) ** 2 + 0.015);
+    const closed = (1 - Math.min(stride, 1)) * swing;
+    const left = (x + w / 2) * ratio;
+    const top = (walker.y - h * (1 + closed * 0.012)) * ratio;
+    const sheetW = bitmap.width / 2;
+    const legH = bitmap.height / 2;
+    const sheetH = bitmap.height / SHEET;
+    const hip = sheetH - legH;
+    const leg = (row: number, reach: number) => {
+      const lean = (reach * sheetW * closed) / legH;
+      context.setTransform(facing, 0, lean * facing, 1, left, top + hip);
+      context.drawImage(bitmap, sheetW, row * legH, sheetW, legH, -sheetW / 2, 0, sheetW, legH);
+    };
+    const body = () => {
+      context.setTransform(facing, 0, 0, 1, left, top);
+      context.drawImage(bitmap, 0, 0, sheetW, sheetH, -sheetW / 2, 0, sheetW, sheetH);
+    };
+    if (walker.over) {
+      leg(0, BACK_FOOT);
+      body();
+      leg(1, FRONT_FOOT);
+    } else {
+      leg(1, FRONT_FOOT);
+      leg(0, BACK_FOOT);
+      body();
+    }
+  }
+
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  context.drawImage(me.bitmap, (width - me.w) / 2, me.y - me.h, me.w, me.h);
+
+  const turn = Math.floor(time / PASS_EVERY);
+  const pass = (time - turn * PASS_EVERY) / PASS_TAKES;
+  if (pass < 1) {
+    const passer = passers[turn % passers.length];
+    const facing = turn % 3 === 1 ? 1 : -1;
+    const x = facing > 0 ? (width + passer.w) * pass - passer.w : width - (width + passer.w) * pass;
+    context.setTransform(ratio * facing, 0, 0, ratio, (x + passer.w / 2) * ratio, passer.y * ratio);
+    context.drawImage(passer.bitmap, -passer.w / 2, -passer.h, passer.w, passer.h);
+  }
+}
+
+/** Everyone hurrying past in ink, and Amaan standing still in the middle. */
+export function FooterCrowd() {
+  const ref = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    const context = canvas?.getContext("2d");
+    if (!canvas || !context) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    let scene: Scene | undefined;
+    let near = false;
+    let visible = false;
+    let frame = 0;
+    let time = 1.5;
+    let last = 0;
+    let job = 0;
+    let settle = 0;
+
+    const tick = (now: number) => {
+      frame = 0;
+      if (!scene) return;
+      time += Math.min((now - last) / 1000, 0.1);
+      last = now;
+      draw(context, scene, time);
+      run();
+    };
+    const run = () => {
+      if (frame || !scene || !visible || still.matches) return;
+      frame = requestAnimationFrame(tick);
+    };
+    const start = () => {
+      last = performance.now();
+      run();
+    };
+    const rebuild = async () => {
+      const { clientWidth: width, clientHeight: height } = canvas;
+      if (!near || !width || !height) return;
+      const ratio = Math.min(devicePixelRatio || 1, 2);
+      if (scene?.width === width && scene.ratio === ratio && canvas.height === Math.round(height * ratio)) return;
+      const mine = ++job;
+      const next = await build(width, height, ratio).catch(() => undefined);
+      if (!next || mine !== job) return;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      scene = next;
+      draw(context, scene, time);
+      canvas.style.opacity = "1";
+      start();
+    };
+
+    const approach = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        near = true;
+        approach.disconnect();
+        rebuild();
+      },
+      { rootMargin: "1200px" },
+    );
+    const watch = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) start();
+    });
+    const resize = new ResizeObserver(() => {
+      clearTimeout(settle);
+      settle = window.setTimeout(rebuild, 150);
+    });
+    approach.observe(canvas);
+    watch.observe(canvas);
+    resize.observe(canvas);
+    still.addEventListener("change", start);
+    return () => {
+      job++;
+      cancelAnimationFrame(frame);
+      clearTimeout(settle);
+      approach.disconnect();
+      watch.disconnect();
+      resize.disconnect();
+      still.removeEventListener("change", start);
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={ref}
+      aria-hidden
+      className="no-print mt-10 block h-[clamp(440px,44vw,920px)] w-full opacity-0 transition-opacity duration-500 md:mt-6"
+    />
+  );
+}
