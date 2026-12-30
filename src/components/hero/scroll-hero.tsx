@@ -80,42 +80,98 @@ export function ScrollHero() {
       check();
     };
 
-    // After that the desk stays pinned for a stretch of scroll (--stay in globals.css) and one scroll can use up
-    // only a third of it: three quick swipes or flicks, or about five slow ones, and the page moves on.
-    // A scroll is one touch, or wheel movement without a pause; long ones count again every 0.6s. The one that frees
-    // the page moves it by half a screen at most, so a hard fling can't throw it far past the desk.
-    const third = stayPx / 3 + 1;
-    let limit = Infinity;
+    // Then the desk stays put for a few scrolls. They are counted here instead of moving the page: a hard one counts
+    // for at most half of what is needed, so it takes two hard ones or about four gentle ones, and the next one scrolls
+    // on. Nothing holds or pulls the page back once it moves. Meanwhile the page rests at end(), where the desk is
+    // pinned for another --stay pixels (globals.css), so a scroll that gets past us (the tail of a fling, a finger on
+    // one of the stickers) can be undone unseen.
+    // A scroll is one touch, or wheel movement without a pause; long ones count again every 0.6s.
+    const NEED = 400;
+    let open = progress() >= 1; // free to scroll on
+    let count = 0;
+    let used = 0; // how much of the current scroll has counted
+    let counts = false; // did it start at the desk, with the opening over?
+    let active = false; // is a finger or wheel, or the momentum after it, moving the page?
     let since = 0;
-    let finger = false;
-    let calm = 0;
     let lastWheel = 0;
-    let was = window.scrollY; // where the page last was: a wheel event already counts its own movement in scrollY
-    const nextScroll = (at: number) => {
-      since = at;
-      const y = was;
-      const free = end() + stayPx; // from here on the page moves
-      if (y > free - 2) limit = Infinity;
-      else {
-        limit = Math.max(y, end()) + third;
-        if (limit >= free) limit = free + window.innerHeight / 2;
-      }
+    let finger = 0; // where the finger last was
+    let finger0 = 0;
+    let calm = 0;
+    let idle = 0;
+    const atDesk = () => !open && !holding && !jumping && shown > 0.97 && window.scrollY >= end() - 2;
+    const letGo = () => {
+      if (open || !atDesk()) return;
+      open = true;
+      window.clearTimeout(calm);
+      root.style.overflow = "";
+      window.scrollTo({ top: end() + stayPx, behavior: "instant" }); // still pinned: nothing moves
     };
-    const stay = () => {
-      if (holding || jumping || window.scrollY <= limit) return;
-      if (!finger) {
-        // Stops a swipe's momentum. The scroll can start again a moment later.
-        root.style.overflow = "hidden";
-        window.clearTimeout(calm);
-        calm = window.setTimeout(() => { if (!holding) root.style.overflow = ""; }, 90);
+    const begin = (at: number) => {
+      if (count >= NEED) letGo();
+      since = at;
+      used = 0;
+      counts = atDesk();
+      active = true;
+    };
+    const add = (px: number) => {
+      if (!counts) return;
+      const more = Math.min(px, NEED / 2 - used);
+      used += more;
+      count += more;
+    };
+    // Once enough has been counted and the visitor pauses, get ready for the next scroll to move the page.
+    const rest = (ms: number) => {
+      window.clearTimeout(idle);
+      idle = window.setTimeout(() => {
+        active = false;
+        if (count >= NEED) letGo();
+      }, ms);
+    };
+    const keep = () => {
+      const y = window.scrollY;
+      if (y < end() - 50) {
+        open = false;
+        count = 0;
       }
-      window.scrollTo({ top: limit, behavior: "instant" });
-      was = limit;
+      if (!active || !atDesk() || y <= end() + 1) return;
+      root.style.overflow = "hidden"; // stops what is left of a fling
+      window.clearTimeout(calm);
+      calm = window.setTimeout(() => { if (!holding) root.style.overflow = ""; }, 90);
+      window.scrollTo({ top: end(), behavior: "instant" });
+    };
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.deltaY === 0) return;
+      const at = e.timeStamp; // the event's own time, so a busy moment doesn't split one flick into several
+      if (at - lastWheel > 200 || at - since > 600) begin(at);
+      lastWheel = at;
+      rest(220);
+      if (e.deltaY < 0 || !atDesk()) {
+        if (e.deltaY < 0) active = false;
+        return;
+      }
+      if (e.cancelable) e.preventDefault();
+      add(e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? window.innerHeight : 1));
+    };
+    const onTouchStart = (e: TouchEvent) => {
+      window.clearTimeout(idle);
+      finger = finger0 = e.touches[0].clientY;
+      begin(e.timeStamp);
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      const y = e.touches[0].clientY;
+      const up = finger - y;
+      finger = y;
+      if (e.touches.length > 1 || y > finger0 || !atDesk()) {
+        if (y > finger0) active = false;
+        return;
+      }
+      // The stickers are dragged by touch too: leave those touches to the browser.
+      if (e.cancelable && !(e.target as Element).closest?.("[data-item], [data-name]")) e.preventDefault();
+      if (up > 0) add(up);
     };
 
     const onScroll = () => {
-      stay();
-      was = window.scrollY;
+      keep();
       if (!scrolled || jumping || shown > 0.97 || window.scrollY <= end() + 1) return;
       if (holding) window.scrollTo({ top: end(), behavior: "instant" });
       else hold();
@@ -127,7 +183,7 @@ export function ScrollHero() {
     const jump = (e: Event) => {
       if (!(e.target as Element).closest?.('a[href^="#"]')) return;
       jumping = true;
-      limit = Infinity;
+      open = true;
       if (holding) release();
     };
     if (!frozen) {
@@ -136,10 +192,6 @@ export function ScrollHero() {
         "wheel",
         (e) => {
           byHand();
-          // The event's own time, so a busy moment doesn't split one flick into several.
-          const at = e.timeStamp;
-          if (at - lastWheel > 200 || at - since > 600) nextScroll(at);
-          lastWheel = at;
           lastMove = performance.now();
           if (holding && e.deltaY < 0) release();
         },
@@ -153,9 +205,14 @@ export function ScrollHero() {
         },
         { passive: true, signal },
       );
-      window.addEventListener("touchstart", (e) => { finger = true; nextScroll(e.timeStamp); }, { passive: true, signal });
-      for (const t of ["touchend", "touchcancel"]) window.addEventListener(t, () => { finger = false; }, { passive: true, signal });
-      window.addEventListener("keydown", (e) => { if (e.key !== "Enter" && e.key !== "Tab") byHand(); limit = Infinity; }, { signal });
+      // Only over the desk, so the rest of the page scrolls without waiting for this code.
+      const desk = document.querySelector<HTMLElement>(".desk-hold")!;
+      desk.addEventListener("wheel", onWheel, { passive: false, signal });
+      desk.addEventListener("touchstart", onTouchStart, { passive: true, signal });
+      desk.addEventListener("touchmove", onTouchMove, { passive: false, signal });
+      for (const t of ["touchend", "touchcancel"] as const) desk.addEventListener(t, () => rest(count >= NEED ? 60 : 1500), { passive: true, signal });
+      window.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") active = false; }, { signal }); // the scrollbar
+      window.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === "Tab") return; byHand(); active = false; if (/^(ArrowDown|PageDown|End| )$/.test(e.key)) letGo(); }, { signal });
       document.addEventListener("click", jump, { signal, capture: true });
       onScroll();
     }
@@ -163,15 +220,20 @@ export function ScrollHero() {
     import("./stage")
       .then(async ({ runStage, T }) => {
         const span = (p: number, a: number, b: number) => Math.min(1, Math.max(0, (p - a) / (b - a)));
+        // Writing these restyles the whole page, so only when they change.
+        const was: Record<string, string> = {};
+        const set = (el: HTMLElement | null, k: string, v: string) => {
+          if (was[k] !== v) el?.style.setProperty(k, (was[k] = v));
+        };
         const onProgress = (p: number) => {
           shown = p;
           if (!loaded) requestAnimationFrame(() => root.setAttribute("data-hero-painted", ""));
           loaded = true;
           // Its ruled lines move with the page, so they meet the desk's own lines as it fades.
           const desk = document.getElementById("top")!.getBoundingClientRect().top;
-          canvas.current?.style.setProperty("--lines", `${desk % 32}px`);
-          root.style.setProperty("--hero-nav", span(p, T.navA, T.navB).toFixed(3));
-          root.style.setProperty("--hero-logo", span(p, T.landA, T.landB).toFixed(3));
+          set(canvas.current, "--lines", `${desk % 32}px`);
+          set(root, "--hero-nav", span(p, T.navA, T.navB).toFixed(3));
+          set(root, "--hero-logo", span(p, T.landA, T.landB).toFixed(3));
           root.toggleAttribute("data-hero-nav", p > T.navA + 0.05);
           root.toggleAttribute("data-hero-open", p > T.open); // the page fades in, on the clock rather than the scroll
           if (ui.current) ui.current.style.opacity = String(1 - span(p, 0, 0.08));
@@ -192,6 +254,7 @@ export function ScrollHero() {
     return () => {
       disposed = true;
       window.clearTimeout(calm);
+      window.clearTimeout(idle);
       release();
       abort.abort();
       handle?.dispose();

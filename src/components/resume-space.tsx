@@ -204,19 +204,36 @@ export function ResumeSpace({ query, scores, top }: Props) {
       };
     };
 
+    let begun = false;
     const near = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
           near.disconnect();
+          begun = true;
           start();
         }
       },
       { rootMargin: "300px" },
     );
     near.observe(el);
+    // After the opening the page rests on the desk for a few scrolls. Get this ready then, a while after the desk has
+    // faded in, so that loading it doesn't make the page stutter as it scrolls on.
+    const html = document.documentElement;
+    let early = 0;
+    const opened = new MutationObserver(() => {
+      if (!html.hasAttribute("data-hero-open")) return;
+      opened.disconnect();
+      early = window.setTimeout(() => {
+        near.disconnect();
+        if (!begun) start();
+      }, 1100);
+    });
+    if (html.hasAttribute("data-hero")) opened.observe(html, { attributes: true, attributeFilter: ["data-hero-open"] });
     return () => {
       cancelled = true;
       near.disconnect();
+      opened.disconnect();
+      window.clearTimeout(early);
       dispose?.();
     };
   }, []);
