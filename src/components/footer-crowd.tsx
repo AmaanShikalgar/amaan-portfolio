@@ -21,6 +21,12 @@ const PASSERS = ["gym-x", "guitar-x", "saree-x", "photo-x"];
 const PASS_EVERY = 1.9;
 const PASS_TAKES = 1.15;
 
+/** The world's speed while the cursor is on the one standing still, and how many seconds it takes to ease there. */
+const SLOW = 0.12;
+const EASE = 0.22;
+/** A tap has no hover to end, so it wears off by itself. */
+const TAP_LASTS = 3000;
+
 /** Walker sheets hold the body on the left and the two legs, from this height down, stacked on the right. */
 const HIP = 0.48;
 /** Two legs stacked are a touch taller than the person. */
@@ -196,10 +202,36 @@ export function FooterCrowd() {
     let job = 0;
     let settle = 0;
 
+    let making = "";
+    let pace = 1;
+    let slow = false;
+    let wake = 0;
+    const onMe = (event: PointerEvent) => {
+      if (!scene) return false;
+      const { me, width } = scene;
+      const box = canvas.getBoundingClientRect();
+      const y = event.clientY - box.top;
+      return Math.abs(event.clientX - box.left - width / 2) < me.w * 0.46 && y > me.y - me.h && y < me.y;
+    };
+    const hover = (event: PointerEvent) => {
+      if (event.pointerType !== "touch") slow = onMe(event);
+    };
+    const leave = (event: PointerEvent) => {
+      if (event.pointerType !== "touch") slow = false;
+    };
+    const tap = (event: PointerEvent) => {
+      if (event.pointerType !== "touch" || !onMe(event)) return;
+      slow = true;
+      clearTimeout(wake);
+      wake = window.setTimeout(() => (slow = false), TAP_LASTS);
+    };
+
     const tick = (now: number) => {
       frame = 0;
       if (!scene) return;
-      time += Math.min((now - last) / 1000, 0.1);
+      const passed = Math.min((now - last) / 1000, 0.1);
+      pace += ((slow ? SLOW : 1) - pace) * (1 - Math.exp(-passed / EASE));
+      time += passed * pace;
       last = now;
       draw(context, scene, time);
       run();
@@ -217,9 +249,13 @@ export function FooterCrowd() {
       if (!near || !width || !height) return;
       const ratio = Math.min(devicePixelRatio || 1, 2);
       if (scene?.width === width && scene.ratio === ratio && canvas.height === Math.round(height * ratio)) return;
+      const size = `${width} ${height} ${ratio}`;
+      if (making === size) return;
+      making = size;
       const mine = ++job;
       const next = await build(width, height, ratio).catch(() => undefined);
       if (mine !== job) return;
+      making = "";
       if (!next) {
         settle = window.setTimeout(rebuild, 3000);
         return;
@@ -233,16 +269,17 @@ export function FooterCrowd() {
     };
 
     const approach = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
+      (entries) => {
+        // a busy page delivers "not yet" and "now" together, so the first entry alone can be stale
+        if (!entries.some((entry) => entry.isIntersecting)) return;
         near = true;
         approach.disconnect();
         rebuild();
       },
       { rootMargin: "1200px" },
     );
-    const watch = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+    const watch = new IntersectionObserver((entries) => {
+      visible = entries[entries.length - 1].isIntersecting;
       if (visible) start();
     });
     const resize = new ResizeObserver(() => {
@@ -255,6 +292,9 @@ export function FooterCrowd() {
     };
     if (document.readyState === "complete") ahead();
     else window.addEventListener("load", ahead, { once: true });
+    canvas.addEventListener("pointermove", hover);
+    canvas.addEventListener("pointerleave", leave);
+    canvas.addEventListener("pointerdown", tap);
     approach.observe(canvas);
     watch.observe(canvas);
     resize.observe(canvas);
@@ -264,6 +304,10 @@ export function FooterCrowd() {
       cancelAnimationFrame(frame);
       clearTimeout(settle);
       clearTimeout(early);
+      clearTimeout(wake);
+      canvas.removeEventListener("pointermove", hover);
+      canvas.removeEventListener("pointerleave", leave);
+      canvas.removeEventListener("pointerdown", tap);
       window.removeEventListener("load", ahead);
       approach.disconnect();
       watch.disconnect();
