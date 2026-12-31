@@ -8,11 +8,13 @@ import "./globals.css";
 import { introBootScript } from "@/components/intro/boot";
 import { Intro } from "@/components/intro/intro";
 import { profile } from "@/lib/content";
+import { SITE } from "@/lib/site";
 
-const SITE = "https://amaan-shikalgar.vercel.app";
+const description =
+  "Amaan Shikalgar is a full-stack and AI engineer in Pune, India. See the web apps Amaan has built, how each one works, and the resume.";
 
 // Structured data, so search engines know this is Amaan Shikalgar's own site and tie it to the
-// same person's GitHub and LinkedIn (helps the site show up, and show up first, for his name).
+// same person's other profiles (helps the site show up, and show up first, for his name).
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
@@ -20,13 +22,17 @@ const jsonLd = {
       "@type": "Person",
       "@id": `${SITE}/#person`,
       name: profile.name,
+      givenName: "Amaan",
+      familyName: "Shikalgar",
       url: SITE,
-      image: `${SITE}/og-desk.jpg`,
-      jobTitle: "Full-stack engineer",
+      image: `${SITE}/desk/me.webp`,
+      description,
+      jobTitle: profile.role,
       worksFor: { "@type": "Organization", name: "CloudHub B.V." },
       address: { "@type": "PostalAddress", addressLocality: "Pune", addressRegion: "Maharashtra", addressCountry: "IN" },
       email: `mailto:${profile.email}`,
-      sameAs: [profile.github, profile.linkedin],
+      alumniOf: { "@type": "CollegeOrUniversity", name: "Dr. D. Y. Patil Institute of Engineering, Management and Research, Pune" },
+      sameAs: [profile.github, profile.linkedin, profile.x, profile.instagram],
       knowsAbout: ["Full-stack development", "TypeScript", "React", "Next.js", "Node.js", "PostgreSQL", "AI applications"],
     },
     {
@@ -36,11 +42,16 @@ const jsonLd = {
       name: profile.name,
       author: { "@id": `${SITE}/#person` },
     },
+    {
+      "@type": "ProfilePage",
+      "@id": `${SITE}/#page`,
+      url: SITE,
+      name: `${profile.name}: portfolio`,
+      isPartOf: { "@id": `${SITE}/#website` },
+      mainEntity: { "@id": `${SITE}/#person` },
+    },
   ],
 };
-
-const description =
-  "Full-stack engineer in Pune. I build web apps end to end, and the tools that make them useful.";
 
 const OG_ALT = "Amaan Shikalgar, full-stack developer in Pune. The name Amaan in big pixel letters, with photos and sticky notes around it.";
 
@@ -60,7 +71,7 @@ export const metadata: Metadata = {
     url: "/",
     images: [{ url: "/og-desk.jpg", width: 1200, height: 630, type: "image/jpeg", alt: OG_ALT }],
   },
-  twitter: { card: "summary_large_image", images: [{ url: "/og-desk.jpg", alt: OG_ALT }] },
+  twitter: { card: "summary_large_image", creator: "@AmaanShikalgar1", images: [{ url: "/og-desk.jpg", alt: OG_ALT }] },
 };
 
 export const viewport: Viewport = {
