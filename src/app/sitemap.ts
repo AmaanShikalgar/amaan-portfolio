@@ -1,8 +1,11 @@
 import type { MetadataRoute } from "next";
+import { projects } from "@/lib/content";
+import { SITE } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    { url: "https://amaan-shikalgar.vercel.app/", changeFrequency: "monthly", priority: 1 },
-    { url: "https://amaan-shikalgar.vercel.app/resume.pdf", changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE}/`, images: [`${SITE}/desk/me.webp`, ...projects.map((p) => SITE + p.image.src)] },
+    { url: `${SITE}/off-duty` },
+    { url: `${SITE}/resume.pdf` },
   ];
 }

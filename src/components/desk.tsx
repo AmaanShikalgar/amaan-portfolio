@@ -446,7 +446,7 @@ export function Desk() {
         ))}
 
         <Photo src="/desk/bash.webp" alt="Bash, a ticketing site, on its home page" caption="Bash, live now" demo="bash" edge={-1} width={236} tape="var(--pink)" ratio="1.5" d={[54, 372, -5]} p={[14, 88, -5, 0.47]} />
-        <Photo src="/desk/me.webp" alt="Amaan sitting on a rock ledge outside old rock-cut caves, looking away" caption="that's me" demo="me" edge={1} width={204} tape="var(--sky)" tilt={4} ratio="1.08" d={[1092, 104, 5]} p={[274, 80, 5, 0.48]} />
+        <Photo src="/desk/me.webp" alt="Amaan Shikalgar sitting on a rock ledge outside old rock-cut caves, looking away" caption="that's me" demo="me" edge={1} width={204} tape="var(--sky)" tilt={4} ratio="1.08" d={[1092, 104, 5]} p={[274, 80, 5, 0.48]} />
         <Photo src="/desk/pune.webp" alt="Ink drawing of an old Pune street under an orange sun" caption="where this gets built" demo="pune" edge={1} width={204} tape="var(--sun)" tilt={3} ratio="1.08" at="50% 100%" d={[1032, 506, -4]} p={[272, 602, -4, 0.48]} />
 
         <Item demo="api" d={[398, 132, -3]} p={null}><Fold className="desk-label desk-pixel bg-[var(--mint)]">APIs + databases</Fold></Item>
@@ -479,7 +479,8 @@ export function Desk() {
         </div>
 
         <div className="desk-copy">
-          <h1>I build web apps end to end, and the tools that make them useful.</h1>
+          {/* The name above is drawn, not typed, so the heading says it for screen readers and search. */}
+          <h1><span className="sr-only">Amaan Shikalgar. </span>I build web apps end to end, and the tools that make them useful.</h1>
           <a href="#work" className="desk-button">
             <span>See the work</span>
             <svg aria-hidden viewBox="0 0 9 9" shapeRendering="crispEdges"><path d="M4 0h1v6h1V5h1V4h1v2H7v1H6v1H5v1H4V8H3V7H2V6H1V4h1v1h1v1h1z" /></svg>

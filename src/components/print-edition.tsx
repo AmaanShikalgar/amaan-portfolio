@@ -1,6 +1,7 @@
 "use client";
 
 import { profile, projects } from "@/lib/content";
+import { SITE } from "@/lib/site";
 
 export function PrintButton({ className = "" }: { className?: string }) {
   return (
@@ -30,11 +31,11 @@ export function PrintCover() {
 
         <div>
           <p className="label mb-6">{profile.role} · {profile.location}</p>
-          <h1 className="font-serif text-[64pt] leading-[0.9]">
+          <p className="font-serif text-[64pt] leading-[0.9]">
             Amaan
             <br />
             Shikalgar<span className="text-signal">.</span>
-          </h1>
+          </p>
           <p className="mt-8 max-w-[24ch] font-serif text-[22pt] italic leading-tight text-ink-2">
             Web apps built end to end, and the tools that make them useful.
           </p>
@@ -61,7 +62,7 @@ export function PrintCover() {
             <p>{profile.github.replace("https://", "")}</p>
             <p>{profile.linkedin.replace("https://www.", "")}</p>
             <p className="mt-2 font-mono text-[7pt] uppercase tracking-widest text-muted">
-              Read online at amaan-shikalgar.vercel.app
+              Read online at {SITE.replace("https://", "")}
             </p>
           </div>
         </div>
