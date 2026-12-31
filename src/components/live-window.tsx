@@ -124,7 +124,15 @@ export function Shot({ project }: { project: Project }) {
     return (
       <figure className="overflow-hidden rounded-md border border-ink/15 bg-paper-2 shadow-[0_30px_60px_-30px_rgba(22,21,19,0.35)]">
         <TitleBar url={project.url} />
-        <Picture project={project} />
+        {/* Nothing to run in a browser, so the picture leads to the code. */}
+        <a href={project.repo} target="_blank" rel="noreferrer" aria-label={`Open ${project.title} on GitHub`} className="group relative block overflow-hidden">
+          <Picture project={project} />
+          <span className="no-print pointer-events-none absolute inset-0 grid place-items-center bg-ink/0 transition duration-300 group-hover:bg-ink/10">
+            <span className="translate-y-2 rounded-full bg-ink px-4 py-2 text-sm text-paper opacity-0 shadow-lg transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+              Open on GitHub ↗
+            </span>
+          </span>
+        </a>
       </figure>
     );
   }

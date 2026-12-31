@@ -97,6 +97,35 @@ export const projects: Project[] = [
     embeddable: false, // bashlive.in sends X-Frame-Options: DENY, so it opens in a new tab
   },
   {
+    id: "ship-legal",
+    title: "ship-legal",
+    year: "2026",
+    kind: "Agent skill · Open source",
+    line: "A skill for Claude Code, Codex and Cursor that finds the legal problems in your app's code, then drafts legal docs that match it.",
+    image: { src: "/work/ship-legal.jpg", w: 2400, h: 1254, alt: "ship-legal: your policy says one thing, your code says another. A privacy policy with the word never crossed out, above a list of the services the code really sends data to" },
+    url: "github.com/AmaanShikalgar/ship-legal",
+    notes: [
+      {
+        label: "Problem",
+        text: "Most policy generators ask you to tick boxes about your own app. If you built it with AI, you may not know that it records screens or sends users' names to OpenAI.",
+      },
+      {
+        label: "Approach",
+        text: "It reads the project and asks only what code can't answer. Every claim in the documents comes with its source, as file:line or “you told me”, and a separate review lists what to fix, with the smallest fix for each.",
+      },
+      {
+        label: "Tested on real apps",
+        text: "I ran it across 21 open source apps and confirmed by hand that 10 had a privacy policy leaving out a service the app uses.",
+      },
+      {
+        label: "Limits",
+        text: "It covers 83 countries and territories, and any rule not yet checked against a published source is marked. The documents are first drafts, not legal advice, and it says when an app needs a lawyer.",
+      },
+    ],
+    stack: ["Agent Skills", "Node.js", "JavaScript", "Claude Code plugin", "GitHub Actions"],
+    repo: "https://github.com/AmaanShikalgar/ship-legal",
+  },
+  {
     id: "deus",
     title: "Deus Clothing",
     year: "2026",

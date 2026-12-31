@@ -77,7 +77,7 @@ export default function Home() {
         <section id="work" className="pt-24 md:pt-32">
           <SectionHead
             title="Selected work"
-            aside={<p className="no-print label">Five projects, all live. Click a screenshot to open it.</p>}
+            aside={<p className="no-print label">Six projects. Click a picture to open it.</p>}
           />
           <div className="space-y-28 md:space-y-40">
             {projects.map((p) => (
