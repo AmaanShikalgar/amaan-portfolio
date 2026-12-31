@@ -15,6 +15,51 @@ import { ProjectBlock } from "@/components/project";
 import { ScrollHero } from "@/components/hero/scroll-hero";
 import { StatusBoard } from "@/components/status-board";
 import { education, experience, leadership, moreWork, now, profile, projects, publication, skills } from "@/lib/content";
+import { SITE, UPDATED } from "@/lib/site";
+
+const person = { "@id": `${SITE}/#person` };
+
+// Ties this page, the projects and the paper to Amaan (the Person in layout.tsx) for search engines.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ProfilePage",
+      "@id": `${SITE}/#page`,
+      url: SITE,
+      name: `${profile.name}: portfolio`,
+      dateModified: UPDATED,
+      isPartOf: { "@id": `${SITE}/#website` },
+      mainEntity: person,
+    },
+    {
+      "@type": "ItemList",
+      name: `Projects by ${profile.name}`,
+      itemListElement: projects.map((p, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        item: {
+          "@type": "CreativeWork",
+          name: p.title,
+          description: p.line,
+          url: p.live ?? p.repo,
+          image: SITE + p.image.src,
+          keywords: p.stack.join(", "),
+          creator: person,
+          ...(p.live && p.repo ? { sameAs: p.repo } : {}),
+        },
+      })),
+    },
+    {
+      "@type": "ScholarlyArticle",
+      headline: publication.title,
+      url: publication.url,
+      datePublished: "2025-06",
+      isPartOf: { "@type": "Periodical", name: "International Journal of Novel Research and Development" },
+      author: person,
+    },
+  ],
+};
 
 function SectionHead({ title, aside }: { title: string; aside?: React.ReactNode }) {
   return (
@@ -30,6 +75,7 @@ function SectionHead({ title, aside }: { title: string; aside?: React.ReactNode 
 export default function Home() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <PrintCover />
       <Header />
       <OffDutyButton />
@@ -293,6 +339,7 @@ export default function Home() {
                   <li><a href="#work" className="transition hover:text-paper">Work</a></li>
                   <li><a href="#ask" className="transition hover:text-paper">Ask my resume</a></li>
                   <li><a href="#about" className="transition hover:text-paper">About</a></li>
+                  <li className="no-print"><a href="/about" className="transition hover:text-paper">Quick facts</a></li>
                   <li><a href="#top" className="transition hover:text-paper">Back to top</a></li>
                 </ul>
               </div>
