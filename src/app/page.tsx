@@ -15,7 +15,7 @@ import { ProjectBlock } from "@/components/project";
 import { ScrollHero } from "@/components/hero/scroll-hero";
 import { StatusBoard } from "@/components/status-board";
 import { education, experience, leadership, moreWork, now, profile, projects, publication, skills } from "@/lib/content";
-import { SITE, UPDATED } from "@/lib/site";
+import { SITE, UPDATED_AT } from "@/lib/site";
 
 const person = { "@id": `${SITE}/#person` };
 
@@ -28,7 +28,7 @@ const jsonLd = {
       "@id": `${SITE}/#page`,
       url: SITE,
       name: `${profile.name}: portfolio`,
-      dateModified: UPDATED,
+      dateModified: UPDATED_AT,
       isPartOf: { "@id": `${SITE}/#website` },
       mainEntity: person,
     },
