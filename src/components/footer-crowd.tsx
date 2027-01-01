@@ -123,7 +123,7 @@ async function build(width: number, height: number, ratio: number): Promise<Scen
     return row;
   });
   const [me, passers, rows] = await Promise.all([
-    sprite("me", unit * 1.04, ground + unit * 0.03),
+    sprite("me", unit * 1.09, ground + unit * 0.03),
     Promise.all(PASSERS.map((name) => sprite(name, unit * 1.4, ground + unit * 0.33))),
     Promise.all(lanes),
   ]);
