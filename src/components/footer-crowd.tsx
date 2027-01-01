@@ -27,6 +27,11 @@ const EASE = 0.22;
 /** A tap has no hover to end, so it wears off by itself. */
 const TAP_LASTS = 3000;
 
+/** The wind at Amaan's back. Boxes are in pixels of the full drawing; sway is how far the free end travels, lift how high it rides. */
+const TALL = 1766;
+const TIE = { name: "me-tie", x: 221, y: 356, h: 194, sway: 50, lift: 34, waves: 5, speed: 9, grip: 1.25 };
+const FLAP = { name: "me-flap", x: 406, y: 672, h: 195, sway: 34, lift: 14, waves: 2.2, speed: 7, grip: 1.4 };
+
 /** Walker sheets hold the body on the left and the two legs, from this height down, stacked on the right. */
 const HIP = 0.48;
 /** Two legs stacked are a touch taller than the person. */
@@ -43,7 +48,8 @@ const LEG_OVER_BODY = new Set(["photo"]);
 
 type Sprite = { bitmap: CanvasImageSource & { width: number; height: number }; w: number; h: number; y: number };
 type Walker = Sprite & { x: number; loop: number; speed: number; phase: number; swing: number; over: boolean };
-type Scene = { walkers: Walker[]; me: Sprite; passers: Sprite[]; width: number; unit: number; ratio: number };
+type Cloth = Sprite & { cloth: typeof TIE };
+type Scene = { walkers: Walker[]; me: Sprite; tie: Cloth; flap: Cloth; passers: Sprite[]; width: number; unit: number; ratio: number };
 
 const files = new Map<string, Promise<HTMLImageElement>>();
 function load(name: string) {
@@ -61,7 +67,7 @@ function load(name: string) {
 /** Everything the crowd needs, fetched while the visitor is still at the top. */
 function loadAll() {
   const people = LANES.flatMap((lane) => lane.people.map((name) => `${name}-${lane.tint}`));
-  for (const name of new Set(["me", ...people, ...PASSERS])) load(name).catch(() => {});
+  for (const name of new Set(["me", TIE.name, FLAP.name, ...people, ...PASSERS])) load(name).catch(() => {});
 }
 
 /** Resampled once to its exact size on screen, so lines stay sharp and each frame is a plain copy. */
@@ -122,12 +128,36 @@ async function build(width: number, height: number, ratio: number): Promise<Scen
     row.forEach((walker) => (walker.loop = x));
     return row;
   });
-  const [me, passers, rows] = await Promise.all([
-    sprite("me", unit * 1.09, ground + unit * 0.03),
+  const mine = unit * 1.09;
+  const cloth = (of: typeof TIE) => sprite(of.name, (mine * of.h) / TALL, 0).then((s) => ({ ...s, cloth: of }));
+  const [me, tie, flap, passers, rows] = await Promise.all([
+    sprite("me", mine, ground + unit * 0.03),
+    cloth(TIE),
+    cloth(FLAP),
     Promise.all(PASSERS.map((name) => sprite(name, unit * 1.4, ground + unit * 0.33))),
     Promise.all(lanes),
   ]);
-  return { walkers: rows.flat(), me, passers, width, unit, ratio };
+  return { walkers: rows.flat(), me, tie, flap, passers, width, unit, ratio };
+}
+
+/** Draws cloth in thin upright slices, each riding a wave that starts still where it is held and grows towards the free end. */
+function blow(context: CanvasRenderingContext2D, scene: Scene, { bitmap, cloth }: Cloth, time: number) {
+  const { me, width, ratio } = scene;
+  const scale = (me.h * ratio) / TALL;
+  const left = Math.round(((width - me.w) / 2) * ratio + cloth.x * scale);
+  const top = (me.y - me.h) * ratio + cloth.y * scale;
+  // gusts come and go, so it never looks like a loop
+  const gust = 0.78 + 0.22 * Math.sin(time * 0.9) * Math.sin(time * 0.37 + 1);
+  const slice = 1;
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  for (let x = 0; x < bitmap.width; x += slice) {
+    const along = x / bitmap.width;
+    const turn = cloth.speed * time - cloth.waves * along;
+    const wave = Math.sin(turn) + 0.3 * Math.sin(turn * 1.7 + 1);
+    const shift = along ** cloth.grip * gust * (cloth.sway * wave - cloth.lift) * scale;
+    const wide = Math.min(slice, bitmap.width - x);
+    context.drawImage(bitmap, x, 0, wide, bitmap.height, left + x, top + shift, wide, bitmap.height);
+  }
 }
 
 function draw(context: CanvasRenderingContext2D, scene: Scene, time: number) {
@@ -170,8 +200,10 @@ function draw(context: CanvasRenderingContext2D, scene: Scene, time: number) {
     }
   }
 
+  blow(context, scene, scene.flap, time);
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
   context.drawImage(me.bitmap, (width - me.w) / 2, me.y - me.h, me.w, me.h);
+  blow(context, scene, scene.tie, time);
 
   const turn = Math.floor(time / PASS_EVERY);
   const pass = (time - turn * PASS_EVERY) / PASS_TAKES;
