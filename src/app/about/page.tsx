@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { experience, profile, projects, publication } from "@/lib/content";
 import { faq, intro, quickFacts } from "@/lib/facts";
-import { SITE, UPDATED } from "@/lib/site";
+import { SITE, UPDATED, UPDATED_AT } from "@/lib/site";
 
 const title = "About Amaan Shikalgar: full-stack & AI engineer in Pune";
 const description =
@@ -27,7 +27,7 @@ const jsonLd = {
   url: `${SITE}/about`,
   name: title,
   description,
-  dateModified: UPDATED,
+  dateModified: UPDATED_AT,
   inLanguage: "en",
   isPartOf: { "@id": `${SITE}/#website` },
   mainEntity: { "@id": `${SITE}/#person` },
